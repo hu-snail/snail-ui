@@ -652,50 +652,8 @@ const showSharedBand = computed(() => props.wheel && props.wheelBand === 'shared
 /** Half the visible window — the selection row anchors the absolute stack. */
 const halfCount = computed(() => Math.floor(visibleCount.value / 2));
 
-/* ── mp-weixin native picker-view branch (AUI-MP-004) ──────────────────── */
-
-/**
- * Branch flag as a SCRIPT-level conditional-compilation constant — same
- * rationale as sn-picker-view: uni-app x's mp-weixin compiler wraps
- * TEMPLATE-level `#ifdef MP-WEIXIN` blocks in a runtime `wx:if="{{r0}}"`
- * gate whose flag it never assigns (alpha defect), leaving the native
- * branch unrendered. A script constant compiles per target and the v-if
- * binds real data.
- */
-let isMpWeixin = false;
-// #ifdef MP-WEIXIN
-isMpWeixin = true;
-// #endif
-
-/** Native picker-view selection: value index per column. */
-const nativeIndexes = computed<number[]>(() =>
-  columns.value.map((column) => {
-    const index = column.values.indexOf(column.selected);
-    return index < 0 ? 0 : index;
-  }),
-);
-
-const nativeIndicatorStyle = computed(
-  () => `height: ${itemHeightRpx.value}; border-top-width: 0; border-bottom-width: 0;`,
-);
-
 /** Band top in rpx: the indicator row position as a literal (see sn-picker-view). */
 const bandTopRpx = computed(() => ((visibleCount.value - 1) / 2) * Math.max(props.itemHeight, 1) * RATIO);
-
-/** bindchange → diff the changed column → the same selectRow path. */
-function onNativeChange(event: unknown): void {
-  const detail = (event as { detail?: { value?: unknown } })?.detail;
-  const next = (detail?.value ?? []) as number[];
-  for (let ci = 0; ci < columns.value.length; ci += 1) {
-    const column = columns.value[ci];
-    if (!column) continue;
-    const rowIndex = next[ci] as number;
-    const current = column.values.indexOf(column.selected);
-    if (typeof rowIndex === 'number' && rowIndex !== current) {
-      selectRow(ci, rowIndex);
-    }
-  }
-}
 
 const rootStyle = computed(() => {
   const vars = [
@@ -741,35 +699,13 @@ const ariaValue = computed(() => {
       /></view>
     </view>
     <!--
-      mp-weixin renders through the NATIVE picker-view (same rationale as
-      sn-picker-view): the native component owns clipping / centering /
-      inertia; the wheel band stays an overlay aligned to the indicator row.
+      Every platform renders the SAME hand-rolled roller (same rationale and
+      history as sn-picker-view: native `<picker-view>` is outside the
+      CONTRIBUTING §2.3 allowlist, and the AUI-MP-004 native branch failed
+      twice on the uni-app x mp compile — unassigned `wx:if` gate, then a
+      blank column despite wired data). Row-window rendering keeps the MP
+      clip bug from ever leaking a row.
     -->
-    <picker-view
-      v-if="isMpWeixin"
-      class="sn-datetime-picker-view__native"
-      :value="nativeIndexes"
-      :indicator-style="nativeIndicatorStyle"
-      :mask-style="'background-color: rgba(0, 0, 0, 0)'"
-      :style="{ height: columnHeightRpx }"
-      @change="onNativeChange"
-    >
-      <picker-view-column
-        v-for="(column, columnIndex) in columns"
-        :key="column.type"
-      >
-        <view
-          v-for="(value, rowIndex) in column.values"
-          :key="value"
-          class="sn-datetime-picker-view__item"
-          :style="{ height: itemHeightRpx }"
-          @tap="selectRow(columnIndex, rowIndex)"
-        >
-          <text>{{ column.labels[rowIndex] }}</text>
-        </view>
-      </picker-view-column>
-    </picker-view>
-    <template v-else>
     <view
       v-for="(column, columnIndex) in columns"
       :key="column.type"
@@ -820,7 +756,6 @@ const ariaValue = computed(() => {
         /></view>
       </view>
     </view>
-    </template>
     <text class="sn-datetime-picker-view__sr" aria-live="polite">{{ ariaValue }}</text>
   </view>
 </template>
