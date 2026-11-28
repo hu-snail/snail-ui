@@ -688,27 +688,35 @@ describe('sn-picker-view', () => {
     });
   });
 
-  describe('conditional compilation (regression)', () => {
-    it('closes the hand-rolled branch (v-else) before the root view close', () => {
-      // Regression of the #ifdef era: the #endif once sat AFTER the root
-      // </view> and the stripper ate the root close. The template ifdefs are
-      // GONE now — uni-app x's mp compiler wraps template-level
-      // `#ifdef MP-WEIXIN` blocks in a runtime `wx:if="{{r0}}"` gate it never
-      // assigns, so the native branch never rendered (user-reported blank
-      // wheel); the branch switch is the script-level `isMpWeixin` constant,
-      // and the hand-rolled branch must still close before the root view.
+  describe('single roller path (regression)', () => {
+    it('renders the hand-rolled roller on EVERY platform — no native picker-view, no ifdefs', () => {
+      // §103 regression (MP blank wheel, second round): the AUI-MP-004 native
+      // `<picker-view>` branch shipped twice and failed twice on the uni-app x
+      // mp compile (first an unassigned `wx:if="{{r0}}"` gate, then a blank
+      // column despite fully wired data). Native `picker-view` is also
+      // outside the CONTRIBUTING §2.3 cross-end allowlist. The hand-rolled
+      // roller renders everywhere; the windowed rows keep the MP clip bug
+      // from leaking anything.
       const source = readFileSync(resolve(__dirname, 'sn-picker-view.vue'), 'utf8');
-      const templateEnd = source.lastIndexOf('</template>');
-      const elseClose = source.lastIndexOf('</template>', templateEnd - 1);
-      const rootClose = source.lastIndexOf('</view>', templateEnd);
-      expect(elseClose).toBeGreaterThan(0);
-      expect(rootClose).toBeGreaterThan(0);
-      expect(elseClose).toBeLessThan(rootClose);
-      // The native branch is a REAL v-if on script data — not a template
-      // ifdef (whose compiled wx:if flag is never assigned).
-      expect(source).toContain('v-if="isMpWeixin"');
-      expect(source).toContain('<template v-else>');
+      // Scoped to the TEMPLATE: the header doc-comment legitimately names the
+      // rejected native element when explaining the design.
+      const template = source.slice(source.indexOf('<template>'), source.indexOf('</template>'));
+      expect(template).not.toContain('<picker-view');
+      expect(source).not.toContain('isMpWeixin');
       expect(source).not.toContain('<!-- #ifdef MP-WEIXIN -->');
+      expect(source).not.toContain('<!-- #ifndef MP-WEIXIN -->');
+      // The roller branch closes before the root view.
+      const templateEnd = source.lastIndexOf('</template>');
+      const rootClose = source.lastIndexOf('</view>', templateEnd);
+      expect(rootClose).toBeGreaterThan(0);
+
+      // Behaviour: rows render on the plain (H5/tests) host — the SAME path
+      // every platform now runs.
+      const w = mount(SnPickerView, {
+        props: { modelValue: ['a'], columns: [['a', 'b', 'c']] },
+      });
+      expect(w.findAll('.sn-picker-view__column')).toHaveLength(1);
+      expect(w.findAll('.sn-picker-view__label').map((n) => n.text())).toContain('a');
     });
   });
 

@@ -471,65 +471,11 @@ const rootClass = computed(() => [
  */
 const showSharedBand = computed(() => props.wheel && props.wheelBand === 'shared');
 
-/* ── mp-weixin native picker-view branch (AUI-MP-004) ──────────────────── */
-
-/**
- * The branch flag as a SCRIPT-level conditional-compilation constant. The
- * uni-app x mp-weixin compiler wraps TEMPLATE-level `#ifdef MP-WEIXIN`
- * blocks in a runtime `wx:if="{{r0}}"` gate whose flag it never assigns
- * (alpha defect) — the whole native branch stayed unrendered and the wheel
- * was blank on mp-weixin (user-reported). A script constant compiles per
- * target and the template `v-if` binds real data.
- */
-let isMpWeixin = false;
-// #ifdef MP-WEIXIN
-isMpWeixin = true;
-// #endif
-
-/**
- * Native picker-view selection: an index array per column, fed back through
- * bindchange. Rebuilt whenever columns or values change (cascade rebuilds
- * columns in place).
- */
-const nativeIndexes = computed<number[]>(() =>
-  resolvedColumns.value.map((column, ci) => {
-    const index = column.findIndex((option) => sameValue(option.value, props.modelValue[ci]));
-    return index < 0 ? 0 : index;
-  }),
-);
+/* ── Band geometry ─────────────────────────────────────────────────────── */
 
 /** Band top in rpx: the indicator row position as a literal — no 50% /
     negative-margin / calc chain, which mp-weixin + iOS renders offset. */
 const bandTopRpx = computed(() => ((visibleCount.value - 1) / 2) * Math.max(props.itemHeight, 1) * RATIO);
-
-/** Indicator row height stays aligned with itemHeight for the band overlay. */
-const nativeIndicatorStyle = computed(
-  () => `height: ${itemHeightRpx.value}; border-top-width: 0; border-bottom-width: 0;`,
-);
-
-/** Map an option value back to its row index inside the rendered column. */
-function resolveNativeRowIndex(columnIndex: number, value: PickerValue): number {
-  const column = resolvedColumns.value[columnIndex];
-  if (!column) return 0;
-  const index = column.findIndex((option) => sameValue(option.value, value));
-  return index < 0 ? 0 : index;
-}
-
-/**
- * bindchange payload: the full index array. Diff against the previous
- * selection to find the changed column, then route through the same commit
- * the hand-rolled roller uses (v-model / change / haptics stay identical).
- */
-function onNativeChange(event: unknown): void {
-  const detail = (event as { detail?: { value?: unknown } })?.detail;
-  const next = (detail?.value ?? []) as PickerValue[];
-  for (let ci = 0; ci < resolvedColumns.value.length; ci += 1) {
-    const rowIndex = resolveNativeRowIndex(ci, next[ci] as PickerValue);
-    if (rowIndex !== (selectedIndexes.value[ci] ?? 0)) {
-      commit(ci, rowIndex);
-    }
-  }
-}
 
 /** Half the visible window — the selection row anchors the absolute stack. */
 const halfCount = computed(() => Math.floor(visibleCount.value / 2));
@@ -626,42 +572,15 @@ function ariaSelected(columnIndex: number, rowIndex: number): 'true' | 'false' {
       /></view>
     </view>
     <!--
-      mp-weixin renders through the NATIVE picker-view: the hand-rolled
-      transform roller cannot be reliably clipped / centered on real devices
-      (selection rows floated above the band, columns drifting). The native
-      component owns clipping, centering and inertia; the wheel band stays an
-      overlay aligned to the indicator row, and every prop / contract above
-      is unchanged. All other platforms keep the hand-rolled roller. The
-      branch switches on the script-level `isMpWeixin` constant — NOT a
-      template `#ifdef` (see the flag's comment).
+      Every platform renders the SAME hand-rolled roller (CONTRIBUTING §2.3 —
+      the native picker-view element is not in the cross-end allowlist, and
+      the AUI-MP-004 native branch proved unusable on the uni-app x mp
+      compile: first the template-ifdef gate compiled to an unassigned
+      `wx:if`, then the wired branch still rendered no rows on device). The
+      earlier MP leak / drift reports predate the windowed row rendering
+      below — `isRowRenderable` never emits an off-window row, so there is
+      nothing for the broken MP clip to leak.
     -->
-    <picker-view
-      v-if="isMpWeixin"
-      class="sn-picker-view__native"
-      :value="nativeIndexes"
-      :indicator-style="nativeIndicatorStyle"
-      :mask-style="'background-color: rgba(0, 0, 0, 0)'"
-      :style="{ height: columnHeightRpx }"
-      @change="onNativeChange"
-    >
-      <picker-view-column
-        v-for="(column, columnIndex) in resolvedColumns"
-        :key="columnIndex"
-      >
-        <view
-          v-for="option in column"
-          :key="option.value"
-          class="sn-picker-view__item"
-          :style="{ height: itemHeightRpx }"
-          @tap="onItemTap(columnIndex, resolveNativeRowIndex(columnIndex, option.value))"
-        >
-          <!-- 原生 picker-view-column 内的 slot 出口不渲染（微信限制）——
-               mp 端强制 fallback label；#option 行内容为 H5/App 能力。 -->
-          <text class="sn-picker-view__label">{{ option.label }}</text>
-        </view>
-      </picker-view-column>
-    </picker-view>
-    <template v-else>
     <view
       v-for="(column, columnIndex) in resolvedColumns"
       :key="columnIndex"
@@ -716,7 +635,6 @@ function ariaSelected(columnIndex: number, rowIndex: number): 'true' | 'false' {
         /></view>
       </view>
     </view>
-    </template>
   </view>
 </template>
 
