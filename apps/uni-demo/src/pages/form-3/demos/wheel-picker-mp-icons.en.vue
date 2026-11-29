@@ -1,5 +1,10 @@
 <script setup lang="ts">
-/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row gets a dashed icon frame. */
+/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row gets a dashed icon frame.
+ *
+ * Icons use the built-in catalog (`icon` string — bell / wallet / user all
+ * ship in the sn-icon catalog); the iconfont `name` path needs a host-provided
+ * font file, which this demo app does not ship. Color is declared explicitly
+ * (AUI-UNI-FB-023): no reliance on inheritance probing. */
 import { ref } from 'vue';
 import SnWheelPicker from '@snui/uni-src/components/sn-wheel-picker/sn-wheel-picker.vue';
 import SnPickerView from '@snui/uni-src/components/sn-picker-view/sn-picker-view.vue';
@@ -33,7 +38,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}
@@ -54,7 +63,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}

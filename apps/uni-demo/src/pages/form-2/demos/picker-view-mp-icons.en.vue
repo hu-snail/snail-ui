@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /** Demo: sn-picker-view — wheel style + `#option` slot: icon rows, active row gets a dashed icon frame.
  *
- * Icons use the builtin iconfont `name` path (native font rendering,
- * reliable on mp-weixin); the `data` path (SVG data URL + `<image>`) does
- * not render on WeChat mini-programs. */
+ * Icons use the built-in catalog (`icon` string — bell / wallet / user all ship
+ * in the sn-icon catalog, the SVG rasterization chain is reliable on
+ * mp-weixin); the iconfont `name` path needs a host-provided font file, which
+ * this demo app does not ship. Color is declared explicitly (AUI-UNI-FB-023):
+ * no reliance on inheritance probing when the query bridge may be dead. */
 import { ref } from 'vue';
 import SnPickerView from '@snui/uni-src/components/sn-picker-view/sn-picker-view.vue';
 import SnIcon from '@snui/uni-src/components/sn-icon/sn-icon.vue';
@@ -37,7 +39,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row" :class="{ 'icon-row--active': active }">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label">{{ option.label }}</text>
         </view>

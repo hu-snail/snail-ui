@@ -1,9 +1,11 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/picker-view-mp-icons.vue sha256:249be1ebabdb1bf2 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/picker-view-mp-icons.vue sha256:1bdca2d9af8fcae1 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-picker-view — wheel 风格 + `#option` 插槽：图标选项行，选中行图标描虚线框 + 文字转主题色。
  *
- * 图标走内置 iconfont `name` 路径（原生字体渲染，mp-weixin 可靠）；`data`
- * 路径（SVG data URL + `<image>`）在微信小程序端不渲染。 */
+ * 图标走内置目录（`icon` 字符串，bell / wallet / user 均在 sn-icon 内置目录中，
+ * SVG 光栅化链在 mp-weixin 可靠）；iconfont `name` 路径需要宿主加载字体，
+ * demo 应用不提供，故不使用。颜色由按钮显式声明 token（AUI-UNI-FB-023：
+ * 不依赖继承探测，查询桥失效时仍取到字面值）。 */
 import SnPickerView from '@snui/uni-x/components/sn-picker-view/sn-picker-view.uvue';
 import SnIcon from '@snui/uni-x/components/sn-icon/sn-icon.uvue';
 const choices = [
@@ -34,7 +36,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row" :class="{ 'icon-row--active': active }">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label">{{ option.label }}</text>
         </view>

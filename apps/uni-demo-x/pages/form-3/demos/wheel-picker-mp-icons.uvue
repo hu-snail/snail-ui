@@ -1,11 +1,12 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-icons.vue sha256:cd0ded1908bcecca —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-icons.vue sha256:6c6d61607dd42e40 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-wheel-picker — 内容自定义：`#option` 插槽渲染图标行，选中行图标描虚线框 + 文字转主题色。
  *
  * mp-weixin 端作用域插槽的二级转发不可用（uni-app x mp alpha 缺陷），条件
  * 编译切换为 sn-picker-view 一级使用——两个组件共用同一滚轮渲染与插槽
- * 契约，真机已验证一级插槽正常。图标走内置 iconfont `name` 路径（原生
- * 字体渲染，mp 可靠）。 */
+ * 契约，真机已验证一级插槽正常。图标走内置目录（`icon` 字符串，bell /
+ * wallet / user 均在 sn-icon 内置目录中）；iconfont `name` 路径需要宿主
+ * 加载字体，demo 应用不提供。颜色显式声明 token（AUI-UNI-FB-023）。 */
 import SnWheelPicker from '@snui/uni-x/components/sn-wheel-picker/sn-wheel-picker.uvue';
 import SnPickerView from '@snui/uni-x/components/sn-picker-view/sn-picker-view.uvue';
 import SnIcon from '@snui/uni-x/components/sn-icon/sn-icon.uvue';
@@ -37,7 +38,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}
@@ -59,7 +64,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}

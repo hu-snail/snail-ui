@@ -1,6 +1,11 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-icons.en.vue sha256:29948edad7c69822 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-icons.en.vue sha256:de3989ec208d981f —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
-/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row gets a dashed icon frame. */
+/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row gets a dashed icon frame.
+ *
+ * Icons use the built-in catalog (`icon` string — bell / wallet / user all
+ * ship in the sn-icon catalog); the iconfont `name` path needs a host-provided
+ * font file, which this demo app does not ship. Color is declared explicitly
+ * (AUI-UNI-FB-023): no reliance on inheritance probing. */
 import SnWheelPicker from '@snui/uni-x/components/sn-wheel-picker/sn-wheel-picker.uvue';
 import SnPickerView from '@snui/uni-x/components/sn-picker-view/sn-picker-view.uvue';
 import SnIcon from '@snui/uni-x/components/sn-icon/sn-icon.uvue';
@@ -31,7 +36,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}
@@ -52,7 +61,11 @@ const iconNameOf = (option: { value: unknown }): string =>
       <template #option="{ option, active }">
         <view class="icon-row">
           <view class="icon-box" :class="{ 'icon-box--active': active }">
-            <SnIcon :name="iconNameOf(option)" :size="28" />
+            <SnIcon
+              :icon="iconNameOf(option)"
+              :size="28"
+              :color="active ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
+            />
           </view>
           <text class="icon-row__label" :class="{ 'icon-row__label--active': active }">
             {{ option.label }}
