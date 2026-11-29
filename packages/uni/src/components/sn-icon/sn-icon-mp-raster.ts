@@ -50,26 +50,35 @@ interface RasterHost {
 
 type PathToken = string | number;
 
+/**
+ * One SVG number per sticky match: leading sign, decimals, optional exponent.
+ * Applied anchor-at-index so a compact run like `2.73.73` — two numbers
+ * sharing one delimiter-free boundary, common in lucide arc data — yields
+ * both values. The previous whole-run scan (`parseFloat` over every digit
+ * and dot) kept only the first number and silently dropped the rest, so each
+ * following arc was starved of arguments until it cannibalized the next
+ * command letter as a coordinate — settings garbled into ♂ and send lost its
+ * plane body on the MP canvas rasterizer (AUI-UNI-FB-022).
+ */
+const PATH_NUMBER = /[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?/y;
+
 /** @internal — exported for the interpreter unit tests. */
 export function tokenizePath(d: string): PathToken[] {
   const out: PathToken[] = [];
+  const number = PATH_NUMBER;
   let i = 0;
   while (i < d.length) {
-    const ch = d[i] as string;
-    if (/[A-Za-z]/.test(ch)) {
-      out.push(ch);
-      i += 1;
-      continue;
-    }
-    if (/[0-9.\-+]/.test(ch)) {
-      let j = i + 1;
-      while (j < d.length && /[0-9.]/.test(d[j] as string)) j += 1;
-      const value = Number.parseFloat(d.slice(i, j));
+    number.lastIndex = i;
+    const match = number.exec(d);
+    if (match !== null) {
+      const value = Number.parseFloat(match[0]);
       if (Number.isFinite(value)) out.push(value);
-      i = j;
+      i = number.lastIndex;
       continue;
     }
-    i += 1; // whitespace / comma
+    const ch = d[i] as string;
+    if (/[A-Za-z]/.test(ch)) out.push(ch);
+    i += 1; // command letter, whitespace / comma, or a stray sign / dot
   }
   return out;
 }

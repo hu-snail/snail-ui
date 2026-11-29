@@ -9,6 +9,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { drawPathOnCanvas, rasterizeIconDataUrl, tokenizePath } from './sn-icon-mp-raster';
 import type { RasterCanvas2d } from './sn-icon-mp-raster';
+import { SN_ICON_CATALOG } from './sn-icon-catalog';
 
 /** Recording canvas stub — captures draw calls, no real rendering. */
 function recordingCanvas(): RasterCanvas2d & { calls: Array<[string, ...unknown[]]> } {
@@ -57,6 +58,82 @@ describe('tokenizePath', () => {
     expect(tokenizePath('M10.3 21a1.94 1.94 0 0 0 3.4 0H3s3-2 3-9')).toEqual([
       'M', 10.3, 21, 'a', 1.94, 1.94, 0, 0, 0, 3.4, 0, 'H', 3, 's', 3, -2, 3, -9,
     ]);
+  });
+
+  it('splits compact multi-dot numbers (regression: settings gear garbled into ♂)', () => {
+    // "2.73.73" is two numbers (2.73, 0.73) — the old scanner consumed the
+    // whole run and parseFloat kept only the first, starving every following
+    // command of its arguments until arc cannibalized the next command letter.
+    expect(tokenizePath('a2 2 0 0 0-2.73.73l-.22.38')).toEqual([
+      'a', 2, 2, 0, 0, 0, -2.73, 0.73, 'l', -0.22, 0.38,
+    ]);
+  });
+
+  it('splits a leading-dot pair (regression: send plane lost its body)', () => {
+    expect(tokenizePath('a.5.5 0 0 0 .937-.024')).toEqual([
+      'a', 0.5, 0.5, 0, 0, 0, 0.937, -0.024,
+    ]);
+  });
+});
+
+describe('catalog path well-formedness', () => {
+  /** Argument count per SVG path command (per repetition unit). */
+  const ARITY: Record<string, number> = {
+    M: 2, m: 2, L: 2, l: 2, H: 1, h: 1, V: 1, v: 1,
+    C: 6, c: 6, S: 4, s: 4, Q: 4, q: 4, T: 2, t: 2,
+    A: 7, a: 7, Z: 0, z: 0,
+  };
+
+  /**
+   * Every command's trailing number group must be a positive multiple of its
+   * arity. A tokenizer that swallows or mis-slices numbers leaves a command
+   * with a partial group — the exact mechanism that garbled settings/send on
+   * the MP canvas rasterizer.
+   */
+  function assertGroupsComplete(d: string): void {
+    const tokens = tokenizePath(d);
+    let i = 0;
+    while (i < tokens.length) {
+      const cmd = tokens[i];
+      expect(typeof cmd).toBe('string');
+      let count = 0;
+      for (i += 1; i < tokens.length && typeof tokens[i] === 'number'; i += 1) count += 1;
+      const arity = ARITY[cmd as string];
+      expect(arity, `unknown command "${cmd}" in ${d}`).toBeDefined();
+      if ((arity ?? 0) > 0) {
+        expect(count % arity!, `${cmd} group of ${count} args (arity ${arity}) in ${d}`).toBe(0);
+      }
+    }
+  }
+
+  it('tokenizes every built-in catalog path into complete argument groups', () => {
+    for (const entry of SN_ICON_CATALOG) {
+      for (const d of entry.data.paths) assertGroupsComplete(d);
+    }
+  });
+
+  it('paints the settings gear with finite arcs only (MP ♂ regression)', () => {
+    const settings = SN_ICON_CATALOG.find((entry) => entry.name === 'settings');
+    expect(settings).toBeDefined();
+    const ctx = recordingCanvas();
+    for (const d of settings!.data.paths) {
+      ctx.beginPath();
+      drawPathOnCanvas(ctx, d);
+    }
+    const arcs = ctx.calls.filter(([name]) => name === 'arc');
+    expect(arcs.length).toBeGreaterThan(6);
+    for (const [, cx, cy, r] of arcs) {
+      expect(Number.isFinite(cx)).toBe(true);
+      expect(Number.isFinite(cy)).toBe(true);
+      expect(Number.isFinite(r)).toBe(true);
+      expect(r).toBeGreaterThan(0);
+    }
+    // NaN cascades previously swallowed the gear's closing linetos.
+    for (const call of ctx.calls) {
+      for (const arg of call.slice(1)) {
+        if (typeof arg === 'number') expect(Number.isFinite(arg)).toBe(true);
+      }
+    }
   });
 });
 
