@@ -36,8 +36,8 @@ export const PATCHES: Record<string, SourcePatch[]> = {
       class="sn-icon__svg"
       xmlns="http://www.w3.org/2000/svg"
       :viewBox="viewBox"
-      :fill="isFillIcon ? color : 'none'"
-      :stroke="isFillIcon ? 'none' : color"
+      :fill="isFillIcon ? svgPaintColor : 'none'"
+      :stroke="isFillIcon ? 'none' : svgPaintColor"
       :stroke-width="isFillIcon ? undefined : strokeWidth"
       stroke-linecap="round"
       stroke-linejoin="round"
@@ -534,7 +534,6 @@ const ringDataUrl = computed<string | undefined>(() => {
   // sn-loading/sn-loading.vue: former :nth-child stagger patches are gone —
   // the source emits per-index modifier classes (--1..--8 / --1..--3) natively.
 
-
   'sn-picker-view/sn-picker-view-drag.ts': [
     {
       anchor: `    document.addEventListener('mousemove', onMove);
@@ -569,6 +568,55 @@ const ringDataUrl = computed<string | undefined>(() => {
   // the uni host through the shared utils/uni-host free-identifier resolver,
   // so nothing uni-specific needs stripping here (ADR-0004 patches are for
   // untransformable code).
+  // sn-slider-bar: the pointer core is plain DOM on H5 (touch + mouse) and has
+  // no App equivalent — only the document-level mouse followers need gating;
+  // the touch path is bound by the SFC and stays untouched.
+  'sn-slider-bar/sn-slider-bar-drag.ts': [
+    {
+      anchor: `      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('mouseleave', onLeave);
+      window.addEventListener('blur', onBlur);`,
+      replacement: `      // #ifdef H5
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      document.addEventListener('mouseleave', onLeave);
+      window.addEventListener('blur', onBlur);
+      // #endif`,
+      note: 'desktop H5 mouse followers gated behind #ifdef H5 (no DOM on App)',
+    },
+    {
+      anchor: `        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('mouseleave', onLeave);
+        window.removeEventListener('blur', onBlur);`,
+      replacement: `        // #ifdef H5
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('mouseleave', onLeave);
+        window.removeEventListener('blur', onBlur);
+        // #endif`,
+      note: 'mouse follower cleanup gated behind #ifdef H5',
+    },
+    {
+      anchor: `    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      releaseFollowers?.();
+    };`,
+      replacement: `    // #ifdef H5
+    document.addEventListener('mousedown', onMouseDown);
+    // #endif
+    return () => {
+      // #ifdef H5
+      document.removeEventListener('mousedown', onMouseDown);
+      // #endif
+      releaseFollowers?.();
+    };`,
+      note: 'document-level mousedown bind/unbind gated behind #ifdef H5',
+    },
+  ],
+
   'utils-shared/uni-host.ts': [
     {
       anchor: `declare const uni: unknown;`,

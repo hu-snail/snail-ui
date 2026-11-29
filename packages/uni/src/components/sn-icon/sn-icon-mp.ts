@@ -155,27 +155,11 @@ interface IconDomEl {
 }
 
 /**
- * 该端是否需要解析"烘焙进 data-URL 的级联色"—— 以组件**真实渲染形态**为准，
- * 不做编译目标假设：
- *
- * - MP / App 原生：无 DOM（`$el` 不可用），data-URL `<image>` 是唯一渲染 → 需要查询器；
- * - 经典 uni-app H5：inline `<svg>` + `currentColor`，继承即着色 → 不需要；
- * - **uni-app x web**：转换层把 `<svg>` 分支替换成 `<image>` 光栅化（uni-app x 无
- *   内联 svg 元素），web 上 `document` 存在但渲染的仍是烘焙位图 —— 曾因
- *   `typeof document === 'undefined'` 的目标假设在 web 上直接早退，全站图标
- *   永落墨色（AUI-UNI-FB-021）。DOM 形态下无 svg 子节点即视为光栅化渲染。
- */
-export function rendersRasterized(el: unknown): boolean {
-  if (el === undefined || el === null) return true;
-  if (typeof (el as IconDomEl).querySelector !== 'function') return true;
-  return (el as IconDomEl).querySelector('svg') === null;
-}
-
-/**
  * 查询失败后的重试节奏（毫秒）。重型 demo 页的组件树 / 样式落地较慢，
  * 单次 50ms 重试会输给首次渲染 —— 部分图标实例查不到级联色就永远落在墨色
  * 兜底上（回归：按钮内嵌 heart 图标在 MP 上渲染为黑）。预算收在 ~3s：
  * 页面 settled 后仍取不到色，多半是宿主查询器本身失效，继续重试无意义。
+ * 失效后再走字面值回退（AUI-UNI-FB-023），墨色只作最后兜底。
  */
 export const RETRY_DELAYS_MS = [50, 100, 200, 400, 800, 1600];
 
@@ -240,7 +224,7 @@ export function useMpIconColor(
   let seq = 0;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /** 兜底：清掉挂起的重试并落到墨色（空图标不可接受的历史契约）。 */
+  /** 兜底：清掉挂起的重试并落到字面值（空图标不可接受的历史契约）。 */
   function settleToInk(seqSnapshot: number): void {
     if (seqSnapshot !== seq) return;
     resolved.value = fallbackLiteral() ?? ICON_INK_FALLBACK;
@@ -266,11 +250,11 @@ export function useMpIconColor(
       return;
     }
     const el = (instance?.proxy as { $el?: unknown } | undefined)?.$el;
-    if (!rendersRasterized(el)) return; // inline <svg>（经典 uni H5）：currentColor 继承即可
     if (typeof (el as IconDomEl | undefined)?.querySelector === 'function') {
-      // DOM 形态且走光栅化（uni-app x web）：selector query 的 computedStyle 在 web
-      // 运行时不可靠，getComputedStyle 同步读取宿主级联色（data-URL 是独立 SVG
-      // 文档，拿不到宿主 CSS —— 与 MP 同理）。
+      // DOM 形态（经典 uni H5 的 inline <svg> / uni-app x web 的光栅化
+      // <image>）：同步读宿主级联色 —— data-URL 是独立 SVG 文档拿不到宿主
+      // CSS，与 MP 同理；currentColor / var() 属性值在 SVG 里也不可直接使用，
+      // 必须解析成具体值。读不到再走字面值回退。
       const node = el as unknown as IconDomEl & Element;
       const style = node.ownerDocument?.defaultView?.getComputedStyle(node);
       const value = readResolvedIconColor({ color: style?.color });

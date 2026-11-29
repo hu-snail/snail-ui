@@ -300,6 +300,31 @@ const effectiveHoverClass = computed<string>(() => {
   return props.hoverClass;
 });
 
+/**
+ * Icon color the button **declares** instead of letting the glyph probe the
+ * cascade (AUI-UNI-FB-023): MP baked-color icons cannot read CSS inheritance
+ * reliably — the SelectorQuery bridge can die wholesale on uni-app x — so the
+ * embedded SnIcon receives the concrete value here.
+ *
+ * The token mapping mirrors the CSS cascade exactly:
+ * - `base`: saturated fill paints `text-on-primary`, default paints
+ *   `text-primary`;
+ * - outline-ish variants (plain / dashed / soft / subtle / text): text in
+ *   the type's hue — `action-primary` for primary, `feedback-*` for the
+ *   rest, `text-primary` for default.
+ *
+ * `''` never happens here (every variant resolves), but SnIcon falls back to
+ * its own currentColor behavior if the prop is dropped.
+ */
+const iconColor = computed<string>(() => {
+  if (props.color !== '') return props.color;
+  if (props.type === 'default') return 'var(--sn-mp-color-text-primary)';
+  if (props.variant === 'base') return 'var(--sn-mp-color-text-on-primary)';
+  return props.type === 'primary'
+    ? 'var(--sn-mp-color-action-primary)'
+    : `var(--sn-mp-color-feedback-${props.type})`;
+});
+
 const wrapperStyle = computed(() => {
   let style = '';
   if (props.bgColor) style += `background-color: ${props.bgColor};`;
@@ -354,18 +379,19 @@ function onTap(event: Event): void {
         resolved by SnIcon (registry → built-in catalog → provider), then the
         wot-ui iconfont API (`icon` + `class-prefix` + `css-icon`).
       -->
-      <SnIcon v-if="resolvedIconData" :icon="resolvedIconData" :size="effectiveIconSize" />
-      <SnIcon v-else-if="iconName" :icon="iconName" :size="effectiveIconSize" />
+      <SnIcon v-if="resolvedIconData" :icon="resolvedIconData" :size="effectiveIconSize" :color="iconColor" />
+      <SnIcon v-else-if="iconName" :icon="iconName" :size="effectiveIconSize" :color="iconColor" />
       <SnIcon
         v-else-if="icon"
         :name="icon"
         :class-prefix="classPrefix"
         :css-icon="cssIcon"
         :size="effectiveIconSize"
+        :color="iconColor"
       />
       <view v-else-if="loading" class="sn-button__spinner" aria-hidden="true">
         <slot name="loading">
-          <SnIcon :icon="LOADER_CIRCLE" :size="spinnerSize" :color="spinnerColor || undefined" />
+          <SnIcon :icon="LOADER_CIRCLE" :size="spinnerSize" :color="spinnerColor || iconColor" />
         </slot>
       </view>
     </slot>

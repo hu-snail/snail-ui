@@ -8,6 +8,7 @@
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import SnButton from './sn-button.vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import { clearSnIcons, registerSnIcons } from '../sn-icon/sn-icon-registry';
@@ -129,6 +130,60 @@ describe('sn-button', () => {
         slots: { default: 'X' },
       });
       expect(wrapper.find('.sn-icon svg').exists()).toBe(false);
+    });
+
+    it('declares the icon color token per type for the base variant (FB-023)', async () => {
+      /* The button must declare the embedded icon's paint token instead of
+       * letting the glyph probe CSS inheritance — MP baked-color icons cannot
+       * read the cascade when the SelectorQuery bridge dies (AUI-UNI-FB-023).
+       * These mirror the `.sn-button--{type}` / variant CSS text colors. */
+      const cases: Array<[Record<string, unknown>, string]> = [
+        [{ type: 'default' }, 'var(--sn-mp-color-text-primary)'],
+        [{ type: 'primary' }, 'var(--sn-mp-color-text-on-primary)'],
+        [{ type: 'success' }, 'var(--sn-mp-color-text-on-primary)'],
+        [{ type: 'danger' }, 'var(--sn-mp-color-text-on-primary)'],
+      ];
+      for (const [props, expected] of cases) {
+        const wrapper = mount(SnButton, {
+          props: { ...props, iconName: 'check' },
+          slots: { default: 'x' },
+        });
+        await nextTick();
+        const iconProps = wrapper.findComponent(SnIcon).props('color');
+        expect(iconProps, JSON.stringify(props)).toBe(expected);
+        wrapper.unmount();
+      }
+    });
+
+    it('declares the type hue for outline variants (plain / dashed / soft / subtle / text)', async () => {
+      const cases: Array<[Record<string, unknown>, string]> = [
+        [{ type: 'primary', variant: 'plain' }, 'var(--sn-mp-color-action-primary)'],
+        [{ type: 'success', variant: 'plain' }, 'var(--sn-mp-color-feedback-success)'],
+        [{ type: 'danger', variant: 'dashed' }, 'var(--sn-mp-color-feedback-danger)'],
+        [{ type: 'warning', variant: 'soft' }, 'var(--sn-mp-color-feedback-warning)'],
+        [{ type: 'info', variant: 'subtle' }, 'var(--sn-mp-color-feedback-info)'],
+        [{ type: 'default', variant: 'text' }, 'var(--sn-mp-color-text-primary)'],
+      ];
+      for (const [props, expected] of cases) {
+        const wrapper = mount(SnButton, {
+          props: { ...props, iconName: 'check' },
+          slots: { default: 'x' },
+        });
+        await nextTick();
+        const iconProps = wrapper.findComponent(SnIcon).props('color');
+        expect(iconProps, JSON.stringify(props)).toBe(expected);
+        wrapper.unmount();
+      }
+    });
+
+    it('forwards the explicit color prop to the icon, overriding the token', async () => {
+      const wrapper = mount(SnButton, {
+        props: { type: 'primary', color: '#ff0000', iconName: 'check' },
+        slots: { default: 'x' },
+      });
+      await nextTick();
+      expect(wrapper.findComponent(SnIcon).props('color')).toBe('#ff0000');
+      wrapper.unmount();
     });
 
     it('icon slot overrides iconData / iconName props', () => {

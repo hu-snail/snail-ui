@@ -49,6 +49,7 @@ import { toRpxSize } from '../../utils/sn-size';
 import { resolveUniHost } from '../../utils/uni-host';
 import { buildIconDataUrl, isConcreteIconColor, useMpIconColor } from './sn-icon-mp';
 import { paintIconData, rasterizeIconDataUrl, type RasterCanvas2d } from './sn-icon-mp-raster';
+import { resolveIconColorVar } from './sn-icon-color-vars';
 import { resolveFontIcon } from './sn-icon-font';
 import type { IconData } from './sn-icon-types';
 
@@ -299,6 +300,18 @@ const iconDataUrl = computed<string | undefined>(() => {
 /** 渲染模式：图标数据声明 `render: 'fill'` 时按实心字形填充（Material 类图标）。 */
 const isFillIcon = computed<boolean>(() => displayIcon.value?.render === 'fill');
 
+/**
+ * inline `<svg>` 的属性值**不接受 `var()`**（只有 CSS 上下文能解析它），
+ * H5 端用该值渲染 stroke / fill：具体色原样透传；`currentColor` 保持原样
+ *（浏览器原生支持，继承即着色）；其余（按钮传入的 `var(--*)` 等）先经字面
+ * 值表即时解析（主题感知、首帧无闪），表里没有的再回退到探测结果。
+ */
+const svgPaintColor = computed<string>(() => {
+  if (isConcreteIconColor(props.color)) return props.color;
+  if (props.color === 'currentColor') return 'currentColor';
+  return resolveIconColorVar(props.color, themeMode?.value ?? 'light') ?? strokeColor.value;
+});
+
 /** 远程 SVG 路径的内联样式（尺寸盒由 .sn-icon__remote 类承担）。 */
 const remoteStyle = computed(() =>
   remoteSrc.value !== null ? { backgroundImage: `url("${remoteSrc.value}")` } : {},
@@ -491,8 +504,8 @@ onMounted(() => {
       class="sn-icon__svg"
       xmlns="http://www.w3.org/2000/svg"
       :viewBox="viewBox"
-      :fill="isFillIcon ? color : 'none'"
-      :stroke="isFillIcon ? 'none' : color"
+      :fill="isFillIcon ? svgPaintColor : 'none'"
+      :stroke="isFillIcon ? 'none' : svgPaintColor"
       :stroke-width="isFillIcon ? undefined : strokeWidth"
       stroke-linecap="round"
       stroke-linejoin="round"
