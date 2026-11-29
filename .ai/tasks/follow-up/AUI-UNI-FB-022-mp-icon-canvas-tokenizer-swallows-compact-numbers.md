@@ -60,9 +60,18 @@ getComputedStyle）本次复查无新失败点：截图中彩色按钮上的 che
 
 ## 产物纪律
 
-改 `packages/uni/src` 后重跑 `pnpm -F @snui/uni-x build`（dist 重新转换），
-`pnpm -F @snui/uni-demo-x check` 新鲜度契约 1509/1509 fresh。demo 产物不嵌入
-光栅化源码，无需重 gen。
+改 `packages/uni/src` 后重跑完整管线（缺 sync 会导致「改了没生效」——HBuilderX
+解析不了 pnpm symlink，demo-x 消费的是 `node_modules/@snui/uni-x` 物理拷贝）：
+
+```bash
+pnpm -F @snui/uni-x build        # dist 重新转换
+pnpm -F @snui/uni-demo-x sync-uni-x   # 物理化拷贝进 demo-x node_modules
+pnpm -F @snui/uni-demo-x check   # 新鲜度契约
+```
+
+首次修复时漏跑了 sync-uni-x，用户重编译后 MP 仍是旧字形（settings 仍 ♂）；
+补跑 sync（100 components materialized）后需在 HBuilderX **重新运行到微信
+开发者工具** 才会生效。demo 产物不嵌入光栅化源码，无需重 gen。
 
 ## Follow-up
 
