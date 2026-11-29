@@ -31,6 +31,7 @@ import {
 } from 'vue';
 import type { IconData } from './sn-icon-types';
 import { resolveUniHost } from '../../utils/uni-host';
+import { resolveIconColorVar, type SnIconThemeMode } from './sn-icon-color-vars';
 
 /** Last-resort ink so an unresolved color never erases the glyph. */
 const ICON_INK_FALLBACK = '#1a1a1a';
@@ -219,11 +220,21 @@ export function pickMpQueryHost(
  *
  * A concrete `color` prop is used verbatim. Otherwise the wrapper's computed
  * `color` is read (after mount, once retried) so inherited tokens / theme
- * variables still tint the icon. Any failure keeps `ICON_INK_FALLBACK` — a
- * blank icon is never acceptable (regression: blank-first-paint policy made
- * every icon invisible on runtimes whose callback shape differed).
+ * variables still tint the icon.
+ *
+ * Failure ladder (AUI-UNI-FB-023):
+ * 1. concrete prop → verbatim;
+ * 2. selector-query probe → the real cascade (works while the host bridge is
+ *    healthy; on uni-app x MP the bridge can stop answering entirely);
+ * 3. `resolveIconColorVar` over the non-concrete color prop → the literal the
+ *    token layers declare for the current theme — query-free, so an icon is
+ *    never left in ink just because the query bridge went silent;
+ * 4. `ICON_INK_FALLBACK` — last resort (a blank icon is never acceptable).
  */
-export function useMpIconColor(color: () => string): Ref<string> {
+export function useMpIconColor(
+  color: () => string,
+  theme: () => SnIconThemeMode = () => 'light',
+): Ref<string> {
   const resolved = ref(ICON_INK_FALLBACK);
   const instance = getCurrentInstance();
   let seq = 0;
@@ -232,7 +243,15 @@ export function useMpIconColor(color: () => string): Ref<string> {
   /** 兜底：清掉挂起的重试并落到墨色（空图标不可接受的历史契约）。 */
   function settleToInk(seqSnapshot: number): void {
     if (seqSnapshot !== seq) return;
-    resolved.value = ICON_INK_FALLBACK;
+    resolved.value = fallbackLiteral() ?? ICON_INK_FALLBACK;
+  }
+
+  /**
+   * Query-free literal for a var()-based color prop. `currentColor` has no
+   * literal meaning (it IS the cascade) — those keep the ink fallback.
+   */
+  function fallbackLiteral(): string | null {
+    return resolveIconColorVar(color(), theme());
   }
 
   function resolve(attempt = 0): void {
@@ -256,7 +275,7 @@ export function useMpIconColor(color: () => string): Ref<string> {
       const style = node.ownerDocument?.defaultView?.getComputedStyle(node);
       const value = readResolvedIconColor({ color: style?.color });
       seq++;
-      resolved.value = value !== '' ? value : ICON_INK_FALLBACK;
+      resolved.value = value !== '' ? value : (fallbackLiteral() ?? ICON_INK_FALLBACK);
       return;
     }
 
@@ -272,7 +291,7 @@ export function useMpIconColor(color: () => string): Ref<string> {
     const globalHost = resolveUniHost<IconUniHost>();
     const picked = pickMpQueryHost(scope, globalHost, instance?.proxy);
     if (picked.kind === null || instance === null) {
-      resolved.value = ICON_INK_FALLBACK;
+      resolved.value = fallbackLiteral() ?? ICON_INK_FALLBACK;
       return;
     }
     const { createQuery, queryScope } = picked;
@@ -316,6 +335,7 @@ export function useMpIconColor(color: () => string): Ref<string> {
 
   onMounted(() => resolve());
   watch(color, () => resolve());
+  watch(theme, () => resolve());
   onBeforeUnmount(() => {
     seq++;
     if (retryTimer !== null) {

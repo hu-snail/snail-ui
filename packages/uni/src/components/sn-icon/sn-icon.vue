@@ -38,7 +38,8 @@
  * 外层按钮 / 链接 / label 上，而不是图标本身（AGENTS.md §52）。
  */
 
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
+import type { Ref } from 'vue';
 import {
   resolveSnIconStringSync,
   resolveSnIconStringAsync,
@@ -272,8 +273,16 @@ const displayIcon = computed<IconData | null>(() => syncIcon.value ?? asyncIcon.
  * MP 渲染路径的描边色：具体色值（hex / rgb / hsl …）直接使用；`currentColor`
  * / `var(--*)` 由 computedStyle 从真实级联解析（data URL 是独立 SVG 文档，
  * 拿不到宿主 CSS）。H5 不消费该值（inline `<svg>` 走 currentColor）。
+ *
+ * 解析失败（uni-app x MP 的查询桥可能整体静默失效，AUI-UNI-FB-023）时退到
+ * CSS 变量字面值表 —— 主题取自 sn-config-provider 的 provide（`snui-theme`），
+ * 未包 provider 视为 light。
  */
-const mpIconColor = useMpIconColor(() => props.color);
+const themeMode = inject<Ref<'light' | 'dark'> | null>('snui-theme', null);
+const mpIconColor = useMpIconColor(
+  () => props.color,
+  () => themeMode?.value ?? 'light',
+);
 const strokeColor = computed<string>(() =>
   isConcreteIconColor(props.color) ? props.color : mpIconColor.value,
 );

@@ -75,6 +75,11 @@ const props = withDefaults(
 );
 
 provide('snui-skin', props.skin);
+// Theme as JS context too: MP components cannot read the root's class /
+// data attributes from script, and sn-icon's query-free color fallback
+// (AUI-UNI-FB-023) needs the effective theme to pick the literal table.
+// Computed so late theme flips reach the injected consumers reactively.
+provide('snui-theme', computed(() => props.theme));
 
 /** camelCase → `--sn-mp-kebab-case`. Already-prefixed keys pass through. */
 function toCssVarName(key: string): string {

@@ -14,6 +14,7 @@ import {
   readResolvedIconColor,
   pickMpQueryHost,
   rendersRasterized,
+  useMpIconColor,
   RETRY_DELAYS_MS,
 } from './sn-icon-mp';
 import { resolveSnIconStringSync } from './sn-icon-providers';
@@ -171,5 +172,80 @@ describe('catalog icons bake the resolved color (heart regression)', () => {
       expect(svg, name).toContain('stroke="#ffffff"');
       expect(svg, name).toContain('fill="none"');
     }
+  });
+});
+
+describe('useMpIconColor failure ladder (AUI-UNI-FB-023)', () => {
+  /** Mount a tiny host component that runs the composable and exposes state. */
+  async function mountColorProbe(options: {
+    color: string;
+    theme?: () => 'light' | 'dark';
+    /** Stubbed uni host: a query factory whose callbacks never fire. */
+    host?: unknown;
+  }): Promise<{ value: () => string; nextTick: (ms?: number) => Promise<void> }> {
+    const { mount } = await import('@vue/test-utils');
+    const { defineComponent, h } = await import('vue');
+    if (options.host !== undefined) {
+      (globalThis as { uni?: unknown }).uni = options.host;
+    }
+    let latest = '';
+    const Host = defineComponent({
+      setup(_, { expose }) {
+        const value = useMpIconColor(() => options.color, options.theme ?? (() => 'light'));
+        expose({ sync: () => { latest = value.value; } });
+        const syncNow = () => { latest = value.value; };
+        return () => {
+          syncNow();
+          return h('view', { class: 'sn-icon' });
+        };
+      },
+    });
+    const wrapper = mount(Host, { attachTo: document.body });
+    return {
+      value: () => latest,
+      nextTick: async (ms = 50) => {
+        await new Promise((r) => setTimeout(r, ms));
+        (wrapper.vm as unknown as { sync: () => void }).sync();
+      },
+    };
+  }
+
+  it('should use a concrete color prop verbatim', async () => {
+    const probe = await mountColorProbe({ color: '#ff8800' });
+    expect(probe.value()).toBe('#ff8800');
+  });
+
+  it('should resolve a var() color prop through the literal table when the query bridge never answers', async () => {
+    // uni-app x MP 查询桥可能整体静默失效（回调永不触发）——重试预算耗尽后
+    // 不再落死墨色，而是从 token 字面值表解析继承期望色。
+    const deadBridge = {
+      createSelectorQuery: () => ({
+        in: () => ({
+          select: () => ({
+            fields: () => ({ exec: () => {} }), // callback never invoked
+          }),
+        }),
+      }),
+    };
+    const probe = await mountColorProbe({ color: 'var(--sn-mp-color-text-on-primary)', host: deadBridge });
+    await probe.nextTick(4500);
+    expect(probe.value()).toBe('#ffffff');
+    delete (globalThis as { uni?: unknown }).uni;
+  });
+
+  it('should keep the ink fallback only when no literal is derivable', async () => {
+    const deadBridge = {
+      createSelectorQuery: () => ({
+        in: () => ({
+          select: () => ({
+            fields: () => ({ exec: () => {} }),
+          }),
+        }),
+      }),
+    };
+    const probe = await mountColorProbe({ color: 'currentColor', host: deadBridge });
+    await probe.nextTick(4500);
+    expect(probe.value()).toBe('#1a1a1a');
+    delete (globalThis as { uni?: unknown }).uni;
   });
 });
