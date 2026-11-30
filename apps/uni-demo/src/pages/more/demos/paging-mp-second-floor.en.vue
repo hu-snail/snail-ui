@@ -196,7 +196,7 @@ function onSecondFloorChange(phase: 'go' | 'close'): void {
   box-sizing: border-box;
   width: 104rpx;
   height: 104rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
 }
 
 .floor__item-label {

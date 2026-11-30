@@ -53,7 +53,7 @@ const name = ref<(typeof names)[number]>('fade');
   align-items: center;
   justify-content: center;
   height: 160rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-soft);
 }
 .sn-transition-demo__text {

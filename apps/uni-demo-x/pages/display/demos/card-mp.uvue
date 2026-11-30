@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/card-mp.vue sha256:0920a612b766e25e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/card-mp.vue sha256:d821c237235dc871 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-card (uni) — live render of the new uni card component
@@ -56,7 +56,7 @@ function handleOk(): void {
   gap: 12px;
   padding: 12px;
   background: #f8f8f8;
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
 }
 .body {
   margin-top: 6px;

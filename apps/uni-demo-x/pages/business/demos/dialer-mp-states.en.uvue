@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/dialer-mp-states.en.vue sha256:dfb2cba4a67f480c —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/dialer-mp-states.en.vue sha256:397b263a94651d27 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-dialer (uni-end) — States and events: the full click → mock
@@ -80,7 +80,7 @@ function runToFirst(): void {
   align-items: center;
   justify-content: center;
   padding: 14rpx 40rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

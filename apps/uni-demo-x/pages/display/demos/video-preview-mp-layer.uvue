@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/video-preview-mp-layer.vue sha256:3dc0a1140ff422f5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/video-preview-mp-layer.vue sha256:80284cc78ee1058b —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-video-preview (uni-end) — 层级与样式（zIndex / customStyle）。
@@ -26,7 +26,7 @@ const clip = {
       ref="preview"
       :z-index="1500"
       custom-class="sn-demo-contained"
-      custom-style="border-radius: 16rpx"
+      custom-style="border-radius: var(--sn-mp-radius-lg)"
     />
 
     <text class="sn-demo__meta">

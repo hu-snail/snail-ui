@@ -47,7 +47,7 @@ function log(label: string): void {
   align-items: center;
   justify-content: center;
   height: 120rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-soft);
 }
 .sn-transition-demo__text {

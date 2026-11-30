@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/navigation-2/demos/tour-mp-custom.en.vue sha256:4d63dd5a5b05cb2c —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/navigation-2/demos/tour-mp-custom.en.vue sha256:787c7c0b3835cae2 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-tour — custom copy and mask-tap advance. */
 import SnTour from '@snui/uni-x/components/sn-tour/sn-tour.uvue';
@@ -36,7 +36,7 @@ const steps = [
   align-self: flex-start;
   padding: 6px 12px;
   border: 1px solid var(--sn-mp-color-action-primary);
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
   font-size: 24rpx;
   color: var(--sn-mp-color-action-primary);
 }

@@ -647,7 +647,7 @@ function open(comp: HomeComp): void {
   gap: 8rpx;
   height: 64rpx;
   padding: 0 22rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-btn-bg);
   border: 1px solid var(--demo-btn-border);
   backdrop-filter: blur(16rpx);
@@ -674,7 +674,7 @@ function open(comp: HomeComp): void {
   height: 84rpx;
   padding: 0 26rpx;
   margin: 8rpx 0 20rpx;
-  border-radius: 42rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-search-bg);
   border: 1px solid var(--demo-card-border);
   box-shadow: 0 10rpx 30rpx rgba(60, 52, 120, 0.07);
@@ -739,7 +739,7 @@ function open(comp: HomeComp): void {
   height: 64rpx;
   padding: 0 30rpx;
   margin-right: 16rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-chip-bg);
   border: 1px solid var(--demo-chip-border);
   color: var(--demo-text);
@@ -809,7 +809,7 @@ function open(comp: HomeComp): void {
   box-sizing: border-box;
   padding: 26rpx 24rpx 28rpx;
   margin-bottom: 20rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-card-bg);
   border: 1px solid var(--demo-card-border);
   box-shadow: var(--demo-card-shadow);
@@ -836,7 +836,7 @@ function open(comp: HomeComp): void {
   justify-content: center;
   width: 72rpx;
   height: 72rpx;
-  border-radius: 22rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-icon-bg);
   color: var(--demo-icon-fg);
   flex-direction: row;
@@ -909,7 +909,7 @@ function open(comp: HomeComp): void {
   justify-content: space-between;
   padding: 20rpx;
   margin-top: 12rpx;
-  border-radius: 24rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-chip-bg);
   border: 1px solid var(--demo-chip-border);
   transition: opacity 0.15s ease;

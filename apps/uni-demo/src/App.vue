@@ -120,6 +120,27 @@ page {
   --demo-text-3: #6d7488;
 }
 
+/* #ifdef MP-WEIXIN */
+/* mp 自定义组件外壳节点按内容收缩（inline 语义）：宿主转 block 铺满列宽，
+ * 否则 demo 列宽 = 各宿主 max-content —— 右锚定元素（swipe 操作钮等）不贴
+ * 屏幕右缘、模块徽标行停在内容宽度处（0c8cfc9d 设备实测回归）。
+ *
+ * 必须放在 App 全局（特异性 0,1,0）而不是页面 scoped：uni-app x 会把外部
+ * class 连同页面作用域类一起合并进 demo 组件根节点，页面 scoped 规则
+ * （.demo-host[class].data-v-page，0,3,0）会压过 demo 根自己的 scoped
+ * flex（.sn-demo--stack.data-v-demo，0,2,0）——根节点 display:flex 被改成
+ * block，容器 flex gap 全线失效，所有纵向堆叠 demo（tag / avatar /
+ * pagination …）的行距塌成 0（设备实测回归）。全局 0,1,0 压得住宿主节点
+ * 的 inline 默认值，又压不过任何 scoped 声明，类合并与真实宿主两个世界
+ * 都成立。本块必须位于下方 .sn-demo 原语之前：两者同特异性，后声明者胜，
+ * 类合并形态下 demo 根要赢的是 flex。H5 端不能加 display——会盖掉 demo
+ * 根的 flex，保持 ifdef 圈定。 */
+.demo-host {
+  display: block;
+  width: 100%;
+}
+/* #endif */
+
 /* demo 场景布局原语：`sn-demo` / `--stack` / `--column` 被全部 demo 根节点
  * 使用，但此前**没有任何定义**——根节点退化成普通块流，内联 `<text>` 说明文字
  * 与 `display: inline-flex` 的按钮会被排到同一行，出现「按钮压住说明文字」。
@@ -251,7 +272,7 @@ view {
 .demo-glass {
   background: var(--demo-card-bg);
   border: 1px solid var(--demo-card-border);
-  border-radius: 24rpx;
+  border-radius: var(--sn-mp-radius-xl);
   box-shadow: var(--demo-card-shadow);
 }
 

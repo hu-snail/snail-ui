@@ -41,7 +41,7 @@ const lightOn = ref(false);
   display: block;
   padding: 10px;
   border: 1px solid var(--sn-mp-color-border-default);
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
   background: var(--sn-mp-color-background-surface);
 }
 

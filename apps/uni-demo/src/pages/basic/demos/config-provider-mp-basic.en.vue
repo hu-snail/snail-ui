@@ -30,7 +30,7 @@ import SnTag from '@snui/uni-src/components/sn-tag/sn-tag.vue';
   display: block;
   padding: 8px;
   border: 1px dashed var(--sn-mp-color-border-default);
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
 }
 
 .sn-cfg-demo__inner {
@@ -43,6 +43,6 @@ import SnTag from '@snui/uni-src/components/sn-tag/sn-tag.vue';
 .sn-cfg-demo__inner--plain {
   padding: 8px;
   border: 1px dashed var(--sn-mp-color-border-subtle);
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
 }
 </style>

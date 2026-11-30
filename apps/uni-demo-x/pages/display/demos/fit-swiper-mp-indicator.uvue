@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/fit-swiper-mp-indicator.vue sha256:d18ceebfc03e7328 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/fit-swiper-mp-indicator.vue sha256:50933d6ccdc97903 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-fit-swiper (uni-end) — built-in indicator styles (dots / dots-bar
@@ -132,7 +132,7 @@ function itemsOf(page: unknown): KongItem[] {
   display: flex;
   flex-wrap: wrap;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   padding: 24rpx 8rpx 8rpx;
   flex-direction: row;
 }
@@ -153,7 +153,7 @@ function itemsOf(page: unknown): KongItem[] {
   justify-content: center;
   width: 88rpx;
   height: 88rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   flex-direction: row;
 }
 

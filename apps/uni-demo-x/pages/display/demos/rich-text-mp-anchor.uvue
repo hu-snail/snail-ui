@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/rich-text-mp-anchor.vue sha256:9d8bee028c8520ba —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/rich-text-mp-anchor.vue sha256:8817fe60f9cbe0d7 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-rich-text (uni-end) — 锚点目录（enableAnchor + getHeadings / scrollToAnchor）。 */
 import SnRichText from '@snui/uni-x/components/sn-rich-text/sn-rich-text.uvue';
@@ -54,7 +54,7 @@ async function jump(id: string): Promise<void> {
 
 .sn-demo__button {
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--sn-mp-radius-md);
   background-color: var(--sn-mp-color-action-primary);
 }
 

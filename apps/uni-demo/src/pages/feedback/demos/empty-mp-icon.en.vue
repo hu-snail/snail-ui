@@ -41,6 +41,6 @@ registerSnIcons({ Home, Search, Star });
   width: 100%;
   height: 100%;
   border: 4rpx dashed var(--sn-mp-color-border-default);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
 }
 </style>

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-config.vue sha256:056f361906347217 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-config.vue sha256:c40cbba9869082a4 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-watermark (uni-end) — tile size, gutters, rotation and layout.
@@ -57,7 +57,7 @@ import SnWatermark from '@snui/uni-x/components/sn-watermark/sn-watermark.uvue';
   width: 100%;
   height: 280rpx;
   overflow: hidden;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
 }
 </style>

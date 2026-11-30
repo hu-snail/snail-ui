@@ -60,7 +60,7 @@ const photos: Photo[] = [
   display: flex;
   flex-direction: column;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   overflow: hidden;
 }
 .lazy-card__title {

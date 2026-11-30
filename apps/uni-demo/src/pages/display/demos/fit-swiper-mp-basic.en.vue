@@ -99,7 +99,7 @@ const activeTitle = computed(() => {
   display: flex;
   flex-wrap: wrap;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   padding: 24rpx 8rpx 8rpx;
 }
 
@@ -119,7 +119,7 @@ const activeTitle = computed(() => {
   justify-content: center;
   width: 88rpx;
   height: 88rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
 }
 
 .kong__tile--1 {

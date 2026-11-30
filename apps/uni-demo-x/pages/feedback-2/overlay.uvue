@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/overlay.vue sha256:6db54c1264738a8f —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/overlay.vue sha256:5ffda787e593346d —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 // 由 scripts/gen-pages.mjs 生成，勿手改 —— overlay 组件全部场景聚合页（静态展开）。
 import Demo0 from './demos/overlay-mp-basic.uvue';
@@ -46,7 +46,7 @@ const { t } = useDemoUi();
 .module {
   margin-bottom: 24rpx;
   padding: 32rpx;
-  border-radius: 24rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background: var(--demo-card-bg);
   border: 1px solid var(--demo-card-border);
   box-shadow: var(--demo-card-shadow);
@@ -56,14 +56,11 @@ const { t } = useDemoUi();
   padding: 0;
 }
 
-/* #ifdef MP-WEIXIN */
-/* mp 自定义组件外壳节点按内容收缩（inline 语义）：宿主转 block 铺满列宽，
- * 否则 demo 列宽 = 各宿主 max-content —— 右锚定元素（swipe 操作钮等）不贴
- * 屏幕右缘、模块徽标行停在内容宽度处（设备实测回归，同 sn-step 的
- * virtualHost 修复；H5 上不能加 display，会盖掉 demo 根的 flex）。 */
-.demo-host {
-  display: block;
-  width: 100%;
-}
-/* #endif */
+/* mp 宿主铺宽规则已上移 App.vue 全局（#ifdef MP-WEIXIN .demo-host）：
+ * 页面 scoped 规则会编译成 .demo-host[class].data-v-page（特异性 0,3,0），
+ * 而 uni-app x 把外部类连同页面作用域类合并进 demo 组件根节点后，这条规则
+ * 会压过 demo 根自己的 scoped flex（0,2,0）——display:flex 被改成 block，
+ * 容器 flex gap 全线失效，所有纵向堆叠 demo 的行距塌成 0（设备实测回归）。
+ * 全局低特异性（0,1,0）既压得住宿主节点的 inline 默认值，又压不过任何
+ * scoped 声明，两个世界（类合并 / 真实宿主节点）都成立。 */
 </style>

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/liquid-mp-basic.en.vue sha256:b01e0179f3dc859b —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/liquid-mp-basic.en.vue sha256:a4b18e26450ea56d —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-liquid (uni-end) — Basic usage: percent drives the water level,
@@ -49,7 +49,7 @@ function step(delta: number): void {
   justify-content: center;
   width: 120rpx;
   padding: 14rpx 0;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-action-primary);
 }
 

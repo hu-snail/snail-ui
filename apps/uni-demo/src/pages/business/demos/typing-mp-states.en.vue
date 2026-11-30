@@ -88,18 +88,18 @@ onBeforeUnmount(() => {
 .chat__bubble {
   max-width: 80%;
   padding: var(--sn-mp-spacing-2) var(--sn-mp-spacing-3);
-  border-radius: 20rpx;
+  border-radius: var(--sn-mp-radius-lg);
 }
 
 .chat__bubble--peer {
   align-self: flex-start;
-  border-radius: 20rpx 20rpx 20rpx 4rpx;
+  border-radius: var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-xs);
   background-color: var(--sn-mp-color-background-subtle);
 }
 
 .chat__bubble--me {
   align-self: flex-end;
-  border-radius: 20rpx 20rpx 4rpx 20rpx;
+  border-radius: var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-xs) var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-action-primary);
 }
 
@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   padding: 14rpx 48rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-action-primary);
 }
 

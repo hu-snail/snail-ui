@@ -37,7 +37,7 @@ const value = ref<Array<string | number>>(['1:30pm']);
   width: 75%;
   height: 100rpx;
   border: 2rpx dashed var(--sn-mp-color-border-default);
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   flex-direction: row;
 }
 

@@ -81,7 +81,7 @@ function runToFirst(): void {
   align-items: center;
   justify-content: center;
   padding: 14rpx 40rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

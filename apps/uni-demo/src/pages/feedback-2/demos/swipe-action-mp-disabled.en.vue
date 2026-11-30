@@ -50,7 +50,7 @@ const locked = ref<'left' | 'close' | 'right'>('close');
   align-items: center;
   margin: 20rpx 24rpx;
   padding: 32rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-elevated);
   box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.08);
 }
@@ -88,7 +88,7 @@ const locked = ref<'left' | 'close' | 'right'>('close');
   justify-content: center;
   width: 136rpx;
   height: 132rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
   color: var(--sn-mp-color-text-on-primary);
 }
 

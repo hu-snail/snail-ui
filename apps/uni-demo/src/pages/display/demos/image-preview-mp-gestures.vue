@@ -49,7 +49,7 @@ function open(index: number): void {
 .sn-demo__thumb {
   width: 200rpx;
   height: 200rpx;
-  border-radius: 12rpx;
+  border-radius: var(--sn-mp-radius-md);
 }
 
 .sn-demo__hint {

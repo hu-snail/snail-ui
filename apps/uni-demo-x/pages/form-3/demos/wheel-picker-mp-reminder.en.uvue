@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-reminder.en.vue sha256:8323b00cf5d0d08b —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-3/demos/wheel-picker-mp-reminder.en.vue sha256:47b2a836eeaffaa5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-wheel-picker — sheet assembly: sn-popup + custom header + wheel roller + block confirm button (reminder-time scene). */
 import SnPopup from '@snui/uni-x/components/sn-popup/sn-popup.uvue';
@@ -75,7 +75,7 @@ const saveReminder = (): void => {
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
   flex-direction: row;
 }
@@ -91,7 +91,7 @@ const saveReminder = (): void => {
   justify-content: center;
   height: 96rpx;
   margin-top: 24rpx;
-  border-radius: 48rpx;
+  border-radius: var(--sn-mp-radius-full);
   background-color: var(--sn-mp-color-action-primary);
   flex-direction: row;
 }

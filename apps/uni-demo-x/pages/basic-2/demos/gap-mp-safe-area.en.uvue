@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/gap-mp-safe-area.en.vue sha256:acc8c4ddeacf62b5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/gap-mp-safe-area.en.vue sha256:d671e406638dfbbe —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-gap (uni-end) — bottom safe-area adaptation. */
 import SnGap from '@snui/uni-x/components/sn-gap/sn-gap.uvue';
@@ -24,7 +24,7 @@ import SnGap from '@snui/uni-x/components/sn-gap/sn-gap.uvue';
   align-items: center;
   height: 44px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
   color: var(--sn-mp-color-text-primary);
   font-size: 13px;

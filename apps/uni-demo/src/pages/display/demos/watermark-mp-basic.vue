@@ -24,7 +24,7 @@ import SnWatermark from '@snui/uni-src/components/sn-watermark/sn-watermark.vue'
   width: 100%;
   height: 420rpx;
   overflow: hidden;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-watermark-demo__card {

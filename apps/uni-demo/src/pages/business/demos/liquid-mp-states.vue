@@ -100,7 +100,7 @@ function jumpTo(next: number): void {
   justify-content: center;
   width: 100rpx;
   padding: 14rpx 0;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

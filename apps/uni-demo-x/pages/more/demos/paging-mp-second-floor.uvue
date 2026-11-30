@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/more/demos/paging-mp-second-floor.vue sha256:62adb3d0e96b7aaa —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/more/demos/paging-mp-second-floor.vue sha256:c8dff5e74f656441 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-paging (uni-end) — 下拉进入二楼。
@@ -190,7 +190,7 @@ function onSecondFloorChange(phase: 'go' | 'close'): void {
   box-sizing: border-box;
   width: 104rpx;
   height: 104rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   flex-direction: row;
 }
 

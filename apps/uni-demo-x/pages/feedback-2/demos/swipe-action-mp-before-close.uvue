@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/swipe-action-mp-before-close.vue sha256:e433d3e8656d4bf5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/swipe-action-mp-before-close.vue sha256:e8478d6d3b710176 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-swipe-action (uni-end) — the before-close guard.
@@ -54,7 +54,7 @@ function beforeClose(): boolean {
   align-items: center;
   margin: 20rpx 24rpx;
   padding: 32rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-elevated);
   box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.08);
 }
@@ -92,7 +92,7 @@ function beforeClose(): boolean {
   justify-content: center;
   width: 136rpx;
   height: 132rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
   color: var(--sn-mp-color-text-on-primary);
 }
 

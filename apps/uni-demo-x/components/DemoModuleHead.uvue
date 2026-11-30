@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/components/DemoModuleHead.vue sha256:a6d9e870a7ccbae2 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/components/DemoModuleHead.vue sha256:14995d4c21415eda —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * DemoModuleHead —— 组件页场景模块标题行：场景标题 + 场景徽标。
@@ -58,6 +58,6 @@ withDefaults(
   color: var(--demo-text-3);
   background: var(--demo-chip-bg);
   border: 1px solid var(--demo-chip-border);
-  border-radius: 4rpx;
+  border-radius: var(--sn-mp-radius-xs);
 }
 </style>

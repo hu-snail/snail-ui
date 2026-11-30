@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-font.vue sha256:6d55d0f9a3a9360a —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-font.vue sha256:ad9bfc0a68391a89 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-watermark (uni-end) — 文字字体（fontFamily / fontStyle / fontWeight / size）
@@ -20,7 +20,7 @@ import SnWatermark from '@snui/uni-x/components/sn-watermark/sn-watermark.uvue';
         :z-index="5"
         :opacity="0.4"
         custom-class="sn-watermark-demo__custom"
-        custom-style="border-radius: 8rpx"
+        custom-style="border-radius: var(--sn-mp-radius-sm)"
       />
       <view class="sn-watermark-demo__card">
         <text class="sn-watermark-demo__title">文字水印的字体控制</text>
@@ -53,7 +53,7 @@ import SnWatermark from '@snui/uni-x/components/sn-watermark/sn-watermark.uvue';
   width: 100%;
   height: 280rpx;
   overflow: hidden;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-watermark-demo__card {

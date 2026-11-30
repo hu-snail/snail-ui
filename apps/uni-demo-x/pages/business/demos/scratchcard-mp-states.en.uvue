@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/scratchcard-mp-states.en.vue sha256:0b2f07be44a2e685 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/scratchcard-mp-states.en.vue sha256:091c141c78dc916f —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-scratchcard (uni-end) — States and events: open fires once per
@@ -112,7 +112,7 @@ function resetCard(id: 'A' | 'B'): void {
 .scratch-case__btn {
   align-self: flex-start;
   padding: 10rpx 32rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/lucky-mp-states.vue sha256:c103f54347b2e666 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/lucky-mp-states.vue sha256:09bdea300ed3ad36 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-lucky (uni-end) — 状态与事件：start / end 事件日志 + 手动
@@ -89,7 +89,7 @@ function onEnd(index: number): void {
   align-items: center;
   justify-content: center;
   padding: 14rpx 36rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-action-primary);
 }
 

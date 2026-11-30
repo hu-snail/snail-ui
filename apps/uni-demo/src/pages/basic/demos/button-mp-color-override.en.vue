@@ -30,7 +30,7 @@ const rowGap = { margin: '0 16rpx 16rpx 0' };
     <view class="sn-mp-btn-row">
       <SnButton :custom-style="rowGap" custom-class="my-mp-cta" type="primary">Custom class</SnButton>
       <SnButton
-        :custom-style="{ ...rowGap, 'border-radius': '999rpx', padding: '0 40rpx' }"
+        :custom-style="{ ...rowGap, 'border-radius': 'var(--sn-mp-radius-full)', padding: '0 40rpx' }"
         type="warning"
       >
         Custom style
