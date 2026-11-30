@@ -646,4 +646,23 @@ describe('sn-checkbox button chip', () => {
       expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(true);
     }
   });
+
+  it('shows the corner fold with a check glyph on the chip while checked', () => {
+    const wrapper = mount(SnCheckbox, { props: { modelValue: true, type: 'button' } });
+    expect(wrapper.find('.sn-checkbox__tick--top-right').exists()).toBe(true);
+  });
+
+  it('renders no chip fold while unchecked', () => {
+    const wrapper = mount(SnCheckbox, { props: { modelValue: false, type: 'button' } });
+    expect(wrapper.find('.sn-checkbox__tick').exists()).toBe(false);
+  });
+});
+
+/** The `dot` type reads as a small square plate with a check (reference parity). */
+describe('sn-checkbox dot plate', () => {
+  it('flags the root for the square-plate dot preset', () => {
+    const wrapper = mount(SnCheckbox, { props: { modelValue: true, type: 'dot' } });
+    expect(wrapper.classes()).toContain('sn-checkbox--dot');
+    expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(true);
+  });
 });

@@ -356,6 +356,20 @@ describe('sn-radio', () => {
     expect(radio.classes()).toContain('sn-radio--checked');
   });
 
+  it('shows the corner fold on the button chip while checked', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(true);
+  });
+
+  it('renders no chip fold while unchecked', () => {
+    const wrapper = mountGroup({ modelValue: 'b', type: 'button' }, [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ]);
+    const unchecked = wrapper.findAllComponents(SnRadio)[0]!;
+    expect(unchecked.find('.sn-radio__tick').exists()).toBe(false);
+  });
+
   it('applies the group uncheckedColor to an unselected child marker', () => {
     const wrapper = mountGroup({ modelValue: 'b', uncheckedColor: 'rgb(5, 6, 7)' }, [
       { value: 'a', label: 'A' },

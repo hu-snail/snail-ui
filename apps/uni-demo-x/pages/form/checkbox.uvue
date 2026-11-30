@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form/checkbox.vue sha256:1225e72387c91c86 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form/checkbox.vue sha256:20c933f7aae15a8c —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 // 由 scripts/gen-pages.mjs 生成，勿手改 —— checkbox 组件全部场景聚合页（静态展开）。
 import Demo0 from './demos/checkbox-mp-basic.uvue';
@@ -7,11 +7,12 @@ import Demo2 from './demos/checkbox-mp-colors.uvue';
 import Demo3 from './demos/checkbox-mp-custom-style.uvue';
 import Demo4 from './demos/checkbox-mp-group-limits.uvue';
 import Demo5 from './demos/checkbox-mp-group-state.uvue';
-import Demo6 from './demos/checkbox-mp-indicator.uvue';
-import Demo7 from './demos/checkbox-mp-placement.uvue';
-import Demo8 from './demos/checkbox-mp-standalone.uvue';
-import Demo9 from './demos/checkbox-mp-toggle-all.uvue';
-import Demo10 from './demos/checkbox-mp-type.uvue';
+import Demo6 from './demos/checkbox-mp-icon.uvue';
+import Demo7 from './demos/checkbox-mp-indicator.uvue';
+import Demo8 from './demos/checkbox-mp-placement.uvue';
+import Demo9 from './demos/checkbox-mp-standalone.uvue';
+import Demo10 from './demos/checkbox-mp-toggle-all.uvue';
+import Demo11 from './demos/checkbox-mp-type.uvue';
 import DemoModuleHead from '../../components/DemoModuleHead.uvue';
 import DemoPageShell from '../../components/DemoPageShell.uvue';
 import { useDemoUi } from '../../state/demo-ui';
@@ -87,11 +88,21 @@ const { t } = useDemoUi();
       <view class="module">
         <DemoModuleHead
           class="demo-host"
+          :title="t('自定义图标（#icon 插槽）', 'Custom icon (#icon slot)')"
+          badge="icon"
+        />
+        <view class="module__body">
+          <Demo6 class="demo-host" />
+        </view>
+      </view>
+      <view class="module">
+        <DemoModuleHead
+          class="demo-host"
           :title="t('指示器位置与选中态', 'Indicator placement & checked paint')"
           badge="indicator"
         />
         <view class="module__body">
-          <Demo6 class="demo-host" />
+          <Demo7 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -101,7 +112,7 @@ const { t } = useDemoUi();
           badge="placement"
         />
         <view class="module__body">
-          <Demo7 class="demo-host" />
+          <Demo8 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -111,7 +122,7 @@ const { t } = useDemoUi();
           badge="standalone"
         />
         <view class="module__body">
-          <Demo8 class="demo-host" />
+          <Demo9 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -121,13 +132,13 @@ const { t } = useDemoUi();
           badge="toggle-all"
         />
         <view class="module__body">
-          <Demo9 class="demo-host" />
+          <Demo10 class="demo-host" />
         </view>
       </view>
       <view class="module">
         <DemoModuleHead class="demo-host" :title="t('类型', 'Type')" badge="type" />
         <view class="module__body">
-          <Demo10 class="demo-host" />
+          <Demo11 class="demo-host" />
         </view>
       </view>
     </view>

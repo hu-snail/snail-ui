@@ -128,8 +128,11 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
   stroke so it stays inside the plate on every theme.
 - Checking pops the plate in (`scale 0.6 → 1`, 0.2s) — MP has no pseudo
   elements, so the animation runs on the plate itself.
+- `type="dot"` renders a compact **square** plate (32rpx, radius-sm): checked
+  it reads as a filled rounded chip with the white check (reference parity).
 - `type="button"` renders a white chip; checked turns the border + label
-  themed on the soft fill and hides the inner plate entirely.
+  themed on the white fill and clips a **corner fold with a white check**
+  into the chip's top-right (`overflow: hidden` on the chip).
 - `variant="card"` marks selection with a 40rpx corner fold (top-right /
   bottom-right) carrying a 20rpx check glyph, plus the themed border + fill.
 - Disabled splits opacity into per-part colors: label `text-disabled`,

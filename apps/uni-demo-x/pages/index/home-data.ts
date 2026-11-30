@@ -1,4 +1,4 @@
-// gen-x: source apps/uni-demo/src/pages/index/home-data.ts sha256:3b788b081e20b214 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen
+// gen-x: source apps/uni-demo/src/pages/index/home-data.ts sha256:d79681d88ffae56f —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen
 // 由 scripts/gen-pages.mjs 生成，勿手改；demo 变更后重跑 `pnpm gen:pages`。
 export interface DemoHomeComp {
   key: string;
@@ -344,7 +344,7 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         title: '复选框',
         titleEn: 'Checkbox',
         desc: '多选控件',
-        count: 11,
+        count: 12,
       },
       {
         key: 'code-input',

@@ -73,7 +73,7 @@ import { Checkbox } from '@snui/uni';
     {
       name: 'checkbox-mp-type',
       title: '形状（`type`：`circle` / `square` / `button` / `dot`）',
-      blurb: '四种形状：circle / square / button / dot。',
+      blurb: '四种形状：circle / square / button / dot。button 选中为白底主题边 + 左上折角。',
     },
     {
       name: 'checkbox-mp-group-limits',
@@ -109,6 +109,11 @@ import { Checkbox } from '@snui/uni';
       name: 'checkbox-mp-custom-style',
       title: '自定义样式',
       blurb: 'customClass / customStyle 落在组件节点上。',
+    },
+    {
+      name: 'checkbox-mp-icon',
+      title: '自定义图标（#icon 插槽）',
+      blurb: '#icon 插槽内容替代内置圆形指示器，实心星选中 / 描边星未选中。',
     },
     {
       name: 'checkbox-mp-card',

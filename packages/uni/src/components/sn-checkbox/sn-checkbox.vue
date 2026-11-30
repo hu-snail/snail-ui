@@ -398,11 +398,14 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
         />
       </view>
 
-      <!-- Corner fold: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: top-right / bottom-right corners and the checked chip. -->
       <view
-        v-if="isCornerIndicator && isChecked"
+        v-if="(isCornerIndicator || isChipShape) && isChecked"
         class="sn-checkbox__tick"
-        :class="`sn-checkbox__tick--${effectiveIndicatorPlacement}`"
+        :class="[
+          isCornerIndicator ? `sn-checkbox__tick--${effectiveIndicatorPlacement}` : 'sn-checkbox__tick--top-right',
+          { 'sn-checkbox__tick--chip': isChipShape },
+        ]"
         aria-hidden="true"
       >
         <SnIcon
@@ -469,19 +472,23 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 .sn-checkbox--square .sn-checkbox__icon {
   border-radius: var(--sn-mp-radius-sm);
 }
-/* `dot` — smaller plate; the label carries the meaning. */
+/* `dot` — a compact square plate; checked it reads as a filled rounded chip
+ * with the white check (reference demo "多选 4" parity). */
 .sn-checkbox--dot .sn-checkbox__icon {
-  border-radius: 50%;
+  border-radius: var(--sn-mp-radius-sm);
   width: 32rpx;
   height: 32rpx;
 }
 /* `button` — the whole row becomes a chip; no inner marker, the paint carries
- * the state (label turns themed while checked, mirroring wd-checkbox). */
+ * the state (label turns themed while checked, mirroring wd-checkbox). The
+ * checked chip clips the corner fold, so overflow stays hidden. */
 .sn-checkbox--button {
+  position: relative;
   padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
   background-color: var(--sn-mp-color-background-surface);
+  overflow: hidden;
   transition:
     background-color 0.18s ease-out,
     border-color 0.18s ease-out;
@@ -506,10 +513,11 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   }
 }
 
-/* Button chip when checked — themed border + label text on the soft fill. */
+/* Button chip when checked — themed border + label text on the white fill
+ * (wd-checkbox checked chip parity: white surface, themed border/text). */
 .sn-checkbox--button.sn-checkbox--checked {
   border-color: var(--sn-mp-color-action-primary);
-  background-color: var(--sn-mp-color-action-primary-soft);
+  background-color: var(--sn-mp-color-background-surface);
 }
 .sn-checkbox--button.sn-checkbox--checked .sn-checkbox__label {
   color: var(--sn-mp-color-action-primary);
@@ -656,6 +664,11 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   right: 0;
   bottom: 0;
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
+}
+
+/* Chip fold — the checked `button` chip carries the same corner check. */
+.sn-checkbox__tick--chip {
+  border-top-right-radius: var(--sn-mp-radius-md);
 }
 
 .sn-checkbox--disabled.sn-checkbox--variant-card,

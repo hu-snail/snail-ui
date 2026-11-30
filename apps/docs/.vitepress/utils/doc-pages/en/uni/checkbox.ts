@@ -68,7 +68,7 @@ import { Checkbox } from '@snui/uni';
     {
       name: 'checkbox-mp-type',
       title: 'Shapes (`type`: `circle` / `square` / `button` / `dot`)',
-      blurb: 'Four shapes: circle / square / button / dot.',
+      blurb: 'Four shapes: circle / square / button / dot. The checked button chip carries a corner fold.',
     },
     {
       name: 'checkbox-mp-group-limits',
@@ -104,6 +104,12 @@ import { Checkbox } from '@snui/uni';
       name: 'checkbox-mp-custom-style',
       title: 'Custom style',
       blurb: 'customClass / customStyle land on the component nodes.',
+    },
+    {
+      name: 'checkbox-mp-icon',
+      title: 'Custom icon (#icon slot)',
+      blurb:
+        'The #icon slot replaces the built-in circular indicator — filled star when checked, outline star otherwise.',
     },
     {
       name: 'checkbox-mp-card',

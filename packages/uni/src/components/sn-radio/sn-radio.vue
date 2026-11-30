@@ -347,11 +347,14 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
         </view>
       </view>
 
-      <!-- Corner fold: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: top-right / bottom-right corners and the checked chip. -->
       <view
-        v-if="isCornerIndicator && isChecked"
+        v-if="(isCornerIndicator || isChipShape) && isChecked"
         class="sn-radio__tick"
-        :class="`sn-radio__tick--${effectiveIndicatorPlacement}`"
+        :class="[
+          isCornerIndicator ? `sn-radio__tick--${effectiveIndicatorPlacement}` : 'sn-radio__tick--top-right',
+          { 'sn-radio__tick--chip': isChipShape },
+        ]"
         aria-hidden="true"
       >
         <SnIcon
@@ -453,19 +456,22 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   border-radius: var(--sn-mp-radius-xs);
 }
 /* `button` — the whole row becomes a chip; no inner marker, the paint carries
- * the state (label turns themed while checked, mirroring wd-radio). */
+ * the state (label turns themed while checked, mirroring wd-radio). The
+ * checked chip clips the corner fold, so overflow stays hidden. */
 .sn-radio--button {
+  position: relative;
   padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
   background-color: var(--sn-mp-color-background-surface);
+  overflow: hidden;
   transition:
     background-color 0.18s ease-out,
     border-color 0.18s ease-out;
 }
 .sn-radio--button.sn-radio--checked {
   border-color: var(--sn-mp-color-action-primary);
-  background-color: var(--sn-mp-color-action-primary-soft);
+  background-color: var(--sn-mp-color-background-surface);
 }
 .sn-radio--button.sn-radio--checked .sn-radio__label {
   color: var(--sn-mp-color-action-primary);
@@ -576,6 +582,11 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   right: 0;
   bottom: 0;
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
+}
+
+/* Chip fold — the checked `button` chip carries the same corner check. */
+.sn-radio__tick--chip {
+  border-top-right-radius: var(--sn-mp-radius-md);
 }
 
 .sn-radio--disabled.sn-radio--variant-card,

@@ -1516,6 +1516,11 @@
           "hasEn": true
         },
         {
+          "name": "checkbox-mp-icon",
+          "title": "自定义图标（#icon 插槽）",
+          "hasEn": true
+        },
+        {
           "name": "checkbox-mp-indicator",
           "title": "指示器位置与选中态",
           "hasEn": true

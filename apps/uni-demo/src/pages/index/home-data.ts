@@ -343,7 +343,7 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         title: '复选框',
         titleEn: 'Checkbox',
         desc: '多选控件',
-        count: 11,
+        count: 12,
       },
       {
         key: 'code-input',

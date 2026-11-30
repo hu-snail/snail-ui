@@ -117,7 +117,8 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 - Ring marker is 40rpx (32rpx `dot`); the inner knob dot is 20rpx (16rpx
   `dot`) and pops in (`scale 0 → 1`, 0.2s) when checked.
 - `type="button"` renders a white chip; checked turns the border + label
-  themed on the soft fill and hides the inner marker entirely.
+  themed on the white fill and clips a **corner fold with a white check**
+  into the chip's top-right (`overflow: hidden` on the chip).
 - `variant="card"` marks selection with a 40rpx corner fold (top-right /
   bottom-right) carrying a 20rpx check glyph, plus the themed border + fill.
 - Disabled splits opacity into per-part colors: label `text-disabled`,

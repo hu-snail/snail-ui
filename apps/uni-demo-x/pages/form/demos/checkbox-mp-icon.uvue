@@ -1,0 +1,44 @@
+<!-- gen-x: source apps/uni-demo/src/pages/form/demos/checkbox-mp-icon.vue sha256:227aafbcc152060e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<script setup lang="ts">
+/** Demo: sn-checkbox — 自定义图标（#icon 插槽替代内置指示器）。 */
+import SnCheckbox from '@snui/uni-x/components/sn-checkbox/sn-checkbox.uvue';
+import SnIcon from '@snui/uni-x/components/sn-icon/sn-icon.uvue';
+import { Star } from '@snui/uni-x/components/sn-icon/sn-icon-set';
+import type { IconData } from '@snui/uni-x/components/sn-icon/sn-icon-types';
+
+/** Filled star plate for the checked state (sn-icon renders `render: 'fill'`). */
+const filledStar: IconData = {
+  viewBox: '0 0 24 24',
+  paths: ['M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'],
+  render: 'fill',
+};
+
+const picked = ref<boolean>(true);
+</script>
+<template>
+  <view class="sn-demo sn-demo--stack">
+    <SnCheckbox v-model="picked"><text>
+      自定义图标
+      </text><template #icon="{ isChecked }">
+        <SnIcon
+          class="star"
+          :icon="isChecked ? filledStar : Star"
+          :size="36"
+          :color="isChecked ? 'var(--sn-mp-color-feedback-danger)' : 'var(--sn-mp-color-text-tertiary)'"
+        />
+      </template>
+    </SnCheckbox>
+  </view>
+</template>
+<style scoped>
+.sn-demo--stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  align-items: stretch;
+  width: 100%;
+}
+.star {
+  margin-right: var(--sn-mp-spacing-2);
+}
+</style>
