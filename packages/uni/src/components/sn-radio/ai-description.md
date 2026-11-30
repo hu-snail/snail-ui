@@ -62,11 +62,11 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 
 ## sn-radio Slots
 
-| Name      | Scope                   | Description                                                                                                  |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `default` | —                       | Label text.                                                                                                  |
-| `card`    | `{ checked, disabled }` | **AUI additive.** Card body for `variant="card"`; replaces the default label, the corner tick still applies. |
-| `icon`    | `{ checked }`           | **AUI additive.** Glyph for `variant="icon"` tiles.                                                          |
+| Name      | Scope                   | Description                                                                                                                                                |
+| --------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | —                       | Label text.                                                                                                                                                |
+| `card`    | `{ checked, disabled }` | **AUI additive.** Card body for `variant="card"`; replaces the default label, the corner fold still applies.                                               |
+| `icon`    | `{ isChecked }`         | **AUI additive.** **Replaces** the built-in ring/dot marker entirely (checked + unchecked states are expressed by the slot content); without the slot the built-in marker renders. |
 
 ## sn-radio-group Props
 
@@ -101,14 +101,27 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 
 ## Tokens Consumed (end: mp)
 
-| Token                               | Purpose                    |
-| ----------------------------------- | -------------------------- |
-| `--sn-mp-color-control-unchecked`   | Unchecked ring             |
-| `--sn-mp-color-action-primary`      | Checked ring fill          |
-| `--sn-mp-color-control-knob`        | Inner dot plate            |
-| `--sn-mp-color-action-primary-soft` | Checked `button` chip fill |
-| `--sn-mp-color-background-soft`     | `button` chip surface      |
-| `--sn-mp-color-text-primary`        | Label text                 |
+| Token                               | Purpose                              |
+| ----------------------------------- | ------------------------------------ |
+| `--sn-mp-color-control-unchecked`   | Unchecked ring                       |
+| `--sn-mp-color-action-primary`      | Checked ring fill                    |
+| `--sn-mp-color-control-knob`        | Inner dot plate                      |
+| `--sn-mp-color-action-primary-soft` | Checked `button` chip / card fill    |
+| `--sn-mp-color-background-surface`  | Unchecked ring / `button` chip base  |
+| `--sn-mp-color-background-subtle`   | Disabled marker fill                 |
+| `--sn-mp-color-text-disabled`       | Disabled label / disabled ring       |
+| `--sn-mp-color-text-primary`        | Label text                           |
+
+## Visual Behavior
+
+- Ring marker is 40rpx (32rpx `dot`); the inner knob dot is 20rpx (16rpx
+  `dot`) and pops in (`scale 0 → 1`, 0.2s) when checked.
+- `type="button"` renders a white chip; checked turns the border + label
+  themed on the soft fill and hides the inner marker entirely.
+- `variant="card"` marks selection with a 40rpx corner fold (top-right /
+  bottom-right) carrying a 20rpx check glyph, plus the themed border + fill.
+- Disabled splits opacity into per-part colors: label `text-disabled`,
+  ring `text-disabled` on `background-subtle`, checked ring `text-disabled`.
 
 ## Accessibility
 

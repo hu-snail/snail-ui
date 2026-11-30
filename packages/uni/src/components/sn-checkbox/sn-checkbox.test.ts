@@ -185,6 +185,20 @@ describe('sn-checkbox', () => {
       expect(wrapper.find('[data-testid="icon-slot"]').exists()).toBe(true);
     });
 
+    it('icon slot replaces the built-in indicator instead of appending to it', () => {
+      const wrapper = mount(SnCheckbox, {
+        props: { modelValue: true },
+        slots: { icon: '<view data-testid="icon-slot">i</view>' },
+      });
+      expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(false);
+      expect(wrapper.find('[data-testid="icon-slot"]').exists()).toBe(true);
+    });
+
+    it('keeps the built-in indicator when no icon slot is given', () => {
+      const wrapper = mount(SnCheckbox, { props: { modelValue: true } });
+      expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(true);
+    });
+
     it('forwards customClass / customStyle', () => {
       const wrapper = mount(SnCheckbox, {
         props: { customClass: 'my-cb', customStyle: 'margin: 4px;' },
@@ -616,5 +630,20 @@ describe('sn-checkbox basic variant check marker', () => {
     const wrapper = mount(SnCheckbox, { props: { modelValue: true, markerShape: 'check' } });
     expect(wrapper.classes()).toContain('sn-checkbox--marker-check');
     expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(true);
+  });
+});
+
+/** Button chip: the checked paint moves onto the whole chip, no inner marker. */
+describe('sn-checkbox button chip', () => {
+  it('hides the inner plate marker for the button shape', () => {
+    const wrapper = mount(SnCheckbox, { props: { modelValue: true, type: 'button' } });
+    expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(false);
+  });
+
+  it('keeps the inner plate marker for the other shapes', () => {
+    for (const type of ['circle', 'square', 'dot'] as const) {
+      const wrapper = mount(SnCheckbox, { props: { modelValue: true, type } });
+      expect(wrapper.find('.sn-checkbox__icon').exists()).toBe(true);
+    }
   });
 });

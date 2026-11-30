@@ -25,7 +25,7 @@
  *   - 校验信息展示 — 用 sn-form-item
  */
 
-import { computed, inject, markRaw } from 'vue';
+import { computed, inject, markRaw, useSlots } from 'vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import { Check as CheckIcon } from '../sn-icon/sn-icon-set';
 import {
@@ -118,6 +118,8 @@ const emit = defineEmits<{
 
 const group = inject<SnRadioGroupContext | null>(SN_RADIO_GROUP_KEY, null);
 
+const slots = useSlots();
+
 /** Whether this option is the group's current selection. */
 const isChecked = computed<boolean>(() => group?.isChecked(props.value) ?? false);
 
@@ -194,11 +196,16 @@ const effectiveMarkerShape = computed<SnChoiceMarkerShape>(() =>
   resolve(props.markerShape, group?.groupMarkerShape.value, 'base'),
 );
 
-/** Whether the inline marker renders at all. */
+/** Whether the whole-row chip shape hides the inline marker entirely. */
+const isChipShape = computed(() => effectiveType.value === 'button');
+
+/** Whether the inline marker renders at all — chip hides it, `#icon` slot replaces it. */
 const showInlineMarker = computed(
   () =>
-    effectiveIndicatorPlacement.value === 'leading' ||
-    effectiveIndicatorPlacement.value === 'trailing',
+    !slots.icon &&
+    !isChipShape.value &&
+    (effectiveIndicatorPlacement.value === 'leading' ||
+      effectiveIndicatorPlacement.value === 'trailing'),
 );
 
 /** Check-glyph marker: explicit `check`, or card + trailing (right-centred check). */
@@ -212,6 +219,15 @@ const isCheckMarker = computed(
 
 /** Tick glyph for the `button` / check marker shapes (never emoji, §113). */
 const checkIcon = markRaw(CheckIcon);
+
+/** Check-glyph stroke — the bold tick reads better inside a small plate. */
+const CHECK_STROKE_WIDTH = 2.5;
+
+/** Plate glyph size in rpx (SnIcon resolves unitless strings via rpx design width). */
+const CHECK_GLYPH_SIZE = '20rpx';
+
+/** Corner-fold tick size — kept well inside the triangle so no stroke clips. */
+const TICK_GLYPH_SIZE = '20rpx';
 
 /**
  * Colour overrides arrive as user-supplied CSS colors (like wot-ui's
@@ -290,7 +306,12 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
           class="sn-radio__dot"
           :class="{ 'sn-radio__dot--check': isCheckMarker }"
         >
-          <SnIcon v-if="effectiveType === 'button' || isCheckMarker" :icon="checkIcon" :size="20" />
+          <SnIcon
+            v-if="effectiveType === 'button' || isCheckMarker"
+            :icon="checkIcon"
+            :size="CHECK_GLYPH_SIZE"
+            :stroke-width="CHECK_STROKE_WIDTH"
+          />
         </view>
       </view>
 
@@ -300,7 +321,10 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
           <text :class="['sn-radio__label', customLabelClass]"><slot /></text>
         </slot>
       </view>
-      <text v-else :class="['sn-radio__label', customLabelClass]"><slot /></text>
+      <view v-else class="sn-radio__label-wrap">
+        <text :class="['sn-radio__label', customLabelClass]"><slot /></text>
+        <slot name="icon" :is-checked="isChecked" />
+      </view>
 
       <view
         v-if="showInlineMarker && effectiveIndicatorPlacement === 'trailing'"
@@ -314,18 +338,27 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
           class="sn-radio__dot"
           :class="{ 'sn-radio__dot--check': isCheckMarker }"
         >
-          <SnIcon v-if="effectiveType === 'button' || isCheckMarker" :icon="checkIcon" :size="20" />
+          <SnIcon
+            v-if="effectiveType === 'button' || isCheckMarker"
+            :icon="checkIcon"
+            :size="CHECK_GLYPH_SIZE"
+            :stroke-width="CHECK_STROKE_WIDTH"
+          />
         </view>
       </view>
 
-      <!-- Corner tick: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: top-right / bottom-right, only while checked. -->
       <view
         v-if="isCornerIndicator && isChecked"
         class="sn-radio__tick"
         :class="`sn-radio__tick--${effectiveIndicatorPlacement}`"
         aria-hidden="true"
       >
-        <SnIcon :icon="checkIcon" :size="16" />
+        <SnIcon
+          :icon="checkIcon"
+          :size="TICK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
     </view>
   </view>
@@ -365,14 +398,14 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   height: 40rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: 50%;
-  background-color: transparent;
+  background-color: var(--sn-mp-color-background-surface);
   box-sizing: border-box;
   transition:
     border-color 0.18s ease-out,
     background-color 0.18s ease-out;
 }
 
-/* Inner dot — the "filled" half of a checked circle. */
+/* Inner dot — the "filled" half of a checked circle; pops in on check. */
 .sn-radio__dot {
   display: inline-flex;
   align-items: center;
@@ -383,6 +416,16 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   background-color: var(--sn-mp-color-control-knob);
   color: var(--sn-mp-color-action-primary);
   line-height: 1;
+  animation: sn-radio-dot-pop 0.2s ease-out;
+}
+
+@keyframes sn-radio-dot-pop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* Checked plate — lives on the marker's own modifier class so the doodle
@@ -409,26 +452,30 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 .sn-radio--square .sn-radio__dot {
   border-radius: var(--sn-mp-radius-xs);
 }
-/* `button` — the whole row becomes a chip and the tick is a real check glyph. */
+/* `button` — the whole row becomes a chip; no inner marker, the paint carries
+ * the state (label turns themed while checked, mirroring wd-radio). */
 .sn-radio--button {
-  padding: var(--sn-mp-spacing-1) var(--sn-mp-spacing-4);
+  padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
-  background-color: var(--sn-mp-color-background-soft);
-}
-.sn-radio--button .sn-radio__marker {
-  width: 32rpx;
-  height: 32rpx;
-}
-.sn-radio--button .sn-radio__dot {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: transparent;
+  background-color: var(--sn-mp-color-background-surface);
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
 }
 .sn-radio--button.sn-radio--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-action-primary-soft);
+}
+.sn-radio--button.sn-radio--checked .sn-radio__label {
+  color: var(--sn-mp-color-action-primary);
+}
+
+.sn-radio__label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sn-mp-spacing-1);
+  min-width: 0;
 }
 
 .sn-radio__label {
@@ -504,12 +551,18 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   background-color: var(--sn-mp-color-action-primary-soft);
 }
 
-/* Corner tick — a triangular fold flush with the card corner. */
+/* Corner fold — a small triangle flush with the card corner; the glyph sits
+ * fully inside it (bigger triangles swallow the check stroke on light bg). */
 .sn-radio__tick {
   position: absolute;
-  width: 48rpx;
-  height: 48rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 40rpx;
+  height: 40rpx;
+  padding-top: 2rpx;
   background-color: var(--sn-mp-color-action-primary);
+  color: var(--sn-mp-color-text-on-primary);
   pointer-events: none;
 }
 
@@ -530,8 +583,16 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 .sn-radio--readonly {
   cursor: not-allowed;
 }
-.sn-radio--disabled {
-  opacity: 0.6;
+.sn-radio--disabled .sn-radio__label {
+  color: var(--sn-mp-color-text-disabled);
+}
+.sn-radio--disabled .sn-radio__marker {
+  border-color: var(--sn-mp-color-text-disabled);
+  background-color: var(--sn-mp-color-background-subtle);
+}
+.sn-radio--disabled.sn-radio--checked .sn-radio__marker {
+  background-color: var(--sn-mp-color-text-disabled);
+  border-color: var(--sn-mp-color-text-disabled);
 }
 
 /* Doodle skin — hand-drawn ring. */

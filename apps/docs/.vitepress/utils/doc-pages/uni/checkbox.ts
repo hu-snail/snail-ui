@@ -113,7 +113,7 @@ import { Checkbox } from '@snui/uni';
     {
       name: 'checkbox-mp-card',
       title: '卡片模式（variant="card"）',
-      blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角标。',
+      blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角精致折角。',
     },
     {
       name: 'checkbox-mp-indicator',
@@ -167,6 +167,36 @@ import { Checkbox } from '@snui/uni';
         type: 'string',
         default: "''",
         desc: 'Max width of the label text (CSS length).',
+      },
+      {
+        name: 'variant',
+        type: `'default' | 'card' | 'icon'`,
+        default: "inherits group (`'default'`)",
+        desc: '**AUI additive.** 布局形态：默认内联指示器、card 可点选卡片（`card` 插槽自定义内容）、icon 图标块。',
+      },
+      {
+        name: 'indicatorPlacement',
+        type: `'leading' | 'trailing' | 'top-right' | 'bottom-right' | 'none'`,
+        default: 'derived from `placement` / variant',
+        desc: '**AUI additive.** 指示器位置：行内 leading / trailing、卡片折角 top-right / bottom-right、none 隐藏。',
+      },
+      {
+        name: 'checkedStyle',
+        type: `'default' | 'border' | 'fill' | 'border-fill'`,
+        default: "derived from variant（card/icon 为 `'border-fill'`）",
+        desc: '**AUI additive.** 选中着色：主题描边 / 浅色填充 / 两者。',
+      },
+      {
+        name: 'labelPlacement',
+        type: `'marker-first' | 'label-first'`,
+        default: "inherits group (`'marker-first'`)",
+        desc: '**AUI additive.** 标签位置；label-first 把指示器推到另一端。',
+      },
+      {
+        name: 'markerShape',
+        type: `'base' | 'inverted' | 'check'`,
+        default: "inherits group (`'base'`)",
+        desc: '**AUI additive.** 行内指示器形态（inverted 反白盘、check 白勾盘）。',
       },
       {
         name: 'customLabelClass',

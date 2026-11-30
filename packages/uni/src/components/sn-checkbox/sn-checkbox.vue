@@ -26,7 +26,7 @@
  *   - 校验信息展示 — 用 sn-form-item
  */
 
-import { computed, inject, markRaw, onBeforeUnmount, onMounted } from 'vue';
+import { computed, inject, markRaw, onBeforeUnmount, onMounted, useSlots } from 'vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import { Check as CheckIcon, Minus as MinusIcon } from '../sn-icon/sn-icon-set';
 import {
@@ -139,6 +139,8 @@ const emit = defineEmits<{
 }>();
 
 const group = inject<SnCheckboxGroupContext | null>(SN_CHECKBOX_GROUP_KEY, null);
+
+const slots = useSlots();
 
 /** Inside a group the group owns the selection; standalone compares v-model. */
 const isChecked = computed<boolean>(() => {
@@ -256,6 +258,18 @@ const isCornerIndicator = computed(
     effectiveIndicatorPlacement.value === 'bottom-right',
 );
 
+/** Whether the whole-row chip shape hides the inline marker entirely. */
+const isChipShape = computed(() => effectiveType.value === 'button');
+
+/** Check-glyph stroke — the bold tick reads better inside a small plate. */
+const CHECK_STROKE_WIDTH = 2.5;
+
+/** Plate tick size in rpx (SnIcon resolves unitless strings via rpx design width). */
+const CHECK_GLYPH_SIZE = '22rpx';
+
+/** Corner-fold tick size — kept well inside the triangle so no stroke clips. */
+const TICK_GLYPH_SIZE = '20rpx';
+
 /** Effective label side — label-first pushes the marker to the far end. */
 const effectiveLabelPlacement = computed<SnChoiceLabelPlacement>(() =>
   resolve(props.labelPlacement, group?.groupLabelPlacement.value, 'marker-first'),
@@ -266,11 +280,13 @@ const effectiveMarkerShape = computed<SnChoiceMarkerShape>(() =>
   resolve(props.markerShape, group?.groupMarkerShape.value, 'base'),
 );
 
-/** Whether the inline marker renders at all. */
+/** Whether the inline marker renders at all — chip hides it, `#icon` slot replaces it. */
 const showInlineMarker = computed(
   () =>
-    effectiveIndicatorPlacement.value === 'leading' ||
-    effectiveIndicatorPlacement.value === 'trailing',
+    !slots.icon &&
+    !isChipShape.value &&
+    (effectiveIndicatorPlacement.value === 'leading' ||
+      effectiveIndicatorPlacement.value === 'trailing'),
 );
 
 const classList = computed(() => [
@@ -329,8 +345,18 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
         :style="iconStyle"
         aria-hidden="true"
       >
-        <SnIcon v-if="indeterminate" :icon="indeterminateIcon" :size="24" />
-        <SnIcon v-else-if="isChecked" :icon="checkIcon" :size="24" />
+        <SnIcon
+          v-if="indeterminate"
+          :icon="indeterminateIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
+        <SnIcon
+          v-else-if="isChecked"
+          :icon="checkIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
 
       <!-- Card body: custom content wins; icon tile renders the glyph only. -->
@@ -358,18 +384,32 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
         :style="iconStyle"
         aria-hidden="true"
       >
-        <SnIcon v-if="indeterminate" :icon="indeterminateIcon" :size="24" />
-        <SnIcon v-else-if="isChecked" :icon="checkIcon" :size="24" />
+        <SnIcon
+          v-if="indeterminate"
+          :icon="indeterminateIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
+        <SnIcon
+          v-else-if="isChecked"
+          :icon="checkIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
 
-      <!-- Corner tick: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: top-right / bottom-right, only while checked. -->
       <view
         v-if="isCornerIndicator && isChecked"
         class="sn-checkbox__tick"
         :class="`sn-checkbox__tick--${effectiveIndicatorPlacement}`"
         aria-hidden="true"
       >
-        <SnIcon :icon="checkIcon" :size="16" />
+        <SnIcon
+          :icon="checkIcon"
+          :size="TICK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
     </view>
   </view>
@@ -409,7 +449,7 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   height: 40rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   color: var(--sn-mp-color-text-on-primary);
-  background-color: transparent;
+  background-color: var(--sn-mp-color-background-surface);
   box-sizing: border-box;
   transition:
     background-color 0.18s ease-out,
@@ -435,31 +475,44 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   width: 32rpx;
   height: 32rpx;
 }
-/* `button` — the whole row becomes a chip. */
+/* `button` — the whole row becomes a chip; no inner marker, the paint carries
+ * the state (label turns themed while checked, mirroring wd-checkbox). */
 .sn-checkbox--button {
-  padding: var(--sn-mp-spacing-1) var(--sn-mp-spacing-4);
+  padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
-  background-color: var(--sn-mp-color-background-soft);
-}
-.sn-checkbox--button .sn-checkbox__icon {
-  width: 32rpx;
-  height: 32rpx;
-  border-radius: 50%;
+  background-color: var(--sn-mp-color-background-surface);
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
 }
 
 /* Checked / indeterminate plate. The filled-plate styling lives on the
  * icon's own modifier class so the doodle skin override below stays a
- * 2-level rule (§116.2 — App cannot express a 3-level descendant selector). */
+ * 2-level rule (§116.2 — App cannot express a 3-level descendant selector).
+ * The tick pops in with a quick scale so the state change reads at a glance. */
 .sn-checkbox__icon--checked {
   background-color: var(--sn-mp-color-action-primary);
   border-color: var(--sn-mp-color-action-primary);
+  animation: sn-checkbox-tick-pop 0.2s ease-out;
 }
 
-/* Button chip when checked. */
+@keyframes sn-checkbox-tick-pop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Button chip when checked — themed border + label text on the soft fill. */
 .sn-checkbox--button.sn-checkbox--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-action-primary-soft);
+}
+.sn-checkbox--button.sn-checkbox--checked .sn-checkbox__label {
+  color: var(--sn-mp-color-action-primary);
 }
 
 .sn-checkbox__label-wrap {
@@ -484,8 +537,17 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 .sn-checkbox--readonly {
   cursor: not-allowed;
 }
-.sn-checkbox--disabled {
-  opacity: 0.6;
+.sn-checkbox--disabled .sn-checkbox__label {
+  color: var(--sn-mp-color-text-disabled);
+}
+.sn-checkbox--disabled .sn-checkbox__icon {
+  border-color: var(--sn-mp-color-text-disabled);
+  background-color: var(--sn-mp-color-background-subtle);
+}
+.sn-checkbox--disabled.sn-checkbox--checked .sn-checkbox__icon,
+.sn-checkbox--disabled.sn-checkbox--indeterminate .sn-checkbox__icon {
+  background-color: var(--sn-mp-color-text-disabled);
+  border-color: var(--sn-mp-color-text-disabled);
 }
 
 /* Doodle skin — hand-drawn box + offset shadow. */
@@ -569,12 +631,18 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   background-color: var(--sn-mp-color-action-primary-soft);
 }
 
-/* Corner tick — a triangular fold flush with the card corner. */
+/* Corner fold — a small triangle flush with the card corner; the glyph sits
+ * fully inside it (bigger triangles swallow the check stroke on light bg). */
 .sn-checkbox__tick {
   position: absolute;
-  width: 48rpx;
-  height: 48rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 40rpx;
+  height: 40rpx;
+  padding-top: 2rpx;
   background-color: var(--sn-mp-color-action-primary);
+  color: var(--sn-mp-color-text-on-primary);
   pointer-events: none;
 }
 

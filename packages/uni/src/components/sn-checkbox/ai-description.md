@@ -68,11 +68,11 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 
 ## sn-checkbox Slots
 
-| Name      | Scope                   | Description                                                                                                  |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `default` | —                       | Label text.                                                                                                  |
-| `icon`    | `{ isChecked }`         | Custom icon (also the `variant="icon"` glyph).                                                               |
-| `card`    | `{ checked, disabled }` | **AUI additive.** Card body for `variant="card"`; replaces the default label, the corner tick still applies. |
+| Name      | Scope                   | Description                                                                                                                                                |
+| --------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | —                       | Label text.                                                                                                                                                |
+| `icon`    | `{ isChecked }`         | **Replaces** the built-in plate indicator entirely (checked + unchecked states are expressed by the slot content); without the slot the built-in plate renders. |
+| `card`    | `{ checked, disabled }` | **AUI additive.** Card body for `variant="card"`; replaces the default label, the corner fold still applies.                                               |
 
 ## sn-checkbox-group Props
 
@@ -110,15 +110,31 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 
 ## Tokens Consumed (end: mp)
 
-| Token                               | Purpose                    |
-| ----------------------------------- | -------------------------- |
-| `--sn-mp-color-control-unchecked`   | Unchecked ring / border    |
-| `--sn-mp-color-action-primary`      | Checked plate / chip       |
-| `--sn-mp-color-action-primary-soft` | Checked `button` chip fill |
-| `--sn-mp-color-control-knob`        | Tick glyph color plate     |
-| `--sn-mp-color-text-on-primary`     | Tick glyph stroke          |
-| `--sn-mp-color-text-primary`        | Label text                 |
-| `--sn-mp-color-background-soft`     | `button` chip surface      |
+| Token                               | Purpose                              |
+| ----------------------------------- | ------------------------------------ |
+| `--sn-mp-color-control-unchecked`   | Unchecked ring / border              |
+| `--sn-mp-color-action-primary`      | Checked plate / chip border          |
+| `--sn-mp-color-action-primary-soft` | Checked `button` chip / card fill    |
+| `--sn-mp-color-control-knob`        | Tick glyph color plate               |
+| `--sn-mp-color-text-on-primary`     | Tick glyph stroke                    |
+| `--sn-mp-color-text-primary`        | Label text                           |
+| `--sn-mp-color-text-disabled`       | Disabled label / disabled plate      |
+| `--sn-mp-color-background-surface`  | Unchecked plate / `button` chip base |
+| `--sn-mp-color-background-subtle`   | Disabled plate fill                  |
+
+## Visual Behavior
+
+- Plate tick is 40rpx (48rpx `large`); the check glyph is 22rpx with a 2.5
+  stroke so it stays inside the plate on every theme.
+- Checking pops the plate in (`scale 0.6 → 1`, 0.2s) — MP has no pseudo
+  elements, so the animation runs on the plate itself.
+- `type="button"` renders a white chip; checked turns the border + label
+  themed on the soft fill and hides the inner plate entirely.
+- `variant="card"` marks selection with a 40rpx corner fold (top-right /
+  bottom-right) carrying a 20rpx check glyph, plus the themed border + fill.
+- Disabled splits opacity into per-part colors: label `text-disabled`,
+  plate border `text-disabled` on `background-subtle`, checked plate
+  `text-disabled`.
 
 ## Accessibility
 

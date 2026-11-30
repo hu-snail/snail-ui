@@ -349,10 +349,11 @@ describe('sn-radio', () => {
     expect(mount(SnRadio).attributes('tabindex')).toBe('0');
   });
 
-  it('renders the check glyph inside the button-shape dot while checked', () => {
+  it('carries the button shape state on the chip paint, not an inner dot', () => {
     const wrapper = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
     const radio = wrapper.findComponent(SnRadio);
-    expect(radio.find('.sn-radio__dot .sn-icon').exists()).toBe(true);
+    expect(radio.find('.sn-radio__marker').exists()).toBe(false);
+    expect(radio.classes()).toContain('sn-radio--checked');
   });
 
   it('applies the group uncheckedColor to an unselected child marker', () => {
@@ -527,5 +528,34 @@ describe('sn-radio basic variant check marker', () => {
       { markerShape: 'inverted' },
     );
     expect(wrapper.find('.sn-radio__dot--check').exists()).toBe(false);
+  });
+});
+
+/** AUI additive — the `#icon` slot replaces the built-in ring/dot indicator. */
+describe('sn-radio icon slot', () => {
+  function mountWithIconSlot() {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(SnRadioGroup, { modelValue: 'a' }, () => [
+            h(SnRadio, { value: 'a' }, {
+              default: () => 'A',
+              icon: () => h('view', { 'data-testid': 'icon-slot' }, '★'),
+            }),
+          ]);
+      },
+    });
+    return mount(Host);
+  }
+
+  it('icon slot replaces the built-in marker instead of appending to it', () => {
+    const wrapper = mountWithIconSlot();
+    expect(wrapper.find('.sn-radio__marker').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="icon-slot"]').exists()).toBe(true);
+  });
+
+  it('keeps the built-in marker when no icon slot is given', () => {
+    const wrapper = mountGroup({ modelValue: 'a' }, [{ value: 'a', label: 'A' }]);
+    expect(wrapper.find('.sn-radio__marker').exists()).toBe(true);
   });
 });

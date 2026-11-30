@@ -109,7 +109,7 @@ import { Checkbox } from '@snui/uni';
       name: 'checkbox-mp-card',
       title: 'Card variant',
       blurb:
-        'Whole card is selectable; card slot for custom content; selected = themed border + soft fill + top-right tick.',
+        'Whole card is selectable; card slot for custom content; selected = themed border + soft fill + refined corner fold.',
     },
     {
       name: 'checkbox-mp-indicator',
@@ -203,6 +203,36 @@ import { Checkbox } from '@snui/uni';
         type: 'string',
         default: "''",
         desc: 'Max width of the label text (CSS length).',
+      },
+      {
+        name: 'variant',
+        type: `'default' | 'card' | 'icon'`,
+        default: "inherits group (`'default'`)",
+        desc: '**AUI additive.** Layout variant: default inline marker, `card` selectable card (custom content via the `card` slot), `icon` icon tile.',
+      },
+      {
+        name: 'indicatorPlacement',
+        type: `'leading' | 'trailing' | 'top-right' | 'bottom-right' | 'none'`,
+        default: 'derived from `placement` / variant',
+        desc: '**AUI additive.** Marker position: inline `leading` / `trailing`, card corner fold `top-right` / `bottom-right`, `none` hides it.',
+      },
+      {
+        name: 'checkedStyle',
+        type: `'default' | 'border' | 'fill' | 'border-fill'`,
+        default: "derived from variant (`'border-fill'` for card/icon)",
+        desc: '**AUI additive.** Checked paint: themed border, soft fill, or both.',
+      },
+      {
+        name: 'labelPlacement',
+        type: `'marker-first' | 'label-first'`,
+        default: "inherits group (`'marker-first'`)",
+        desc: '**AUI additive.** Label side; `label-first` pushes the marker to the far end.',
+      },
+      {
+        name: 'markerShape',
+        type: `'base' | 'inverted' | 'check'`,
+        default: "inherits group (`'base'`)",
+        desc: '**AUI additive.** Inline marker shape (`inverted` inverted plate, `check` white check glyph on the filled plate).',
       },
       {
         name: 'customLabelClass',
