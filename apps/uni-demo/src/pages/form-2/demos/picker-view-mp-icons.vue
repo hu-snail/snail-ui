@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Demo: sn-picker-view — wheel 风格 + `#option` 插槽：图标选项行，选中行图标描虚线框 + 文字转主题色。
+/** Demo: sn-picker-view — wheel 风格 + `#option` 插槽：图标选项行，选中行文字转主题色。
  *
  * 图标走内置目录（`icon` 字符串，bell / wallet / user 均在 sn-icon 内置目录中，
  * SVG 光栅化链在 mp-weixin 可靠）；iconfont `name` 路径需要宿主加载字体，
@@ -74,13 +74,10 @@ const iconNameOf = (option: { value: unknown }): string =>
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border: 2rpx dashed transparent;
-  border-radius: 14rpx;
   color: var(--sn-mp-color-text-tertiary);
 }
 
 .icon-box--active {
-  border-color: var(--sn-mp-color-action-primary);
   color: var(--sn-mp-color-action-primary);
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row gets a dashed icon frame.
+/** Demo: sn-wheel-picker — content customization: the `#option` slot renders icon rows; the active row text turns theme accent.
  *
  * Icons use the built-in catalog (`icon` string — bell / wallet / user all
  * ship in the sn-icon catalog); the iconfont `name` path needs a host-provided
@@ -106,13 +106,10 @@ const iconNameOf = (option: { value: unknown }): string =>
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border: 2rpx dashed transparent;
-  border-radius: 14rpx;
   color: var(--sn-mp-color-text-tertiary);
 }
 
 .icon-box--active {
-  border-color: var(--sn-mp-color-action-primary);
   color: var(--sn-mp-color-action-primary);
 }
 

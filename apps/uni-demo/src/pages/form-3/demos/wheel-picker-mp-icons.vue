@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Demo: sn-wheel-picker — 内容自定义：`#option` 插槽渲染图标行，选中行图标描虚线框 + 文字转主题色。
+/** Demo: sn-wheel-picker — 内容自定义：`#option` 插槽渲染图标行，选中行文字转主题色。
  *
  * mp-weixin 端作用域插槽的二级转发不可用（uni-app x mp alpha 缺陷），条件
  * 编译切换为 sn-picker-view 一级使用——两个组件共用同一滚轮渲染与插槽
@@ -110,13 +110,10 @@ const iconNameOf = (option: { value: unknown }): string =>
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border: 2rpx dashed transparent;
-  border-radius: 14rpx;
   color: var(--sn-mp-color-text-tertiary);
 }
 
 .icon-box--active {
-  border-color: var(--sn-mp-color-action-primary);
   color: var(--sn-mp-color-action-primary);
 }
 

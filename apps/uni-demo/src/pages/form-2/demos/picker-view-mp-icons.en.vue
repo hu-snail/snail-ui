@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Demo: sn-picker-view — wheel style + `#option` slot: icon rows, active row gets a dashed icon frame.
+/** Demo: sn-picker-view — wheel style + `#option` slot: icon rows, active row text turns theme accent.
  *
  * Icons use the built-in catalog (`icon` string — bell / wallet / user all ship
  * in the sn-icon catalog, the SVG rasterization chain is reliable on
@@ -75,13 +75,10 @@ const iconNameOf = (option: { value: unknown }): string =>
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border: 2rpx dashed transparent;
-  border-radius: 14rpx;
   color: var(--sn-mp-color-text-tertiary);
 }
 
 .icon-box--active {
-  border-color: var(--sn-mp-color-action-primary);
   color: var(--sn-mp-color-action-primary);
 }
 
