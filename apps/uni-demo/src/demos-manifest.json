@@ -1496,6 +1496,11 @@
           "hasEn": true
         },
         {
+          "name": "checkbox-mp-cell",
+          "title": "结合 Cell 使用",
+          "hasEn": true
+        },
+        {
           "name": "checkbox-mp-colors",
           "title": "选中颜色（checkedColor）",
           "hasEn": true
@@ -2037,58 +2042,13 @@
       "page": "pages/form-2/input-number",
       "demos": [
         {
-          "name": "input-number-mp-allow-null",
-          "title": "可空输入（allowNull）",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-animation",
-          "title": "数字滚动动画（animation）",
-          "hasEn": true
-        },
-        {
           "name": "input-number-mp-basic",
           "title": "基础用法",
           "hasEn": true
         },
         {
-          "name": "input-number-mp-before-change",
-          "title": "提交拦截（beforeChange）",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-commit-hooks",
-          "title": "commit-hooks",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-commit-timing",
-          "title": "提交时机与输入属性",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-controls",
-          "title": "controls",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-custom-class",
-          "title": "自定义类名",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-disabled",
-          "title": "禁用（disabled）",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-long-press",
-          "title": "长按连加（longPress）",
-          "hasEn": true
-        },
-        {
-          "name": "input-number-mp-round",
-          "title": "圆角（round）",
+          "name": "input-number-mp-allow-null",
+          "title": "可空输入（allowNull）",
           "hasEn": true
         },
         {
@@ -2097,13 +2057,63 @@
           "hasEn": true
         },
         {
+          "name": "input-number-mp-size",
+          "title": "尺寸（size）",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-long-press",
+          "title": "长按连加（longPress）",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-controls",
+          "title": "按钮与输入开关",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-disabled",
+          "title": "禁用（disabled）",
+          "hasEn": true
+        },
+        {
           "name": "input-number-mp-theme",
           "title": "主题（theme）",
           "hasEn": true
         },
         {
+          "name": "input-number-mp-round",
+          "title": "圆角（round）",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-custom-class",
+          "title": "自定义类名",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-animation",
+          "title": "数字滚动动画（animation）",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-before-change",
+          "title": "提交拦截（beforeChange）",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-commit-timing",
+          "title": "提交时机与输入属性",
+          "hasEn": true
+        },
+        {
+          "name": "input-number-mp-commit-hooks",
+          "title": "取值规则综合",
+          "hasEn": true
+        },
+        {
           "name": "input-number-mp-theme-state",
-          "title": "theme-state",
+          "title": "主题与状态综合",
           "hasEn": true
         }
       ]
@@ -2342,6 +2352,11 @@
         {
           "name": "radio-mp-card",
           "title": "卡片模式（variant=card）",
+          "hasEn": true
+        },
+        {
+          "name": "radio-mp-cell",
+          "title": "结合 Cell 使用",
           "hasEn": true
         },
         {
@@ -4193,133 +4208,6 @@
         {
           "name": "typing-mp-text",
           "title": "文案开关（text）",
-          "hasEn": true
-        }
-      ]
-    },
-    "ai-chat": {
-      "group": "more",
-      "title": "ai-chat",
-      "desc": "",
-      "page": "pages/more/ai-chat",
-      "demos": [
-        {
-          "name": "ai-chat-mp-basic",
-          "title": "基础用法",
-          "hasEn": true
-        }
-      ]
-    },
-    "ai-message-list": {
-      "group": "more",
-      "title": "ai-message-list",
-      "desc": "",
-      "page": "pages/more/ai-message-list",
-      "demos": [
-        {
-          "name": "ai-message-list-mp-basic",
-          "title": "基础用法",
-          "hasEn": true
-        }
-      ]
-    },
-    "paging": {
-      "group": "more",
-      "title": "paging",
-      "desc": "",
-      "page": "pages/more/paging",
-      "demos": [
-        {
-          "name": "paging-mp-app",
-          "title": "app",
-          "hasEn": true
-        },
-        {
-          "name": "paging-mp-basic",
-          "title": "基础用法",
-          "hasEn": true
-        },
-        {
-          "name": "paging-mp-popup",
-          "title": "弹窗",
-          "hasEn": true
-        },
-        {
-          "name": "paging-mp-scroll",
-          "title": "滚动",
-          "hasEn": true
-        },
-        {
-          "name": "paging-mp-second-floor",
-          "title": "second-floor",
-          "hasEn": true
-        },
-        {
-          "name": "paging-mp-states",
-          "title": "状态",
-          "hasEn": true
-        }
-      ]
-    },
-    "slider-bar": {
-      "group": "more",
-      "title": "slider-bar",
-      "desc": "",
-      "page": "pages/more/slider-bar",
-      "demos": [
-        {
-          "name": "slider-bar-mp-look-basic",
-          "title": "参考风格：描边圆盘（Volume）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-look-range",
-          "title": "参考风格：双柄区间",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-look-column",
-          "title": "参考风格：竖排胶囊",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-look-color",
-          "title": "参考风格：多彩变体",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-shape",
-          "title": "把手形状与尺寸（`knobShape` / `knobSize`）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-knob-icon",
-          "title": "把手图标 × 形状（`knobIcon`）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-basic",
-          "title": "基础用法",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-range",
-          "title": "区间（`range`）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-size",
-          "title": "尺寸（`size`）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-theme",
-          "title": "主题预设（`theme`）",
-          "hasEn": true
-        },
-        {
-          "name": "slider-bar-mp-variant",
-          "title": "竖排（`variant=column`）",
           "hasEn": true
         }
       ]

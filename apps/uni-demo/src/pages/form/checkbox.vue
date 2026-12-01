@@ -2,16 +2,17 @@
 // 由 scripts/gen-pages.mjs 生成，勿手改 —— checkbox 组件全部场景聚合页（静态展开）。
 import Demo0 from './demos/checkbox-mp-basic.vue';
 import Demo1 from './demos/checkbox-mp-card.vue';
-import Demo2 from './demos/checkbox-mp-colors.vue';
-import Demo3 from './demos/checkbox-mp-custom-style.vue';
-import Demo4 from './demos/checkbox-mp-group-limits.vue';
-import Demo5 from './demos/checkbox-mp-group-state.vue';
-import Demo6 from './demos/checkbox-mp-icon.vue';
-import Demo7 from './demos/checkbox-mp-indicator.vue';
-import Demo8 from './demos/checkbox-mp-placement.vue';
-import Demo9 from './demos/checkbox-mp-standalone.vue';
-import Demo10 from './demos/checkbox-mp-toggle-all.vue';
-import Demo11 from './demos/checkbox-mp-type.vue';
+import Demo2 from './demos/checkbox-mp-cell.vue';
+import Demo3 from './demos/checkbox-mp-colors.vue';
+import Demo4 from './demos/checkbox-mp-custom-style.vue';
+import Demo5 from './demos/checkbox-mp-group-limits.vue';
+import Demo6 from './demos/checkbox-mp-group-state.vue';
+import Demo7 from './demos/checkbox-mp-icon.vue';
+import Demo8 from './demos/checkbox-mp-indicator.vue';
+import Demo9 from './demos/checkbox-mp-placement.vue';
+import Demo10 from './demos/checkbox-mp-standalone.vue';
+import Demo11 from './demos/checkbox-mp-toggle-all.vue';
+import Demo12 from './demos/checkbox-mp-type.vue';
 import DemoModuleHead from '../../components/DemoModuleHead.vue';
 import DemoPageShell from '../../components/DemoPageShell.vue';
 import { useDemoUi } from '../../state/demo-ui';
@@ -45,6 +46,16 @@ const { t } = useDemoUi();
           <Demo1 class="demo-host" />
         </view>
       </view>
+      <view class="module module--bare">
+        <DemoModuleHead
+          class="demo-host"
+          :title="t('结合 Cell 使用', 'Use inside Cell')"
+          badge="cell"
+        />
+        <view class="module__body">
+          <Demo2 class="demo-host" />
+        </view>
+      </view>
       <view class="module">
         <DemoModuleHead
           class="demo-host"
@@ -52,7 +63,7 @@ const { t } = useDemoUi();
           badge="colors"
         />
         <view class="module__body">
-          <Demo2 class="demo-host" />
+          <Demo3 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -62,7 +73,7 @@ const { t } = useDemoUi();
           badge="custom-style"
         />
         <view class="module__body">
-          <Demo3 class="demo-host" />
+          <Demo4 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -72,7 +83,7 @@ const { t } = useDemoUi();
           badge="group-limits"
         />
         <view class="module__body">
-          <Demo4 class="demo-host" />
+          <Demo5 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -82,7 +93,7 @@ const { t } = useDemoUi();
           badge="group-state"
         />
         <view class="module__body">
-          <Demo5 class="demo-host" />
+          <Demo6 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -92,7 +103,7 @@ const { t } = useDemoUi();
           badge="icon"
         />
         <view class="module__body">
-          <Demo6 class="demo-host" />
+          <Demo7 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -102,7 +113,7 @@ const { t } = useDemoUi();
           badge="indicator"
         />
         <view class="module__body">
-          <Demo7 class="demo-host" />
+          <Demo8 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -112,7 +123,7 @@ const { t } = useDemoUi();
           badge="placement"
         />
         <view class="module__body">
-          <Demo8 class="demo-host" />
+          <Demo9 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -122,7 +133,7 @@ const { t } = useDemoUi();
           badge="standalone"
         />
         <view class="module__body">
-          <Demo9 class="demo-host" />
+          <Demo10 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -132,13 +143,13 @@ const { t } = useDemoUi();
           badge="toggle-all"
         />
         <view class="module__body">
-          <Demo10 class="demo-host" />
+          <Demo11 class="demo-host" />
         </view>
       </view>
       <view class="module">
         <DemoModuleHead class="demo-host" :title="t('类型', 'Type')" badge="type" />
         <view class="module__body">
-          <Demo11 class="demo-host" />
+          <Demo12 class="demo-host" />
         </view>
       </view>
     </view>
@@ -161,6 +172,15 @@ const { t } = useDemoUi();
   background: var(--demo-card-bg);
   border: 1px solid var(--demo-card-border);
   box-shadow: var(--demo-card-shadow);
+}
+
+/* checkbox：checkbox-mp-cell 场景模块透明变体——场景自带
+ * surface 背景（SnCellGroup 分组），即组件的真实形态；白卡底会与组件背景
+ * 双重叠加。仅这些场景去底与描边，其余场景保留浮起分区卡。 */
+.module--bare {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .module__body {

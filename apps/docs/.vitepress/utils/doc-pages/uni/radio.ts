@@ -106,6 +106,11 @@ import { Radio } from '@snui/uni';
       blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角精致折角。',
     },
     {
+      name: 'radio-mp-cell',
+      title: '结合 Cell 使用',
+      blurb: 'CellGroup 行内单选：左侧标题右侧圆环，整行可点，点环不重复触发；circle / square 两种选择类型。',
+    },
+    {
       name: 'radio-mp-icon',
       title: '图标模式（variant="icon"）',
       blurb: '方形图标砖网格，icon 插槽放字形，无文字行。',

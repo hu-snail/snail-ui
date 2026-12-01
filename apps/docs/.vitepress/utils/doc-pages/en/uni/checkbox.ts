@@ -112,6 +112,12 @@ import { Checkbox } from '@snui/uni';
         'The #icon slot replaces the built-in circular indicator — filled star when checked, outline star otherwise.',
     },
     {
+      name: 'checkbox-mp-cell',
+      title: 'Use inside Cell',
+      blurb:
+        'Checkbox inside CellGroup rows: title on the left, tick on the right, the whole row toggles without double-firing. Two selection types: circle (default) and square.',
+    },
+    {
       name: 'checkbox-mp-card',
       title: 'Card variant',
       blurb:

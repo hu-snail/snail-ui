@@ -282,7 +282,9 @@ const TICK_GLYPH_SIZE = '20rpx';
 /**
  * Sharp folds are a clip-path triangle: a 20rpx glyph pinned to the corner
  * crosses the diagonal (the inner corner sits ~2rpx past it and gets cut).
- * 16rpx keeps ~6rpx of air between the check and the diagonal.
+ * 16rpx keeps ~6rpx of air between the check and the diagonal. The chip's
+ * sharp fold keeps the same glyph — its air comes from the `--chip` padding
+ * and the squared corner (the chip radius would otherwise bite the tip).
  */
 const SHARP_TICK_GLYPH_SIZE = '16rpx';
 
@@ -775,19 +777,29 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 }
 
 /* Chip fold — the checked `button` chip carries the same corner check.
- * `sharp` keeps the top-right triangle; `rounded` turns the top-left into a
- * quarter-DISC sticker: the inward radius equals the box size, so the arc
- * sweeps from the top edge to the left edge like the reference. The glyph
- * gets its own padding so it stays fully inside the arc. */
+ * `sharp` keeps the top-right triangle. The chip's own corner radius would
+ * clip the triangle's tip (overflow hidden), so while a sharp fold is shown
+ * the checked chip squares that corner off — the fold then fills the true
+ * right angle and the check keeps air from the diagonal via its inset.
+ * `rounded` turns the top-left into a quarter-DISC sticker: the inward
+ * radius equals the box size, so the arc sweeps from the top edge to the
+ * left edge like the reference. The glyph gets its own padding so it stays
+ * fully inside the arc. */
 .sn-checkbox__tick--chip {
   border-top-right-radius: var(--sn-mp-radius-md);
+}
+.sn-checkbox--tick-sharp.sn-checkbox--button.sn-checkbox--checked {
+  border-top-right-radius: 0;
+}
+.sn-checkbox__tick--chip.sn-checkbox__tick--top-right {
+  padding: 4rpx 8rpx 0 0;
 }
 .sn-checkbox__tick--chip.sn-checkbox__tick--top-left {
   /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
    * 40 box) would get scaled down by the browser and the disc would shrink
    * into a rounded square. */
   border-top-right-radius: 0;
-  padding: 4rpx 0 0 6rpx;
+  padding: 5rpx 0 0 8rpx;
   border-top-left-radius: var(--sn-mp-radius-md);
   border-bottom-right-radius: 40rpx;
 }

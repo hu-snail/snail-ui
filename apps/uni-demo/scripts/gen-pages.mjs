@@ -203,6 +203,7 @@ const SCENARIO_LABEL_OVERRIDES = {
   'checkbox-standalone': '独立用法与自定义取值',
   'checkbox-colors': '选中颜色（checkedColor）',
   'checkbox-icon': '自定义图标（#icon 插槽）',
+  'checkbox-cell': '结合 Cell 使用',
   'checkbox-placement': '布局与标签（placement / maxWidth）',
   'checkbox-custom-style': '自定义样式',
   'code-input-mask': '明文显示（mask）',
@@ -284,6 +285,7 @@ const SCENARIO_LABEL_OVERRIDES = {
   'plate-input-new-energy': '新能源车牌（`maxlength=8`）',
   'plate-input-disabled': '禁用态（`disabled`）',
   'radio-colors': '选中色（`checkedColor` / `uncheckedColor`）',
+  'radio-cell': '结合 Cell 使用',
   'radio-custom-style': '自定义类名与样式',
   'radio-uncheck': '可反选（`allowUncheck`）',
   'radio-disabled-readonly': '禁用与只读（`disabled` / `readonly`）',
@@ -587,6 +589,17 @@ const MODULE_BARE_PAGES = new Set([
   'swipe-action',
   'popover',
   'tooltip',
+]);
+
+/**
+ * 单场景去底覆盖：列出「<comp-key>:<demo-name>」的场景模块转透明，同
+ * MODULE_BARE_PAGES 的整页去底但粒度到单个 demo——多场景混排的组件页里，
+ * 只有自带背景的场景（如 checkbox / radio 的 cell demo 内嵌 SnCellGroup）
+ * 需要去掉白卡底避免双重叠加，其余场景保留浮起分区卡。
+ */
+const MODULE_BARE_DEMOS = new Set([
+  'checkbox:checkbox-mp-cell',
+  'radio:radio-mp-cell',
 ]);
 
 /**
@@ -925,6 +938,7 @@ const SCENARIO_LABEL_OVERRIDES_EN = {
   'checkbox-standalone': 'Standalone usage & custom values',
   'checkbox-colors': 'Checked colors (checkedColor)',
   'checkbox-icon': 'Custom icon (#icon slot)',
+  'checkbox-cell': 'Use inside Cell',
   'checkbox-placement': 'Layout & label (placement / maxWidth)',
   'checkbox-custom-style': 'Custom style',
   'code-input-mask': 'Plain display (mask)',
@@ -1006,6 +1020,7 @@ const SCENARIO_LABEL_OVERRIDES_EN = {
   'plate-input-new-energy': 'New-energy plates (`maxlength=8`)',
   'plate-input-disabled': 'Disabled (`disabled`)',
   'radio-colors': 'Checked colors (`checkedColor` / `uncheckedColor`)',
+  'radio-cell': 'Use inside Cell',
   'radio-custom-style': 'Custom class names & styles',
   'radio-uncheck': 'Uncheck on re-tap (`allowUncheck`)',
   'radio-disabled-readonly': 'Disabled & readonly (`disabled` / `readonly`)',
@@ -1425,6 +1440,9 @@ for (const sub of subpackages) {
           return `      <Demo${i} class="demo-host" />`;
         }
         const badge = demo.scenario === '' ? '' : ` badge="${demo.scenario}"`;
+        // 单场景去底（MODULE_BARE_DEMOS）：命中的 demo 模块转透明——自带
+        // 背景的场景与白卡底双重叠加，去底后按组件真实形态直接浮在画布上。
+        const isBareDemo = MODULE_BARE_DEMOS.has(`${comp.key}:${demo.name}`);
         // 通栏页把模块左右内边距归零了（让 cell 入口行铺满整行），标题行
         // 因此要自己补回留白 —— 通过 `inset` 交给 DemoModuleHead 自己的样式。
         // 不能写成页面里的后代选择器：mp-weixin 的 WXSS 只支持 class 选择器，
@@ -1440,7 +1458,7 @@ for (const sub of subpackages) {
           ${head}
         </view>`
           : `        ${head}`;
-        return `      <view class="module">
+        return `      <view class="module${isBareDemo ? ' module--bare' : ''}">
 ${headRow}
         <view class="module__body">
           <Demo${i} class="demo-host" />
@@ -1450,11 +1468,26 @@ ${headRow}
       .join('\n');
     // 组件级 CSS 追加段（透明变体 / 通栏标题行）合并成一个插值，避免给
     // 其它组件页的生成物多塞空行（产物按字节比对需保持稳定）。
+    const bareDemoNames = comp.demos
+      .filter((demo) => MODULE_BARE_DEMOS.has(`${comp.key}:${demo.name}`))
+      .map((demo) => demo.name);
     const extraModuleCss = [
       !isHeadless && MODULE_BARE_PAGES.has(comp.key)
         ? `
 /* ${comp.key}：场景模块透明变体——${MODULE_BARE_COMMENTS[comp.key] ?? MODULE_BARE_COMMENTS.default}。 */
 .module {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+`
+        : '',
+      bareDemoNames.length > 0
+        ? `
+/* ${comp.key}：${bareDemoNames.join(' / ')} 场景模块透明变体——场景自带
+ * surface 背景（SnCellGroup 分组），即组件的真实形态；白卡底会与组件背景
+ * 双重叠加。仅这些场景去底与描边，其余场景保留浮起分区卡。 */
+.module--bare {
   background: transparent;
   border: none;
   box-shadow: none;

@@ -2,14 +2,15 @@
 // 由 scripts/gen-pages.mjs 生成，勿手改 —— radio 组件全部场景聚合页（静态展开）。
 import Demo0 from './demos/radio-mp-basic.vue';
 import Demo1 from './demos/radio-mp-card.vue';
-import Demo2 from './demos/radio-mp-colors.vue';
-import Demo3 from './demos/radio-mp-custom-style.vue';
-import Demo4 from './demos/radio-mp-disabled-readonly.vue';
-import Demo5 from './demos/radio-mp-icon.vue';
-import Demo6 from './demos/radio-mp-indicator.vue';
-import Demo7 from './demos/radio-mp-placement.vue';
-import Demo8 from './demos/radio-mp-type.vue';
-import Demo9 from './demos/radio-mp-uncheck.vue';
+import Demo2 from './demos/radio-mp-cell.vue';
+import Demo3 from './demos/radio-mp-colors.vue';
+import Demo4 from './demos/radio-mp-custom-style.vue';
+import Demo5 from './demos/radio-mp-disabled-readonly.vue';
+import Demo6 from './demos/radio-mp-icon.vue';
+import Demo7 from './demos/radio-mp-indicator.vue';
+import Demo8 from './demos/radio-mp-placement.vue';
+import Demo9 from './demos/radio-mp-type.vue';
+import Demo10 from './demos/radio-mp-uncheck.vue';
 import DemoModuleHead from '../../components/DemoModuleHead.vue';
 import DemoPageShell from '../../components/DemoPageShell.vue';
 import { useDemoUi } from '../../state/demo-ui';
@@ -43,6 +44,16 @@ const { t } = useDemoUi();
           <Demo1 class="demo-host" />
         </view>
       </view>
+      <view class="module module--bare">
+        <DemoModuleHead
+          class="demo-host"
+          :title="t('结合 Cell 使用', 'Use inside Cell')"
+          badge="cell"
+        />
+        <view class="module__body">
+          <Demo2 class="demo-host" />
+        </view>
+      </view>
       <view class="module">
         <DemoModuleHead
           class="demo-host"
@@ -55,7 +66,7 @@ const { t } = useDemoUi();
           badge="colors"
         />
         <view class="module__body">
-          <Demo2 class="demo-host" />
+          <Demo3 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -65,7 +76,7 @@ const { t } = useDemoUi();
           badge="custom-style"
         />
         <view class="module__body">
-          <Demo3 class="demo-host" />
+          <Demo4 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -80,7 +91,7 @@ const { t } = useDemoUi();
           badge="disabled-readonly"
         />
         <view class="module__body">
-          <Demo4 class="demo-host" />
+          <Demo5 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -90,7 +101,7 @@ const { t } = useDemoUi();
           badge="icon"
         />
         <view class="module__body">
-          <Demo5 class="demo-host" />
+          <Demo6 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -100,7 +111,7 @@ const { t } = useDemoUi();
           badge="indicator"
         />
         <view class="module__body">
-          <Demo6 class="demo-host" />
+          <Demo7 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -110,13 +121,13 @@ const { t } = useDemoUi();
           badge="placement"
         />
         <view class="module__body">
-          <Demo7 class="demo-host" />
+          <Demo8 class="demo-host" />
         </view>
       </view>
       <view class="module">
         <DemoModuleHead class="demo-host" :title="t('类型', 'Type')" badge="type" />
         <view class="module__body">
-          <Demo8 class="demo-host" />
+          <Demo9 class="demo-host" />
         </view>
       </view>
       <view class="module">
@@ -126,7 +137,7 @@ const { t } = useDemoUi();
           badge="uncheck"
         />
         <view class="module__body">
-          <Demo9 class="demo-host" />
+          <Demo10 class="demo-host" />
         </view>
       </view>
     </view>
@@ -149,6 +160,15 @@ const { t } = useDemoUi();
   background: var(--demo-card-bg);
   border: 1px solid var(--demo-card-border);
   box-shadow: var(--demo-card-shadow);
+}
+
+/* radio：radio-mp-cell 场景模块透明变体——场景自带
+ * surface 背景（SnCellGroup 分组），即组件的真实形态；白卡底会与组件背景
+ * 双重叠加。仅这些场景去底与描边，其余场景保留浮起分区卡。 */
+.module--bare {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .module__body {

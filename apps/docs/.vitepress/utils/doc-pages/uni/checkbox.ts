@@ -116,6 +116,11 @@ import { Checkbox } from '@snui/uni';
       blurb: '#icon 插槽内容替代内置圆形指示器，实心星选中 / 描边星未选中。',
     },
     {
+      name: 'checkbox-mp-cell',
+      title: '结合 Cell 使用',
+      blurb: 'CellGroup 行内复选：左侧标题右侧勾选，整行可点，点勾不重复触发；circle / square 两种选择类型。',
+    },
+    {
       name: 'checkbox-mp-card',
       title: '卡片模式（variant="card"）',
       blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角精致折角。',

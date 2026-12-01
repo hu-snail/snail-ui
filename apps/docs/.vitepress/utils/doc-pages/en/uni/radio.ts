@@ -106,6 +106,12 @@ import { Radio } from '@snui/uni';
         'Whole card is selectable; card slot for custom content; selected = themed border + soft fill + refined corner fold.',
     },
     {
+      name: 'radio-mp-cell',
+      title: 'Use inside Cell',
+      blurb:
+        'Radio inside CellGroup rows: title on the left, ring on the right, the whole row selects without double-firing. Two selection types: circle (default) and square.',
+    },
+    {
       name: 'radio-mp-icon',
       title: 'Icon variant',
       blurb: 'Square icon tiles with the icon slot glyph; no label row.',
