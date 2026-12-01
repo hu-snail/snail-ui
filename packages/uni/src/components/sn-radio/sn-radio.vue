@@ -489,12 +489,20 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
     background-color 0.18s ease-out,
     border-color 0.18s ease-out;
 }
+/* Button chip when checked — themed border + label text on the white fill
+ * (wd-radio checked chip parity: white surface, themed border/text).
+ * The corner fold eats into the chip, so the label clears it: rounded folds
+ * sit top-left (label shifts right), sharp folds sit top-right (label keeps
+ * its natural padding on the left). */
 .sn-radio--button.sn-radio--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-radio--button.sn-radio--checked .sn-radio__label {
   color: var(--sn-mp-color-action-primary);
+}
+.sn-radio--tick-rounded.sn-radio--button.sn-radio--checked {
+  padding-left: 56rpx;
 }
 
 .sn-radio__label-wrap {

@@ -534,13 +534,19 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 }
 
 /* Button chip when checked — themed border + label text on the white fill
- * (wd-checkbox checked chip parity: white surface, themed border/text). */
+ * (wd-checkbox checked chip parity: white surface, themed border/text).
+ * The corner fold eats into the chip, so the label clears it: rounded folds
+ * sit top-left (label shifts right), sharp folds sit top-right (label keeps
+ * its natural padding on the left). */
 .sn-checkbox--button.sn-checkbox--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-checkbox--button.sn-checkbox--checked .sn-checkbox__label {
   color: var(--sn-mp-color-action-primary);
+}
+.sn-checkbox--tick-rounded.sn-checkbox--button.sn-checkbox--checked {
+  padding-left: 56rpx;
 }
 
 .sn-checkbox__label-wrap {
