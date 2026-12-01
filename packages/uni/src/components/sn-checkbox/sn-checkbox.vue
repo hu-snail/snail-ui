@@ -725,15 +725,21 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 }
 
 /* Chip fold — the checked `button` chip carries the same corner check.
- * `sharp` keeps the top-right triangle; `rounded` moves it to the top-left
- * with the outer corner fully rounded (a quarter-circle sticker hugging the
- * chip's clipped corner, reference parity). */
+ * `sharp` keeps the top-right triangle; `rounded` turns the top-left into a
+ * quarter-DISC sticker: the inward radius equals the box size, so the arc
+ * sweeps from the top edge to the left edge like the reference. The glyph
+ * gets its own padding so it stays fully inside the arc. */
 .sn-checkbox__tick--chip {
   border-top-right-radius: var(--sn-mp-radius-md);
 }
 .sn-checkbox__tick--chip.sn-checkbox__tick--top-left {
+  /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
+   * 40 box) would get scaled down by the browser and the disc would shrink
+   * into a rounded square. */
+  border-top-right-radius: 0;
+  padding: 4rpx 0 0 6rpx;
   border-top-left-radius: var(--sn-mp-radius-md);
-  border-bottom-right-radius: var(--sn-mp-radius-md);
+  border-bottom-right-radius: 40rpx;
 }
 
 .sn-checkbox--disabled.sn-checkbox--variant-card,
