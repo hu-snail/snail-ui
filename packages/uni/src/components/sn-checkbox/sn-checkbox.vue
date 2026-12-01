@@ -279,6 +279,13 @@ const CHECK_GLYPH_SIZE = '22rpx';
 /** Corner-fold tick size — kept well inside the triangle so no stroke clips. */
 const TICK_GLYPH_SIZE = '20rpx';
 
+/**
+ * Sharp folds are a clip-path triangle: a 20rpx glyph pinned to the corner
+ * crosses the diagonal (the inner corner sits ~2rpx past it and gets cut).
+ * 16rpx keeps ~6rpx of air between the check and the diagonal.
+ */
+const SHARP_TICK_GLYPH_SIZE = '16rpx';
+
 /** Effective label side — label-first pushes the marker to the far end. */
 const effectiveLabelPlacement = computed<SnChoiceLabelPlacement>(() =>
   resolve(props.labelPlacement, group?.groupLabelPlacement.value, 'marker-first'),
@@ -300,6 +307,11 @@ const showFold = computed(
     isChecked.value &&
     effectiveTickStyle.value !== 'none' &&
     (isCornerIndicator.value || isChipShape.value),
+);
+
+/** Glyph size for the current fold shape (sharp folds need the tighter glyph). */
+const tickGlyphSize = computed(() =>
+  effectiveTickStyle.value === 'sharp' ? SHARP_TICK_GLYPH_SIZE : TICK_GLYPH_SIZE,
 );
 
 /** Card copy reserves the fold's corner on the BASE state (checked or not),
@@ -452,7 +464,7 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
       >
         <SnIcon
           :icon="checkIcon"
-          :size="TICK_GLYPH_SIZE"
+          :size="tickGlyphSize"
           :stroke-width="CHECK_STROKE_WIDTH"
         />
       </view>

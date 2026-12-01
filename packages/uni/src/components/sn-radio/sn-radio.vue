@@ -261,6 +261,18 @@ const CHECK_GLYPH_SIZE = '20rpx';
 const TICK_GLYPH_SIZE = '20rpx';
 
 /**
+ * Sharp folds are a clip-path triangle: a 20rpx glyph pinned to the corner
+ * crosses the diagonal (the inner corner sits ~2rpx past it and gets cut).
+ * 16rpx keeps ~6rpx of air between the check and the diagonal.
+ */
+const SHARP_TICK_GLYPH_SIZE = '16rpx';
+
+/** Glyph size for the current fold shape (sharp folds need the tighter glyph). */
+const tickGlyphSize = computed(() =>
+  effectiveTickStyle.value === 'sharp' ? SHARP_TICK_GLYPH_SIZE : TICK_GLYPH_SIZE,
+);
+
+/**
  * Colour overrides arrive as user-supplied CSS colors (like wot-ui's
  * `checked-color`), applied inline on top of the token defaults.
  */
@@ -397,7 +409,7 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
       >
         <SnIcon
           :icon="checkIcon"
-          :size="TICK_GLYPH_SIZE"
+          :size="tickGlyphSize"
           :stroke-width="CHECK_STROKE_WIDTH"
         />
       </view>

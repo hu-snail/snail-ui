@@ -136,7 +136,9 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
   themed on the white fill and clips a **corner fold with a white check**
   into the chip's top-right (`overflow: hidden` on the chip).
 - `variant="card"` marks selection with a 40rpx corner fold (`top-left` /
-  `top-right` / `bottom-right`) carrying a 20rpx check glyph, plus the themed
+  `top-right` / `bottom-right`) carrying a 16rpx check glyph on sharp folds
+  (20rpx on rounded — the triangle's diagonal needs the tighter glyph to keep
+  air around the check), plus the themed
   border + fill. The glyph is aligned toward its corner so it is never clipped.
 - `tickStyle="sharp"` (default) is the straight-edged triangle; `tickStyle=
   "rounded"` is a quarter-disc flag whose inward radius equals the box size
