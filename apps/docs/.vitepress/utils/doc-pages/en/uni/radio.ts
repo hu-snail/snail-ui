@@ -176,9 +176,9 @@ import { Radio } from '@snui/uni';
       },
       {
         name: 'indicatorPlacement',
-        type: `'leading' | 'trailing' | 'top-right' | 'bottom-right' | 'none'`,
+        type: `'leading' | 'trailing' | 'top-left' | 'top-right' | 'bottom-right' | 'none'`,
         default: 'derived from `placement` / variant',
-        desc: '**AUI additive.** Marker position: inline `leading` / `trailing`, card corner fold `top-right` / `bottom-right`, `none` hides it.',
+        desc: '**AUI additive.** Marker position: inline `leading` / `trailing`, card corner fold `top-left` / `top-right` / `bottom-right`, `none` hides it.',
       },
       {
         name: 'checkedStyle',
@@ -197,6 +197,12 @@ import { Radio } from '@snui/uni';
         type: `'base' | 'inverted' | 'check'`,
         default: "inherits group (`'base'`)",
         desc: '**AUI additive.** Inline marker shape (`inverted` inverted plate, `check` white check glyph on the filled plate).',
+      },
+      {
+        name: 'tickStyle',
+        type: `'sharp' | 'rounded'`,
+        default: "inherits group (`'sharp'`)",
+        desc: '**AUI additive.** Corner fold shape: `sharp` straight triangle (default), `rounded` turned-page curl on the inward corner.',
       },
       {
         name: 'customLabelClass',

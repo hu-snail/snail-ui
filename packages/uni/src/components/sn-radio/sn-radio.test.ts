@@ -370,6 +370,14 @@ describe('sn-radio', () => {
     expect(unchecked.find('.sn-radio__tick').exists()).toBe(false);
   });
 
+  it('moves the chip fold to the top-left for tickStyle="rounded"', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button', tickStyle: 'rounded' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(false);
+  });
+
   it('applies the group uncheckedColor to an unselected child marker', () => {
     const wrapper = mountGroup({ modelValue: 'b', uncheckedColor: 'rgb(5, 6, 7)' }, [
       { value: 'a', label: 'A' },
@@ -488,6 +496,34 @@ describe('sn-radio additive variants', () => {
   it('indicatorPlacement="bottom-right" relocates the tick', () => {
     const wrapper = mountInGroup({ indicatorPlacement: 'bottom-right' }, { variant: 'card' });
     expect(wrapper.find('.sn-radio__tick--bottom-right').exists()).toBe(true);
+  });
+
+  it('indicatorPlacement="top-left" places the fold in the top-left corner', () => {
+    const wrapper = mountInGroup({ indicatorPlacement: 'top-left' }, { variant: 'card' });
+    expect(wrapper.find('.sn-radio__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(false);
+  });
+
+  it('every corner fold keeps the check glyph inside the fold (no clipping)', () => {
+    for (const placement of ['top-left', 'top-right', 'bottom-right'] as const) {
+      const wrapper = mountInGroup({ variant: 'card', indicatorPlacement: placement }, {});
+      const tick = wrapper.find('.sn-radio__tick');
+      expect(tick.classes()).toContain(`sn-radio__tick--${placement}`);
+      expect(tick.find('.sn-icon').exists()).toBe(true);
+    }
+  });
+
+  it('tickStyle defaults to the sharp fold, and "rounded" replaces it', () => {
+    const sharp = mountInGroup({ variant: 'card' }, {});
+    expect(sharp.find('.sn-radio').classes()).toContain('sn-radio--tick-sharp');
+    const rounded = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, {});
+    expect(rounded.find('.sn-radio').classes()).toContain('sn-radio--tick-rounded');
+    expect(rounded.find('.sn-radio').classes()).not.toContain('sn-radio--tick-sharp');
+  });
+
+  it('a child tickStyle overrides the group tickStyle', () => {
+    const wrapper = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, { tickStyle: 'sharp' });
+    expect(wrapper.find('.sn-radio').classes()).toContain('sn-radio--tick-sharp');
   });
 
   it('indicatorPlacement="none" renders no marker and no tick', () => {

@@ -51,10 +51,11 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 | `direction`          | `'horizontal' \| 'vertical'`                                         | inherits group (`'vertical'`)                        | no       | Layout hint.                                                                                                                     |
 | `maxWidth`           | `string`                                                             | `''`                                                 | no       | Max width of the label.                                                                                                          |
 | `variant`            | `'default' \| 'card' \| 'icon'`                                      | inherits group (`'default'`)                         | no       | **AUI additive.** Layout variant (card / icon tile).                                                                             |
-| `indicatorPlacement` | `'leading' \| 'trailing' \| 'top-right' \| 'bottom-right' \| 'none'` | derived from `placement` / variant                   | no       | **AUI additive.** Marker or corner-tick position.                                                                                |
+| `indicatorPlacement` | `'leading' \| 'trailing' \| 'top-left' \| 'top-right' \| 'bottom-right' \| 'none'` | derived from `placement` / variant         | no       | **AUI additive.** Marker or corner-tick position.                                                                                |
 | `checkedStyle`       | `'default' \| 'border' \| 'fill' \| 'border-fill'`                   | derived from variant (`'border-fill'` for card/icon) | no       | **AUI additive.** Checked paint.                                                                                                 |
 | `labelPlacement`     | `'marker-first' \| 'label-first'`                                    | inherits group                                       | no       | **AUI additive.** Label side; `label-first` pushes the marker to the far end.                                                    |
 | `markerShape`        | `'base' \| 'inverted' \| 'check'`                                    | inherits group                                       | no       | **AUI additive.** Inline marker shape (`inverted` = theme plate + punched dot, `check` = white check glyph on the filled plate). |
+| `tickStyle`          | `'sharp' \| 'rounded'`                                               | inherits group (`'sharp'`)                           | no       | **AUI additive.** Corner fold shape: `sharp` straight triangle, `rounded` turned-page curl.                                       |
 | `customLabelClass`   | `string`                                                             | `''`                                                 | no       | Class on the label text.                                                                                                         |
 | `customClass`        | `string`                                                             | `''`                                                 | no       | Class on the root node.                                                                                                          |
 | `customStyle`        | `string`                                                             | `''`                                                 | no       | Inline style on the root node.                                                                                                   |
@@ -89,8 +90,9 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 | `placement`                       | `'left' \| 'right'`                                                  | `'left'`     | no       | Placement inherited by children.                          |
 | `direction`                       | `'horizontal' \| 'vertical'`                                         | `'vertical'` | no       | Layout direction.                                         |
 | `variant`                         | `'default' \| 'card' \| 'icon'`                                      | `undefined`  | no       | **AUI additive.** Layout inherited by children.           |
-| `indicatorPlacement`              | `'leading' \| 'trailing' \| 'top-right' \| 'bottom-right' \| 'none'` | `undefined`  | no       | **AUI additive.** Marker placement inherited by children. |
+| `indicatorPlacement`              | `'leading' \| 'trailing' \| 'top-left' \| 'top-right' \| 'bottom-right' \| 'none'` | `undefined`  | no       | **AUI additive.** Marker placement inherited by children. |
 | `checkedStyle`                    | `'default' \| 'border' \| 'fill' \| 'border-fill'`                   | `undefined`  | no       | **AUI additive.** Checked paint inherited by children.    |
+| `tickStyle`                       | `'sharp' \| 'rounded'`                                               | `undefined`  | no       | **AUI additive.** Corner fold shape inherited by children. |
 | `customClass` / `customStyle`     | `string`                                                             | `''`         | no       | Root forwarding.                                          |
 
 ## sn-checkbox-group Events
@@ -133,8 +135,12 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 - `type="button"` renders a white chip; checked turns the border + label
   themed on the white fill and clips a **corner fold with a white check**
   into the chip's top-right (`overflow: hidden` on the chip).
-- `variant="card"` marks selection with a 40rpx corner fold (top-right /
-  bottom-right) carrying a 20rpx check glyph, plus the themed border + fill.
+- `variant="card"` marks selection with a 40rpx corner fold (`top-left` /
+  `top-right` / `bottom-right`) carrying a 20rpx check glyph, plus the themed
+  border + fill. The glyph is aligned toward its corner so it is never clipped.
+- `tickStyle="sharp"` (default) is the straight-edged triangle; `tickStyle=
+  "rounded"` is a flag whose inward corner is rounded like a turned page
+  (no clip-path on the rounded shape). Both inherit from the group.
 - Disabled splits opacity into per-part colors: label `text-disabled`,
   plate border `text-disabled` on `background-subtle`, checked plate
   `text-disabled`.

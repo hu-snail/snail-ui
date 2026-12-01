@@ -32,6 +32,7 @@ import {
   type SnChoiceIndicatorPlacement,
   type SnChoiceLabelPlacement,
   type SnChoiceMarkerShape,
+  type SnChoiceTickStyle,
   type SnChoiceVariant,
   type SnRadioDirection,
   type SnRadioModelValue,
@@ -72,6 +73,8 @@ const props = withDefaults(
     labelPlacement?: SnChoiceLabelPlacement | undefined;
     /** Group-level marker shape inherited by children (AUI additive). */
     markerShape?: SnChoiceMarkerShape | undefined;
+    /** Group-level corner fold shape inherited by children (AUI additive). */
+    tickStyle?: SnChoiceTickStyle | undefined;
     /** Group-level checked paint inherited by children (AUI additive). */
     checkedStyle?: SnChoiceCheckedStyle | undefined;
     /** Class on the root wrapper. */
@@ -94,6 +97,7 @@ const props = withDefaults(
     checkedStyle: undefined,
     labelPlacement: undefined,
     markerShape: undefined,
+    tickStyle: undefined,
     customClass: '',
     customStyle: '',
   },
@@ -145,6 +149,7 @@ provide(SN_RADIO_GROUP_KEY, {
   groupCheckedStyle: toRef(props, 'checkedStyle'),
   groupLabelPlacement: toRef(props, 'labelPlacement'),
   groupMarkerShape: toRef(props, 'markerShape'),
+  groupTickStyle: toRef(props, 'tickStyle'),
 });
 
 /** Public imperative API — host pages can drive the group from code (§14). */

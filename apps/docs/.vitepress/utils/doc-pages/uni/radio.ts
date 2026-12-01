@@ -160,9 +160,9 @@ import { Radio } from '@snui/uni';
       },
       {
         name: 'indicatorPlacement',
-        type: `'leading' | 'trailing' | 'top-right' | 'bottom-right' | 'none'`,
+        type: `'leading' | 'trailing' | 'top-left' | 'top-right' | 'bottom-right' | 'none'`,
         default: 'derived from `placement` / variant',
-        desc: '**AUI additive.** 指示器位置：行内 leading / trailing、卡片折角 top-right / bottom-right、none 隐藏。',
+        desc: '**AUI additive.** 指示器位置：行内 leading / trailing、卡片折角 top-left / top-right / bottom-right、none 隐藏。',
       },
       {
         name: 'checkedStyle',
@@ -181,6 +181,12 @@ import { Radio } from '@snui/uni';
         type: `'base' | 'inverted' | 'check'`,
         default: "inherits group (`'base'`)",
         desc: '**AUI additive.** 行内指示器形态（inverted 反白盘、check 白勾盘）。',
+      },
+      {
+        name: 'tickStyle',
+        type: `'sharp' | 'rounded'`,
+        default: "inherits group (`'sharp'`)",
+        desc: '**AUI additive.** 折角形状：sharp 直角三角（默认）、rounded 内角圆角翻页效果。',
       },
       {
         name: 'customLabelClass',

@@ -621,6 +621,42 @@ describe('sn-checkbox additive variants', () => {
     const wrapper = mountInGroup({ placement: 'right' }, {});
     expect(wrapper.find('.sn-checkbox').classes()).toContain('sn-checkbox--indicator-trailing');
   });
+
+  it('indicatorPlacement="top-left" places the fold in the top-left corner', () => {
+    const wrapper = mountInGroup(
+      { variant: 'card', indicatorPlacement: 'top-left' },
+      {},
+    );
+    expect(wrapper.find('.sn-checkbox__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-checkbox__tick--top-right').exists()).toBe(false);
+  });
+
+  it('every corner fold keeps the check glyph inside the fold (no clipping)', () => {
+    // The glyph must be positioned by the corner: a hard-coded top/right
+    // alignment is what clipped the check on bottom-right.
+    for (const placement of ['top-left', 'top-right', 'bottom-right'] as const) {
+      const wrapper = mountInGroup({ variant: 'card', indicatorPlacement: placement }, {});
+      const tick = wrapper.find('.sn-checkbox__tick');
+      expect(tick.classes()).toContain(`sn-checkbox__tick--${placement}`);
+      expect(tick.find('.sn-icon').exists()).toBe(true);
+    }
+  });
+
+  it('tickStyle defaults to the sharp fold and flags the root', () => {
+    const wrapper = mountInGroup({ variant: 'card' }, {});
+    expect(wrapper.find('.sn-checkbox').classes()).toContain('sn-checkbox--tick-sharp');
+  });
+
+  it('tickStyle="rounded" flags the fold for the rounded shape', () => {
+    const wrapper = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, {});
+    expect(wrapper.find('.sn-checkbox').classes()).toContain('sn-checkbox--tick-rounded');
+    expect(wrapper.find('.sn-checkbox').classes()).not.toContain('sn-checkbox--tick-sharp');
+  });
+
+  it('a child tickStyle overrides the group tickStyle', () => {
+    const wrapper = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, { tickStyle: 'sharp' });
+    expect(wrapper.find('.sn-checkbox').classes()).toContain('sn-checkbox--tick-sharp');
+  });
 });
 
 /** AUI additive — markerShape="check" is also available in the basic variant.
@@ -655,6 +691,14 @@ describe('sn-checkbox button chip', () => {
   it('renders no chip fold while unchecked', () => {
     const wrapper = mount(SnCheckbox, { props: { modelValue: false, type: 'button' } });
     expect(wrapper.find('.sn-checkbox__tick').exists()).toBe(false);
+  });
+
+  it('moves the chip fold to the top-left for tickStyle="rounded"', () => {
+    const wrapper = mount(SnCheckbox, {
+      props: { modelValue: true, type: 'button', tickStyle: 'rounded' },
+    });
+    expect(wrapper.find('.sn-checkbox__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-checkbox__tick--top-right').exists()).toBe(false);
   });
 });
 

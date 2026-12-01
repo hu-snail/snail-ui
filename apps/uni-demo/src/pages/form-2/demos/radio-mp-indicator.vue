@@ -5,11 +5,13 @@ import SnRadio from '@snui/uni-src/components/sn-radio/sn-radio.vue';
 import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 
 const topRight = ref<string | number | boolean | undefined>('a');
+const topLeft = ref<string | number | boolean | undefined>('a');
 const bottomRight = ref<string | number | boolean | undefined>('a');
 const none = ref<string | number | boolean | undefined>('a');
 const borderOnly = ref<string | number | boolean | undefined>('a');
 const fillOnly = ref<string | number | boolean | undefined>('a');
 const check = ref<string | number | boolean | undefined>('a');
+const roundedTick = ref<string | number | boolean | undefined>('a');
 </script>
 
 <template>
@@ -26,8 +28,20 @@ const check = ref<string | number | boolean | undefined>('a');
       <SnRadio value="b">方案 B</SnRadio>
     </SnRadioGroup>
 
+    <text class="sn-demo__title">indicatorPlacement="top-left"</text>
+    <SnRadioGroup v-model="topLeft" variant="card" indicator-placement="top-left">
+      <SnRadio value="a">方案 A</SnRadio>
+      <SnRadio value="b">方案 B</SnRadio>
+    </SnRadioGroup>
+
     <text class="sn-demo__title">indicatorPlacement="bottom-right"</text>
     <SnRadioGroup v-model="bottomRight" variant="card" indicator-placement="bottom-right">
+      <SnRadio value="a">方案 A</SnRadio>
+      <SnRadio value="b">方案 B</SnRadio>
+    </SnRadioGroup>
+
+    <text class="sn-demo__title">tickStyle="rounded"（圆角折角）</text>
+    <SnRadioGroup v-model="roundedTick" variant="card" tick-style="rounded">
       <SnRadio value="a">方案 A</SnRadio>
       <SnRadio value="b">方案 B</SnRadio>
     </SnRadioGroup>

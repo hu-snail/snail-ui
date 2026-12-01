@@ -33,11 +33,19 @@ export type SnChoiceVariant = 'default' | 'card';
 /**
  * Where the marker / corner tick sits (AUI additive).
  *   - `leading` / `trailing` — inline before / after the label
- *   - `top-right` / `bottom-right` — absolute corner tick inside a card/tile
+ *   - `top-left` / `top-right` / `bottom-right` — absolute corner tick inside a
+ *     card/tile
  *   - `none` — no marker; the card state alone carries the selection
  */
 export type SnChoiceIndicatorPlacement =
-  'leading' | 'trailing' | 'top-right' | 'bottom-right' | 'none';
+  'leading' | 'trailing' | 'top-left' | 'top-right' | 'bottom-right' | 'none';
+
+/**
+ * Shape of the corner fold (AUI additive).
+ *   - `sharp`   — straight-edged triangle (default; the historical look)
+ *   - `rounded` — the fold's inner corner is rounded, like a turned page
+ */
+export type SnChoiceTickStyle = 'sharp' | 'rounded';
 
 /**
  * Which checked-state paint to apply (AUI additive).
@@ -103,6 +111,8 @@ export interface SnCheckboxGroupContext {
   groupLabelPlacement: Ref<SnChoiceLabelPlacement | undefined>;
   /** Group-level marker shape (AUI additive). */
   groupMarkerShape: Ref<SnChoiceMarkerShape | undefined>;
+  /** Group-level corner fold shape (AUI additive). */
+  groupTickStyle: Ref<SnChoiceTickStyle | undefined>;
   /** Register a child so `toggleAll` can enumerate the real options. */
   registerChild: (child: SnCheckboxChild) => void;
   /** Unregister a child on unmount — keeps the registry leak-free (§41). */
