@@ -257,22 +257,8 @@ const CHECK_STROKE_WIDTH = 2.5;
 /** Plate glyph size in rpx (SnIcon resolves unitless strings via rpx design width). */
 const CHECK_GLYPH_SIZE = '20rpx';
 
-/** Corner-fold tick size — kept well inside the triangle so no stroke clips. */
+/** Corner-fold glyph size — CSS centres it on the fold's visible-area centroid. */
 const TICK_GLYPH_SIZE = '20rpx';
-
-/**
- * Sharp folds are a clip-path triangle: a 20rpx glyph pinned to the corner
- * crosses the diagonal (the inner corner sits ~2rpx past it and gets cut).
- * 16rpx keeps ~6rpx of air between the check and the diagonal. The chip's
- * sharp fold keeps the same glyph — its air comes from the `--chip` padding
- * and the squared corner (the chip radius would otherwise bite the tip).
- */
-const SHARP_TICK_GLYPH_SIZE = '16rpx';
-
-/** Glyph size for the current fold shape (sharp folds need the tighter glyph). */
-const tickGlyphSize = computed(() =>
-  effectiveTickStyle.value === 'sharp' ? SHARP_TICK_GLYPH_SIZE : TICK_GLYPH_SIZE,
-);
 
 /**
  * Colour overrides arrive as user-supplied CSS colors (like wot-ui's
@@ -411,7 +397,7 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
       >
         <SnIcon
           :icon="checkIcon"
-          :size="tickGlyphSize"
+          :size="TICK_GLYPH_SIZE"
           :stroke-width="CHECK_STROKE_WIDTH"
         />
       </view>
@@ -629,8 +615,9 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 /* Corner fold. Two shapes, both aligned per corner:
  *   - `sharp`   — the straight-edged clip-path triangle (historical, default)
  *   - `rounded` — a flag whose INWARD corner carries a radius (turned page)
- * No clip-path on `rounded`, so its glyph is never cut; `sharp` keeps the
- * glyph toward the corner tip so it stays inside the triangle on every side. */
+ * No clip-path on `rounded`, so its glyph is never cut. The glyph is CENTRED
+ * on the fold's visible-area centroid (the reference look): per-corner rules
+ * only pin the box; the shape rules below carry the centring paddings. */
 .sn-radio__tick {
   position: absolute;
   display: flex;
@@ -641,15 +628,13 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   pointer-events: none;
 }
 
-/* Per-corner alignment keeps the glyph toward the corner tip, i.e. inside
- * the triangle on every side — a shared top/right alignment is what cut the
- * check off on bottom-right. */
+/* Per-corner anchoring — the box pins to its corner, flex flows toward the
+ * outer tip so the shape paddings land the glyph on the centroid. */
 .sn-radio__tick--top-right {
   top: 0;
   right: 0;
   align-items: flex-start;
   justify-content: flex-end;
-  padding-top: 2rpx;
 }
 
 .sn-radio__tick--top-left {
@@ -657,7 +642,6 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   left: 0;
   align-items: flex-start;
   justify-content: flex-start;
-  padding-top: 2rpx;
 }
 
 .sn-radio__tick--bottom-right {
@@ -665,59 +649,57 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   bottom: 0;
   align-items: flex-end;
   justify-content: flex-end;
-  padding-bottom: 2rpx;
 }
 
-/* `sharp` — the straight-edged triangle (historical look, default). */
+/* `sharp` — the straight-edged triangle (historical look, default). The 20rpx
+ * glyph centres on the triangle centroid (40/3 ≈ 13rpx from each straight
+ * edge → 3rpx padding); the check ink keeps ~4rpx of air from the diagonal. */
 .sn-radio--tick-sharp .sn-radio__tick--top-right {
   clip-path: polygon(100% 0, 100% 100%, 0 0);
+  padding: 3rpx 3rpx 0 0;
 }
 .sn-radio--tick-sharp .sn-radio__tick--top-left {
   clip-path: polygon(0 0, 100% 0, 0 100%);
+  padding: 3rpx 0 0 3rpx;
 }
 .sn-radio--tick-sharp .sn-radio__tick--bottom-right {
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
+  padding: 0 3rpx 3rpx 0;
 }
 
 /* `rounded` — a quarter-DISC flag: the inward radius equals the box size, so
  * the arc sweeps across the whole fold like a turned page (no clip-path, and
- * the inward curve pulls the straight edges away from the label). */
+ * the inward curve pulls the straight edges away from the label). The 20rpx
+ * glyph centres on the disc centroid (4r/3π ≈ 17rpx from each straight edge
+ * → 7rpx padding). */
 .sn-radio--tick-rounded .sn-radio__tick--top-right {
   border-bottom-left-radius: 40rpx;
+  padding: 7rpx 7rpx 0 0;
 }
 .sn-radio--tick-rounded .sn-radio__tick--top-left {
   border-bottom-right-radius: 40rpx;
+  padding: 7rpx 0 0 7rpx;
 }
 .sn-radio--tick-rounded .sn-radio__tick--bottom-right {
   border-top-left-radius: 40rpx;
+  padding: 0 7rpx 7rpx 0;
 }
 
-/* Chip fold — the checked `button` chip carries the same corner check.
- * `sharp` keeps the top-right triangle. The chip's own corner radius would
- * clip the triangle's tip (overflow hidden), so while a sharp fold is shown
- * the checked chip squares that corner off — the fold then fills the true
- * right angle and the check keeps air from the diagonal via its inset.
- * `rounded` turns the top-left into a quarter-DISC sticker: the inward
- * radius equals the box size, so the arc sweeps from the top edge to the
- * left edge like the reference. The glyph gets its own padding so it stays
- * fully inside the arc. */
-.sn-radio__tick--chip {
-  border-top-right-radius: var(--sn-mp-radius-md);
-}
+/* Chip fold — the checked `button` chip carries the same corner check. The
+ * chip's own corner radius would clip the triangle's tip (overflow hidden),
+ * so while a sharp fold is shown the checked chip squares that corner off —
+ * the fold then fills the true right angle and the shared shape padding
+ * centres the check. `rounded` keeps the chip's rounding on the fold's outer
+ * corner via the top-left radius below. */
 .sn-radio--tick-sharp.sn-radio--button.sn-radio--checked {
   border-top-right-radius: 0;
-}
-.sn-radio__tick--chip.sn-radio__tick--top-right {
-  padding: 4rpx 8rpx 0 0;
 }
 .sn-radio__tick--chip.sn-radio__tick--top-left {
   /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
    * 40 box) would get scaled down by the browser and the disc would shrink
    * into a rounded square. */
   border-top-right-radius: 0;
-  padding: 5rpx 0 0 8rpx;
   border-top-left-radius: var(--sn-mp-radius-md);
-  border-bottom-right-radius: 40rpx;
 }
 
 .sn-radio--disabled.sn-radio--variant-card,
