@@ -718,16 +718,17 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
 }
 
-/* `rounded` — a flag whose inward corner carries a radius, like a turned page
- * (no clip-path, so the glyph is never cut). */
+/* `rounded` — a quarter-DISC flag: the inward radius equals the box size, so
+ * the arc sweeps across the whole fold like a turned page (no clip-path, and
+ * the inward curve pulls the straight edges away from the label). */
 .sn-checkbox--tick-rounded .sn-checkbox__tick--top-right {
-  border-bottom-left-radius: 16rpx;
+  border-bottom-left-radius: 40rpx;
 }
 .sn-checkbox--tick-rounded .sn-checkbox__tick--top-left {
-  border-bottom-right-radius: 16rpx;
+  border-bottom-right-radius: 40rpx;
 }
 .sn-checkbox--tick-rounded .sn-checkbox__tick--bottom-right {
-  border-top-left-radius: 16rpx;
+  border-top-left-radius: 40rpx;
 }
 
 /* Chip fold — the checked `button` chip carries the same corner check.
