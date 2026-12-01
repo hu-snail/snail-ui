@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form/demos/checkbox-mp-type.en.vue sha256:88df1504e0c5daf4 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form/demos/checkbox-mp-type.en.vue sha256:53b0dc228f60a081 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-checkbox — the `type` shapes (circle / square / button / dot). */
 import SnCheckbox from '@snui/uni-x/components/sn-checkbox/sn-checkbox.uvue';
@@ -7,6 +7,7 @@ const circle = ref<Array<string | number | boolean>>(['a']);
 const square = ref<Array<string | number | boolean>>(['a']);
 const button = ref<Array<string | number | boolean>>(['a']);
 const buttonRounded = ref<Array<string | number | boolean>>(['a']);
+const buttonPlain = ref<Array<string | number | boolean>>(['a']);
 const dot = ref<Array<string | number | boolean>>(['a']);
 </script>
 <template>
@@ -31,6 +32,12 @@ const dot = ref<Array<string | number | boolean>>(['a']);
 
     <text class="sn-demo__title">type="button" + tickStyle="rounded" (rounded fold)</text>
     <SnCheckboxGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnCheckbox name="a"><text>Option A</text></SnCheckbox>
+      <SnCheckbox name="b"><text>Option B</text></SnCheckbox>
+    </SnCheckboxGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none" (no fold, border + fill)</text>
+    <SnCheckboxGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnCheckbox name="a"><text>Option A</text></SnCheckbox>
       <SnCheckbox name="b"><text>Option B</text></SnCheckbox>
     </SnCheckboxGroup>

@@ -378,6 +378,49 @@ describe('sn-radio', () => {
     expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(false);
   });
 
+  it('tickStyle="none" renders the checked chip without any fold', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button', tickStyle: 'none' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick').exists()).toBe(false);
+    expect(wrapper.find('.sn-radio').classes()).toContain('sn-radio--checked');
+  });
+
+  it('tickStyle="none" renders the checked card without any fold', () => {
+    const wrapper = mountGroup({ modelValue: 'a', variant: 'card', tickStyle: 'none' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick').exists()).toBe(false);
+  });
+
+  it('card copy reserves room for the corner fold on the base state', () => {
+    for (const modelValue of [undefined, 'a'] as const) {
+      const wrapper = mountGroup({ modelValue, variant: 'card' }, [{ value: 'a', label: 'A' }]);
+      expect(wrapper.find('.sn-radio__card--clear-right').exists()).toBe(true);
+    }
+  });
+
+  it('card fold clearance follows the placement, and none drops it', () => {
+    const topLeft = mountGroup({ variant: 'card', indicatorPlacement: 'top-left' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(topLeft.find('.sn-radio__card--clear-left').exists()).toBe(true);
+    const plain = mountGroup({ variant: 'card', tickStyle: 'none' }, [{ value: 'a', label: 'A' }]);
+    expect(plain.find('[class*="sn-radio__card--clear"]').exists()).toBe(false);
+  });
+
+  it('keeps the chip width stable between checked and unchecked', () => {
+    // The fold-clearing padding must live on the base chip, not on the
+    // checked modifier, or the chip grows when selected.
+    const unchecked = mountGroup({ modelValue: undefined, type: 'button' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    const checked = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
+    const uncheckedPad = getComputedStyle(unchecked.find('.sn-radio--button').element).padding;
+    const checkedPad = getComputedStyle(checked.find('.sn-radio--button').element).padding;
+    expect(checkedPad).toBe(uncheckedPad);
+  });
+
   it('applies the group uncheckedColor to an unselected child marker', () => {
     const wrapper = mountGroup({ modelValue: 'b', uncheckedColor: 'rgb(5, 6, 7)' }, [
       { value: 'a', label: 'A' },

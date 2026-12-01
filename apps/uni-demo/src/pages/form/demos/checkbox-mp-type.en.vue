@@ -8,6 +8,7 @@ const circle = ref<Array<string | number | boolean>>(['a']);
 const square = ref<Array<string | number | boolean>>(['a']);
 const button = ref<Array<string | number | boolean>>(['a']);
 const buttonRounded = ref<Array<string | number | boolean>>(['a']);
+const buttonPlain = ref<Array<string | number | boolean>>(['a']);
 const dot = ref<Array<string | number | boolean>>(['a']);
 </script>
 
@@ -33,6 +34,12 @@ const dot = ref<Array<string | number | boolean>>(['a']);
 
     <text class="sn-demo__title">type="button" + tickStyle="rounded" (rounded fold)</text>
     <SnCheckboxGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnCheckbox name="a">Option A</SnCheckbox>
+      <SnCheckbox name="b">Option B</SnCheckbox>
+    </SnCheckboxGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none" (no fold, border + fill)</text>
+    <SnCheckboxGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnCheckbox name="a">Option A</SnCheckbox>
       <SnCheckbox name="b">Option B</SnCheckbox>
     </SnCheckboxGroup>

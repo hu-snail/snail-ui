@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/radio-mp-type.vue sha256:fef9ce7ae4022c99 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/radio-mp-type.vue sha256:75e40f37f197ac51 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-radio — type 形状（circle / dot / square / button）。 */
 import SnRadio from '@snui/uni-x/components/sn-radio/sn-radio.uvue';
@@ -8,6 +8,7 @@ const dot = ref<string | number | boolean | undefined>('a');
 const square = ref<string | number | boolean | undefined>('a');
 const button = ref<string | number | boolean | undefined>('a');
 const buttonRounded = ref<string | number | boolean | undefined>('a');
+const buttonPlain = ref<string | number | boolean | undefined>('a');
 </script>
 <template>
   <view class="sn-demo sn-demo--column">
@@ -37,6 +38,12 @@ const buttonRounded = ref<string | number | boolean | undefined>('a');
 
     <text class="sn-demo__title">type="button" + tickStyle="rounded"（圆角折角）</text>
     <SnRadioGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnRadio value="a"><text>选项 A</text></SnRadio>
+      <SnRadio value="b"><text>选项 B</text></SnRadio>
+    </SnRadioGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none"（无折角，仅描边 + 浅底）</text>
+    <SnRadioGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnRadio value="a"><text>选项 A</text></SnRadio>
       <SnRadio value="b"><text>选项 B</text></SnRadio>
     </SnRadioGroup>

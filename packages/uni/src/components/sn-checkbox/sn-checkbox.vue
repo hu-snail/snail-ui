@@ -294,6 +294,23 @@ const effectiveTickStyle = computed<SnChoiceTickStyle>(() =>
   resolve(props.tickStyle, group?.groupTickStyle.value, 'sharp'),
 );
 
+/** Whether the corner fold renders — checked, a corner/chip fold, and not `none`. */
+const showFold = computed(
+  () =>
+    isChecked.value &&
+    effectiveTickStyle.value !== 'none' &&
+    (isCornerIndicator.value || isChipShape.value),
+);
+
+/** Card copy reserves the fold's corner on the BASE state (checked or not),
+ * so the label never re-wraps when the fold appears on check. */
+const cardFoldClearClass = computed<string | undefined>(() => {
+  if (!isCornerIndicator.value || effectiveTickStyle.value === 'none') return undefined;
+  return effectiveIndicatorPlacement.value === 'top-left'
+    ? 'sn-checkbox__card--clear-left'
+    : 'sn-checkbox__card--clear-right';
+});
+
 /** Whether the inline marker renders at all — chip hides it, `#icon` slot replaces it. */
 const showInlineMarker = computed(
   () =>
@@ -375,7 +392,11 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
       </view>
 
       <!-- Card body: custom content wins; icon tile renders the glyph only. -->
-      <view v-if="effectiveVariant === 'card'" class="sn-checkbox__card">
+      <view
+        v-if="effectiveVariant === 'card'"
+        class="sn-checkbox__card"
+        :class="cardFoldClearClass"
+      >
         <slot name="card" :checked="isChecked" :disabled="isDisabled">
           <view class="sn-checkbox__label-wrap">
             <text :class="['sn-checkbox__label', customLabelClass]" :style="labelStyle">
@@ -414,9 +435,10 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
       </view>
 
       <!-- Corner fold: card corners and the checked chip. The chip fold sits
-       * top-right for `sharp`, top-left with a full arc for `rounded`. -->
+       * top-right for `sharp`, top-left with a full arc for `rounded`; `none`
+       * skips the fold entirely (plain themed selection). -->
       <view
-        v-if="(isCornerIndicator || isChipShape) && isChecked"
+        v-if="showFold"
         class="sn-checkbox__tick"
         :class="[
           isCornerIndicator
@@ -534,10 +556,7 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 }
 
 /* Button chip when checked — themed border + label text on the white fill
- * (wd-checkbox checked chip parity: white surface, themed border/text).
- * The corner fold eats into the chip, so the label clears it: rounded folds
- * sit top-left (label shifts right), sharp folds sit top-right (label keeps
- * its natural padding on the left). */
+ * (wd-checkbox checked chip parity: white surface, themed border/text). */
 .sn-checkbox--button.sn-checkbox--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-background-surface);
@@ -545,7 +564,10 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 .sn-checkbox--button.sn-checkbox--checked .sn-checkbox__label {
   color: var(--sn-mp-color-action-primary);
 }
-.sn-checkbox--tick-rounded.sn-checkbox--button.sn-checkbox--checked {
+/* The rounded fold sits top-left and eats into the chip, so rounded chips
+ * reserve room for it on the BASE state — padding on the checked modifier
+ * alone would make the chip grow when selected. */
+.sn-checkbox--tick-rounded.sn-checkbox--button {
   padding-left: 56rpx;
 }
 
@@ -648,6 +670,15 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   gap: 4rpx;
   white-space: normal;
   word-break: break-word;
+}
+
+/* Reserve the fold's corner for the copy (bound on the base state, so the
+ * text never re-wraps when the fold appears on check). */
+.sn-checkbox__card--clear-right {
+  padding-right: 48rpx;
+}
+.sn-checkbox__card--clear-left {
+  padding-left: 48rpx;
 }
 
 .sn-checkbox--variant-card .sn-checkbox__label {

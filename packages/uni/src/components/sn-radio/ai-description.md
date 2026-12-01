@@ -50,7 +50,7 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 | `checkedStyle`       | `'default' \| 'border' \| 'fill' \| 'border-fill'`                   | derived from variant (`'border-fill'` for card/icon) | no       | **AUI additive.** Checked paint.                                                                                                                                   |
 | `labelPlacement`     | `'marker-first' \| 'label-first'`                                    | inherits group                                       | no       | **AUI additive.** Label side; `label-first` pushes the marker to the far end.                                                                                      |
 | `markerShape`        | `'base' \| 'inverted' \| 'check'`                                    | inherits group                                       | no       | **AUI additive.** Inline marker shape (`inverted` = theme plate + punched dot, `check` = white check glyph on the filled plate; card + trailing derive the check). |
-| `tickStyle`          | `'sharp' \| 'rounded'`                                               | inherits group (`'sharp'`)                           | no       | **AUI additive.** Corner fold shape: `sharp` straight triangle, `rounded` turned-page curl.                                                                         |
+| `tickStyle`          | `'sharp' \| 'rounded' \| 'none'`                                     | inherits group (`'sharp'`)                           | no       | **AUI additive.** Corner fold shape: `sharp` straight triangle, `rounded` turned-page quarter disc, `none` plain themed selection.                                  |
 | `customLabelClass`   | `string`                                                             | `''`                                                 | no       | Class on the label text.                                                                                                                                           |
 | `customClass`        | `string`                                                             | `''`                                                 | no       | Class on the root node.                                                                                                                                            |
 | `customStyle`        | `string`                                                             | `''`                                                 | no       | Inline style on the root node.                                                                                                                                     |
@@ -84,7 +84,7 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
 | `variant`                         | `'default' \| 'card' \| 'icon'`                                      | `undefined`  | no       | **AUI additive.** Layout inherited by children.           |
 | `indicatorPlacement`              | `'leading' \| 'trailing' \| 'top-left' \| 'top-right' \| 'bottom-right' \| 'none'` | `undefined`  | no       | **AUI additive.** Marker placement inherited by children. |
 | `checkedStyle`                    | `'default' \| 'border' \| 'fill' \| 'border-fill'`                   | `undefined`  | no       | **AUI additive.** Checked paint inherited by children.    |
-| `tickStyle`                       | `'sharp' \| 'rounded'`                                               | `undefined`  | no       | **AUI additive.** Corner fold shape inherited by children. |
+| `tickStyle`                       | `'sharp' \| 'rounded' \| 'none'`                                     | `undefined`  | no       | **AUI additive.** Corner fold shape inherited by children. |
 | `customClass` / `customStyle`     | `string`                                                             | `''`         | no       | Root forwarding.                                          |
 
 ## sn-radio-group Events
@@ -125,8 +125,11 @@ import SnRadioGroup from '@snui/uni-src/components/sn-radio/sn-radio-group.vue';
   `top-right` / `bottom-right`) carrying a 20rpx check glyph, plus the themed
   border + fill. The glyph is aligned toward its corner so it is never clipped.
 - `tickStyle="sharp"` (default) is the straight-edged triangle; `tickStyle=
-  "rounded"` is a flag whose inward corner is rounded like a turned page
-  (no clip-path on the rounded shape). Both inherit from the group.
+  "rounded"` is a quarter-disc flag whose inward radius equals the box size
+  (turned page, no clip-path); `tickStyle="none"` renders no fold at all —
+  the themed border/fill alone carries the checked state. Rounded chips
+  reserve label room on the base state, so the chip never grows on check.
+  Both props inherit from the group.
 - Disabled splits opacity into per-part colors: label `text-disabled`,
   ring `text-disabled` on `background-subtle`, checked ring `text-disabled`.
 

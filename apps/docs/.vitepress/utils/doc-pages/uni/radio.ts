@@ -184,9 +184,9 @@ import { Radio } from '@snui/uni';
       },
       {
         name: 'tickStyle',
-        type: `'sharp' | 'rounded'`,
+        type: `'sharp' | 'rounded' | 'none'`,
         default: "inherits group (`'sharp'`)",
-        desc: '**AUI additive.** 折角形状：sharp 直角三角（默认）、rounded 内角圆角翻页效果。',
+        desc: '**AUI additive.** 折角形状：sharp 直角三角（默认）、rounded 内角圆角翻页效果、none 无折角（仅描边 + 浅底的普通选中）。',
       },
       {
         name: 'customLabelClass',

@@ -25,7 +25,7 @@ const picked = ref<boolean>(true);
           class="star"
           :icon="isChecked ? filledStar : Star"
           :size="36"
-          :color="isChecked ? 'var(--sn-mp-color-feedback-danger)' : 'var(--sn-mp-color-text-tertiary)'"
+          :color="isChecked ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
         />
       </template>
     </SnCheckbox>

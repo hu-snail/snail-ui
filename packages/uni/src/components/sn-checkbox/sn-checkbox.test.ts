@@ -700,6 +700,52 @@ describe('sn-checkbox button chip', () => {
     expect(wrapper.find('.sn-checkbox__tick--top-left').exists()).toBe(true);
     expect(wrapper.find('.sn-checkbox__tick--top-right').exists()).toBe(false);
   });
+
+  it('tickStyle="none" renders the checked chip without any fold', () => {
+    const wrapper = mount(SnCheckbox, {
+      props: { modelValue: true, type: 'button', tickStyle: 'none' },
+    });
+    expect(wrapper.find('.sn-checkbox__tick').exists()).toBe(false);
+    expect(wrapper.classes()).toContain('sn-checkbox--checked');
+  });
+
+  it('tickStyle="none" renders the checked card without any fold', () => {
+    const wrapper = mount(SnCheckbox, {
+      props: { modelValue: true, variant: 'card', tickStyle: 'none' },
+    });
+    expect(wrapper.find('.sn-checkbox__tick').exists()).toBe(false);
+  });
+
+  it('card copy reserves room for the corner fold on the base state', () => {
+    // Reserved whether checked or not, so the text never re-wraps on toggle.
+    for (const modelValue of [false, true]) {
+      const wrapper = mount(SnCheckbox, {
+        props: { modelValue, variant: 'card' },
+      });
+      expect(wrapper.find('.sn-checkbox__card--clear-right').exists()).toBe(true);
+    }
+  });
+
+  it('card fold clearance follows the placement, and none drops it', () => {
+    const topLeft = mount(SnCheckbox, {
+      props: { variant: 'card', indicatorPlacement: 'top-left' },
+    });
+    expect(topLeft.find('.sn-checkbox__card--clear-left').exists()).toBe(true);
+    const plain = mount(SnCheckbox, {
+      props: { variant: 'card', tickStyle: 'none' },
+    });
+    expect(plain.find('[class*="sn-checkbox__card--clear"]').exists()).toBe(false);
+  });
+
+  it('keeps the chip width stable between checked and unchecked', () => {
+    // The fold-clearing padding must live on the base chip, not on the
+    // checked modifier, or the chip grows when selected.
+    const unchecked = mount(SnCheckbox, { props: { modelValue: false, type: 'button' } });
+    const checked = mount(SnCheckbox, { props: { modelValue: true, type: 'button' } });
+    const uncheckedPad = getComputedStyle(unchecked.find('.sn-checkbox--button').element).padding;
+    const checkedPad = getComputedStyle(checked.find('.sn-checkbox--button').element).padding;
+    expect(checkedPad).toBe(uncheckedPad);
+  });
 });
 
 /** The `dot` type reads as a small square plate with a check (reference parity). */

@@ -200,9 +200,9 @@ import { Radio } from '@snui/uni';
       },
       {
         name: 'tickStyle',
-        type: `'sharp' | 'rounded'`,
+        type: `'sharp' | 'rounded' | 'none'`,
         default: "inherits group (`'sharp'`)",
-        desc: '**AUI additive.** Corner fold shape: `sharp` straight triangle (default), `rounded` turned-page curl on the inward corner.',
+        desc: '**AUI additive.** Corner fold shape: `sharp` straight triangle (default), `rounded` turned-page quarter disc, `none` plain themed selection without a fold.',
       },
       {
         name: 'customLabelClass',

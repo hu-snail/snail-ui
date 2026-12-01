@@ -48,8 +48,10 @@ export type SnChoiceIndicatorPlacement =
  * Shape of the corner fold (AUI additive).
  *   - `sharp`   — straight-edged triangle (default; the historical look)
  *   - `rounded` — the fold's inner corner is rounded, like a turned page
+ *   - `none`    — no fold at all; the themed border/fill alone carries the
+ *                 checked state (plain selection)
  */
-export type SnChoiceTickStyle = 'sharp' | 'rounded';
+export type SnChoiceTickStyle = 'sharp' | 'rounded' | 'none';
 
 /**
  * Which checked-state paint to apply (AUI additive).

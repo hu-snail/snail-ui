@@ -210,6 +210,23 @@ const effectiveTickStyle = computed<SnChoiceTickStyle>(() =>
   resolve(props.tickStyle, group?.groupTickStyle.value, 'sharp'),
 );
 
+/** Whether the corner fold renders — checked, a corner/chip fold, and not `none`. */
+const showFold = computed(
+  () =>
+    isChecked.value &&
+    effectiveTickStyle.value !== 'none' &&
+    (isCornerIndicator.value || isChipShape.value),
+);
+
+/** Card copy reserves the fold's corner on the BASE state (checked or not),
+ * so the label never re-wraps when the fold appears on check. */
+const cardFoldClearClass = computed<string | undefined>(() => {
+  if (!isCornerIndicator.value || effectiveTickStyle.value === 'none') return undefined;
+  return effectiveIndicatorPlacement.value === 'top-left'
+    ? 'sn-radio__card--clear-left'
+    : 'sn-radio__card--clear-right';
+});
+
 /** Whether the whole-row chip shape hides the inline marker entirely. */
 const isChipShape = computed(() => effectiveType.value === 'button');
 
@@ -331,7 +348,7 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
       </view>
 
       <!-- Card body: custom content wins; otherwise the historical label row. -->
-      <view v-if="effectiveVariant === 'card'" class="sn-radio__card">
+      <view v-if="effectiveVariant === 'card'" class="sn-radio__card" :class="cardFoldClearClass">
         <slot name="card" :checked="isChecked" :disabled="isDisabled">
           <text :class="['sn-radio__label', customLabelClass]"><slot /></text>
         </slot>
@@ -363,9 +380,10 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
       </view>
 
       <!-- Corner fold: card corners and the checked chip. The chip fold sits
-       * top-right for `sharp`, top-left with a full arc for `rounded`. -->
+       * top-right for `sharp`, top-left with a full arc for `rounded`; `none`
+       * skips the fold entirely (plain themed selection). -->
       <view
-        v-if="(isCornerIndicator || isChipShape) && isChecked"
+        v-if="showFold"
         class="sn-radio__tick"
         :class="[
           isCornerIndicator
@@ -490,10 +508,7 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
     border-color 0.18s ease-out;
 }
 /* Button chip when checked — themed border + label text on the white fill
- * (wd-radio checked chip parity: white surface, themed border/text).
- * The corner fold eats into the chip, so the label clears it: rounded folds
- * sit top-left (label shifts right), sharp folds sit top-right (label keeps
- * its natural padding on the left). */
+ * (wd-radio checked chip parity: white surface, themed border/text). */
 .sn-radio--button.sn-radio--checked {
   border-color: var(--sn-mp-color-action-primary);
   background-color: var(--sn-mp-color-background-surface);
@@ -501,7 +516,10 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 .sn-radio--button.sn-radio--checked .sn-radio__label {
   color: var(--sn-mp-color-action-primary);
 }
-.sn-radio--tick-rounded.sn-radio--button.sn-radio--checked {
+/* The rounded fold sits top-left and eats into the chip, so rounded chips
+ * reserve room for it on the BASE state — padding on the checked modifier
+ * alone would make the chip grow when selected. */
+.sn-radio--tick-rounded.sn-radio--button {
   padding-left: 56rpx;
 }
 
@@ -568,6 +586,15 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   gap: 4rpx;
   white-space: normal;
   word-break: break-word;
+}
+
+/* Reserve the fold's corner for the copy (bound on the base state, so the
+ * text never re-wraps when the fold appears on check). */
+.sn-radio__card--clear-right {
+  padding-right: 48rpx;
+}
+.sn-radio__card--clear-left {
+  padding-left: 48rpx;
 }
 
 .sn-radio--variant-card .sn-radio__label {

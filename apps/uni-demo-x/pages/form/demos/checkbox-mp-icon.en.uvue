@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form/demos/checkbox-mp-icon.en.vue sha256:470f91e87fbff368 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form/demos/checkbox-mp-icon.en.vue sha256:925d7871e8ef6761 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-checkbox — custom icon (the #icon slot replaces the built-in indicator). */
 import SnCheckbox from '@snui/uni-x/components/sn-checkbox/sn-checkbox.uvue';
@@ -24,7 +24,7 @@ const picked = ref<boolean>(true);
           class="star"
           :icon="isChecked ? filledStar : Star"
           :size="36"
-          :color="isChecked ? 'var(--sn-mp-color-feedback-danger)' : 'var(--sn-mp-color-text-tertiary)'"
+          :color="isChecked ? 'var(--sn-mp-color-action-primary)' : 'var(--sn-mp-color-text-tertiary)'"
         />
       </template>
     </SnCheckbox>

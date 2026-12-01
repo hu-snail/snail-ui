@@ -9,6 +9,7 @@ const dot = ref<string | number | boolean | undefined>('a');
 const square = ref<string | number | boolean | undefined>('a');
 const button = ref<string | number | boolean | undefined>('a');
 const buttonRounded = ref<string | number | boolean | undefined>('a');
+const buttonPlain = ref<string | number | boolean | undefined>('a');
 </script>
 
 <template>
@@ -39,6 +40,12 @@ const buttonRounded = ref<string | number | boolean | undefined>('a');
 
     <text class="sn-demo__title">type="button" + tickStyle="rounded" (rounded fold)</text>
     <SnRadioGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnRadio value="a">Option A</SnRadio>
+      <SnRadio value="b">Option B</SnRadio>
+    </SnRadioGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none" (no fold, border + fill)</text>
+    <SnRadioGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnRadio value="a">Option A</SnRadio>
       <SnRadio value="b">Option B</SnRadio>
     </SnRadioGroup>
