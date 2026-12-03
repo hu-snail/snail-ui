@@ -381,7 +381,14 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 
       <!-- Corner fold: card corners and the checked chip. The chip fold sits
        * top-right for `sharp`, top-left with a full arc for `rounded`; `none`
-       * skips the fold entirely (plain themed selection). -->
+       * skips the fold entirely (plain themed selection).
+       * Stays inside `__main`: uni-app x gives every view position: relative
+       * + overflow: hidden by default, so the fold anchors to (and is clipped
+       * by) the main box — which sits inside the chip/card padding. The
+       * padding-cancelling offsets in the CSS (chip: top/right, card: margin)
+       * bring the fold back onto the corner on both runtimes; `__main`
+       * declares overflow: visible so the offset overshoot is never clipped
+       * away — the ROOT (overflow: hidden) is the only clipper. -->
       <view
         v-if="showFold"
         class="sn-radio__tick"
@@ -391,7 +398,10 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
             : isChipShape && effectiveTickStyle === 'rounded'
               ? 'sn-radio__tick--top-left'
               : 'sn-radio__tick--top-right',
-          { 'sn-radio__tick--chip': isChipShape },
+          {
+            'sn-radio__tick--chip': isChipShape,
+            'sn-radio__tick--rounded': effectiveTickStyle === 'rounded',
+          },
         ]"
         aria-hidden="true"
       >
@@ -421,12 +431,17 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   box-sizing: border-box;
 }
 
+/* `__main` is the fold's containing block on uni-app x (every view defaults
+ * to position: relative there) and its default clip would eat the fold's
+ * padding-cancelling offsets (see the chip/card fold rules below). Declare
+ * it visible — the chip/card root stays the single clipper on both runtimes. */
 .sn-radio__main {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--sn-mp-spacing-2);
   min-width: 0;
+  overflow: visible;
 }
 
 /* Marker ring — shared box for every `type`. */
@@ -669,20 +684,25 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 
 /* `rounded` — a quarter-DISC flag: the inward radius equals the box size, so
  * the arc sweeps across the whole fold like a turned page (no clip-path, and
- * the inward curve pulls the straight edges away from the label). The 20rpx
- * glyph centres on the disc centroid (4r/3π ≈ 17rpx from each straight edge
- * → 7rpx padding). */
+ * the inward curve pulls the straight edges away from the label). Sized
+ * between the historical 40rpx triangle and the first shrink pass (36rpx
+ * disc, reference proportions): the 20rpx glyph centres on the disc centroid
+ * (4r/3π ≈ 15.3rpx from each straight edge → 5rpx padding). */
+.sn-radio__tick--rounded {
+  width: 36rpx;
+  height: 36rpx;
+}
 .sn-radio--tick-rounded .sn-radio__tick--top-right {
-  border-bottom-left-radius: 40rpx;
-  padding: 7rpx 7rpx 0 0;
+  border-bottom-left-radius: 36rpx;
+  padding: 5rpx 5rpx 0 0;
 }
 .sn-radio--tick-rounded .sn-radio__tick--top-left {
-  border-bottom-right-radius: 40rpx;
-  padding: 7rpx 0 0 7rpx;
+  border-bottom-right-radius: 36rpx;
+  padding: 5rpx 0 0 5rpx;
 }
 .sn-radio--tick-rounded .sn-radio__tick--bottom-right {
-  border-top-left-radius: 40rpx;
-  padding: 0 7rpx 7rpx 0;
+  border-top-left-radius: 36rpx;
+  padding: 0 5rpx 5rpx 0;
 }
 
 /* Chip fold — the checked `button` chip carries the same corner check. The
@@ -690,9 +710,20 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
  * so while a sharp fold is shown the checked chip squares that corner off —
  * the fold then fills the true right angle and the shared shape padding
  * centres the check. `rounded` keeps the chip's rounding on the fold's outer
- * corner via the top-left radius below. */
+ * corner via the top-left radius below.
+ *
+ * Corner offsets: on uni-app x the fold anchors to `__main` (every view
+ * defaults to position: relative), i.e. inside the chip's padding; on web
+ * it anchors to the chip's padding box. One set of offsets cancels
+ * padding + border for both: on web the overshoot is clipped back by the
+ * chip's overflow: hidden (padding-box clip) so the visible fold is
+ * unchanged; on uvue the fold lands on the border-box corner. */
 .sn-radio--tick-sharp.sn-radio--button.sn-radio--checked {
   border-top-right-radius: 0;
+}
+.sn-radio__tick--chip.sn-radio__tick--top-right {
+  top: -12rpx;
+  right: -32rpx;
 }
 .sn-radio__tick--chip.sn-radio__tick--top-left {
   /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
@@ -700,6 +731,27 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
    * into a rounded square. */
   border-top-right-radius: 0;
   border-top-left-radius: var(--sn-mp-radius-md);
+  top: -12rpx;
+  left: -58rpx;
+}
+
+/* Card corner folds — same compensation for the card padding (16rpx
+ * top/bottom, 24rpx left/right, + 2rpx border). Negative MARGINS rather
+ * than top/right overrides: the uni-x transform var-injects
+ * descendant-selector rules into the shared per-corner class, where a
+ * literal `top`/`right` already exists — margin has no literal to clash
+ * with, so the rule survives the conversion. */
+.sn-radio--variant-card .sn-radio__tick--top-right {
+  margin-top: -18rpx;
+  margin-right: -26rpx;
+}
+.sn-radio--variant-card .sn-radio__tick--top-left {
+  margin-top: -18rpx;
+  margin-left: -26rpx;
+}
+.sn-radio--variant-card .sn-radio__tick--bottom-right {
+  margin-bottom: -18rpx;
+  margin-right: -26rpx;
 }
 
 .sn-radio--disabled.sn-radio--variant-card,
