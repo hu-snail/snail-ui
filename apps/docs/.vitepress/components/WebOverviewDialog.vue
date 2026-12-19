@@ -231,7 +231,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-line: #e7e7e7;
   --snwd-line2: #d9d9d9;
   --snwd-chip: #f1f1f1;
-  --snwd-stage: radial-gradient(120% 90% at 50% 35%, #f7f7f7, #ececec 70%);
+  /* 舞台 = 纯色底，与文档页 demo 卡片（Demo.vue .sn-demo__card）完全同源：
+   * 同 var(--vp-c-bg) 底 + 同款 1px 描边 —— 弹窗预览与文档页 demo 视觉一致。 */
+  --snwd-stage: var(--vp-c-bg);
+  --snwd-stage-ring: rgba(9, 9, 11, 0.08);
   --snwd-stage-fg: #333333;
   --snwd-stage-no: #9a9a9a;
   --snwd-stage-chip: #ffffff;
@@ -248,7 +251,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-line: #1f1f1f;
   --snwd-line2: #2c2c2c;
   --snwd-chip: #181818;
-  --snwd-stage: radial-gradient(120% 90% at 50% 35%, #1a1a1a, #0b0b0b 70%);
+  --snwd-stage: var(--vp-c-bg);
+  --snwd-stage-ring: rgba(250, 250, 250, 0.09);
   --snwd-stage-fg: #eeeeee;
   --snwd-stage-no: #6f6f6f;
   --snwd-stage-chip: #1c1c1c;
@@ -266,7 +270,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   margin: 8px 0 12px 12px;
   border-radius: 18px;
   overflow: hidden;
+  /* 纯色底 + 1px 描边：与文档页 demo 卡片同款，弹窗预览与文档页视觉同源 */
   background: var(--snwd-stage);
+  box-shadow: inset 0 0 0 1px var(--snwd-stage-ring);
   color: var(--snwd-stage-fg);
 }
 .sn-webov-dialog__num {
@@ -323,7 +329,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
 }
 .sn-webov-dialog__scene--active {
   background: var(--snwd-stage-fg);
-  /* color: var(--snwd-stage) 是渐变函数，不能当 color 用 —— 用面板底色 */
+  /* 激活文字用面板底色（--snwd-bg），落在任一主题的舞台底色上都可读 */
   color: var(--snwd-bg);
 }
 
