@@ -20,10 +20,10 @@
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useData, useRoute, useRouter } from 'vitepress';
-import { ChevronDown, Moon, Sun } from 'lucide-vue-next';
+import { ChevronDown, Languages, Moon, Sun } from 'lucide-vue-next';
 import SnNavSearch from './SnNavSearch.vue';
 import SnDocsSearch from './SnDocsSearch.vue';
-import { SnButton, SnConfigProvider, SnIcon, SnMenu } from '@snui/vue-web';
+import { SnButton, SnConfigProvider, SnIcon, SnMenu, SnSegment } from '@snui/vue-web';
 import type { SnMenuOption } from '@snui/vue-web';
 import type { DocsNavItem } from '../config-nav';
 
@@ -170,8 +170,14 @@ function toggleTheme(): void {
 
 /* openSearch 已由 SnNavSearch 组件内聚（派发 ⌘K 触发 VitePress 搜索）。 */
 
-/** Locale switch — the docs site ships a zh root locale plus an `/en/` locale. */
+/**
+ * Locale switch — the docs site ships a zh root locale plus an `/en/` locale,
+ * presented as a two-item SnSegment (EN / 中文) with a leading Languages icon.
+ * The selected item mirrors the *current* locale (the usual segmented-control
+ * convention: the thumb sits on what you are reading, not on the target).
+ */
 const isEn = computed<boolean>(() => route.path === '/en' || route.path.startsWith('/en/'));
+const localeValue = computed<'zh' | 'en'>(() => (isEn.value ? 'en' : 'zh'));
 
 /** Counterpart URL of the current page in the other locale. */
 const localeSwitchHref = computed<string>(() => {
@@ -182,35 +188,19 @@ const localeSwitchHref = computed<string>(() => {
   return bare === '/' ? '/en/' : `/en${bare}`;
 });
 
-/** Show the *target* locale — the usual switcher convention. */
-const localeSwitchLabel = computed<string>(() => (isEn.value ? '中文' : 'EN'));
-const localeSwitchAria = computed<string>(() => (isEn.value ? '切换到中文' : 'Switch to English'));
+const localeOptions = [
+  { value: 'en' as const, label: 'EN', ariaLabel: 'English' },
+  { value: 'zh' as const, label: '中文', ariaLabel: '切换到中文' },
+];
+const localeGroupAria = computed<string>(() => (isEn.value ? 'Language' : '语言'));
 
 /**
- * Switch locale through VitePress's client router instead of letting the
- * browser follow the `href`.
- *
- * The anchor alone is not enough: VitePress intercepts same-origin `<a>`
- * clicks with a delegated window listener installed by `createRouter()`, i.e.
- * only once the app bundle has run and the page has hydrated. Until then a
- * click falls through to the browser's native navigation and reloads the whole
- * document — which is exactly what the locale switch must not do.
- *
- * `router.go()` performs the SPA transition (history.pushState + component
- * swap + scroll handling) regardless of hydration timing, so calling it here
- * and preventing the default keeps the switch a pure client-side route change.
- *
- * Modified clicks (⌘/Ctrl/Shift/Alt, non-primary button) are deliberately left
- * to the browser so "open in new tab" keeps working.
+ * Switch locale through VitePress's client router. The segment click is a
+ * pure SPA route change (`router.go()` = history.pushState + component swap +
+ * scroll handling) — no hydration race, unlike a native `<a>` navigation.
  */
-function onLocaleClick(event: MouseEvent): void {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
-    return;
-  // VitePress's delegated listener (capture phase on `window`) runs first once
-  // the app has hydrated and already called `preventDefault()` + `router.go()`.
-  // Skip in that case to avoid a second, redundant page-module fetch.
-  if (event.defaultPrevented) return;
-  event.preventDefault();
+function onLocaleSelect(key: string | number): void {
+  if (key === localeValue.value) return;
   void router.go(localeSwitchHref.value);
 }
 </script>
@@ -281,17 +271,17 @@ function onLocaleClick(event: MouseEvent): void {
         />
       </div>
       <div class="sn-docs-nav__actions">
-        <SnButton
-          class="sn-docs-nav__action sn-docs-nav__locale"
-          tag="a"
-          variant="ghost"
-          size="small"
-          :href="localeSwitchHref"
-          :aria-label="localeSwitchAria"
-          @click="onLocaleClick"
-        >
-          {{ localeSwitchLabel }}
-        </SnButton>
+        <!-- 语言切换：Languages 图标 + SnSegment 胶囊（EN / 中文），SPA 路由跳转 -->
+        <span class="sn-docs-nav__locale">
+          <SnIcon class="sn-docs-nav__locale-icon" :icon="Languages" aria-hidden="true" />
+          <SnSegment
+            size="sm"
+            :options="localeOptions"
+            :model-value="localeValue"
+            :aria-label="localeGroupAria"
+            @update:model-value="onLocaleSelect"
+          />
+        </span>
         <SnButton
           class="sn-docs-nav__action"
           variant="ghost"
@@ -423,6 +413,38 @@ function onLocaleClick(event: MouseEvent): void {
   color: #ffffff;
 }
 
+/* ─────────── Locale segment ───────────
+ * Languages 图标 + SnSegment 胶囊组成的控件组；图标与胶囊同为 secondary
+ * 色，hover 时整组升到 primary（与相邻 ghost 按钮的交互一致）。 */
+.sn-docs-nav__locale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  color: var(--sn-web-color-text-secondary);
+  transition: color 0.15s;
+}
+.sn-docs-nav__locale:hover {
+  color: var(--sn-web-color-text-primary);
+}
+.sn-docs-nav__locale-icon {
+  width: var(--sn-web-icon-size-medium);
+  height: var(--sn-web-icon-size-medium);
+}
+.sn-docs-nav__locale-icon :deep(svg),
+.sn-docs-nav__locale-icon svg {
+  width: 100%;
+  height: 100%;
+}
+/* sm 档胶囊 28px 高 = 相邻 32px ghost 按钮的视觉重心；选项内边距略收，
+ * 让 EN / 中文在导航条上不显得过宽。 */
+.sn-docs-nav__locale :deep(.sn-segment__item) {
+  padding: 0 9px;
+}
+.sn-docs-nav__locale :deep(.sn-segment__thumb) {
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.1);
+}
+
 /* ─────────── Actions ───────────
  * Icon-only ghost buttons: 32×32, 6px radius, wash-on-hover. */
 .sn-docs-nav__actions {
@@ -524,6 +546,24 @@ function onLocaleClick(event: MouseEvent): void {
   color: #ffffff;
   background: rgb(255 255 255 / 0.1);
   border-color: transparent;
+}
+/* 首页深色画布：语言组图标与胶囊沿用 inverted 浅色；滑块仍为白底，
+ * 选中项文字由组件自身的 text-primary 深色承担（滑块上清晰可读）。 */
+.sn-docs-nav--inverted .sn-docs-nav__locale {
+  color: rgba(240, 244, 252, 0.86);
+}
+.sn-docs-nav--inverted .sn-docs-nav__locale:hover {
+  color: #ffffff;
+}
+.sn-docs-nav--inverted :deep(.sn-docs-nav__locale .sn-segment) {
+  background: rgb(255 255 255 / 0.08);
+}
+.sn-docs-nav--inverted :deep(.sn-docs-nav__locale .sn-segment__item) {
+  color: rgba(240, 244, 252, 0.72);
+}
+.sn-docs-nav--inverted :deep(.sn-docs-nav__locale .sn-segment__item:not(.sn-segment__item--selected):not(:disabled):hover),
+.sn-docs-nav--inverted :deep(.sn-docs-nav__locale .sn-segment__item--selected) {
+  color: var(--sn-web-color-text-primary);
 }
 .sn-docs-nav--inverted .sn-docs-nav__kbd {
   border-color: rgb(255 255 255 / 0.24);
