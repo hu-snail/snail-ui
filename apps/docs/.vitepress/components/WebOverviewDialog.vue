@@ -311,13 +311,13 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
 }
 
 /* ── 左舞台 ──
- * 高度跟右栏实际内容对齐（grid 拉伸），不再固定 clamp —— 右栏高时舞台同高，
- * 底部不留空白；舞台背景圆角独立于卡片。 */
+ * 固定高度：预览区不随 demo 内容拉伸；超高 demo 在 canvas 内滚动查看。
+ * 舞台背景圆角独立于卡片。 */
 .sn-webov-dialog__stage {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 380px;
+  height: clamp(420px, 60vh, 640px);
   margin: 8px 0 12px 12px;
   border-radius: 18px;
   overflow: hidden;
