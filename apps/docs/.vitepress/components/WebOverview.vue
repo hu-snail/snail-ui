@@ -10,7 +10,7 @@
  * 组件元数据从 doc-pages 契约模块派生（web-overview-data），分类归属与
  * config.ts 侧边栏同源维护。
  */
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useData } from 'vitepress';
 import { Search } from 'lucide-vue-next';
 import { SnIcon, SnInput, SnSegment } from '@snui/vue-web';
@@ -23,6 +23,49 @@ import {
   type WebOverviewItem,
 } from '../utils/web-overview-data';
 import WebOverviewDialog from './WebOverviewDialog.vue';
+
+/* ── 磁贴封面自适应缩放 ──
+ * dawnuix 式：demo 以设计尺寸（DEMO_STAGE）创作，封面用 ResizeObserver
+ * 逐卡测量内容盒，算出 zoom 系数写入 CSS 变量 —— demo 整体缩放铺满卡片，
+ * 不溢出、不裁切，任何列宽下留白均匀。（shown 定义在下方，其 watch 在
+ * script 尾部挂。） */
+const DEMO_STAGE = { w: 240, h: 180, pad: 28 };
+const tileCoverEls = new Map<string, HTMLElement>();
+let coverObserver: ResizeObserver | null = null;
+
+function fitCover(el: HTMLElement): void {
+  const w = el.clientWidth - DEMO_STAGE.pad * 2;
+  const h = el.clientHeight - DEMO_STAGE.pad * 2;
+  if (w <= 0 || h <= 0) return;
+  const z = Math.min(w / DEMO_STAGE.w, h / DEMO_STAGE.h, 1.6);
+  el.style.setProperty('--snw-z', String(Math.max(z, 0.4)));
+}
+
+function observeCovers(): void {
+  coverObserver?.disconnect();
+  if (typeof ResizeObserver === 'undefined') return;
+  coverObserver = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      fitCover(entry.target as HTMLElement);
+    }
+  });
+  for (const el of tileCoverEls.values()) coverObserver.observe(el);
+}
+
+function registerCover(slug: string, el: unknown): void {
+  if (el instanceof HTMLElement) {
+    tileCoverEls.set(slug, el);
+    fitCover(el);
+    coverObserver?.observe(el);
+  } else {
+    tileCoverEls.delete(slug);
+  }
+}
+
+/** 封面内 demo 点击不冒泡到磁贴（demo 本身保持可交互）。 */
+function stopDemoEvent(event: Event): void {
+  event.stopPropagation();
+}
 
 const { lang, isDark } = useData();
 const isEn = computed(() => lang.value === 'en-US');
@@ -125,6 +168,17 @@ function stepDialog(delta: 1 | -1): void {
   const next = shown.value[(idx + delta + shown.value.length) % shown.value.length];
   if (next) dialogItem.value = next;
 }
+
+/* 磁贴集随过滤/搜索变化：DOM 更新后重挂观察器；卸载时清理 */
+watch(shown, () => {
+  void Promise.resolve().then(observeCovers);
+});
+onMounted(observeCovers);
+onBeforeUnmount(() => {
+  coverObserver?.disconnect();
+  coverObserver = null;
+  tileCoverEls.clear();
+});
 </script>
 
 <template>
@@ -152,23 +206,31 @@ function stepDialog(delta: 1 | -1): void {
     <p class="sn-webov__count">{{ shown.length }} {{ t.countSuffix }}</p>
     <div class="sn-webov__grid">
       <div v-for="item in shown" :key="item.slug" class="sn-webov__tile">
-        <!-- 封面 = 试玩按钮：点击打开活体弹窗（← → 切换 / Esc 关闭） -->
-        <button
-          type="button"
+        <!-- 封面：点击空白处打开试玩弹窗；内嵌 demo 保持可交互（事件不冒泡） -->
+        <div
+          :ref="(el) => registerCover(item.slug, el)"
           class="sn-webov__tile-cover"
+          role="button"
           :aria-label="`${t.play} ${nameOf(item)}`"
           @click="openDialog(item)"
         >
           <span class="sn-webov__tile-no">{{ tileNo(item) }}</span>
-          <!-- 真实渲染的基础 demo（缩放铺进封面，可交互）；无 demo 时 monogram -->
+          <!-- 真实渲染的单个场景 demo（自动缩放铺满，可交互）；无 demo 时 monogram -->
           <ClientOnly v-if="coverOf(item)">
-            <component :is="coverOf(item)" class="sn-webov__tile-demo" />
+            <div
+              class="sn-webov__tile-demo"
+              @click.capture="stopDemoEvent"
+              @keydown.capture="stopDemoEvent"
+              @pointerdown.capture="stopDemoEvent"
+            >
+              <component :is="coverOf(item)" />
+            </div>
             <template #fallback>
               <span class="sn-webov__tile-mono">{{ monogram(item) }}</span>
             </template>
           </ClientOnly>
           <span v-else class="sn-webov__tile-mono">{{ monogram(item) }}</span>
-        </button>
+        </div>
         <div class="sn-webov__tile-txt">
           <a class="sn-webov__tile-name" :href="itemHref(item.slug)">
             {{ nameOf(item) }}
@@ -346,13 +408,14 @@ function stepDialog(delta: 1 | -1): void {
   color: var(--snw-cover-no);
   pointer-events: none;
 }
-/* 真实 demo 缩放铺进 160×136 舞台；保持可交互（不关 pointer-events） */
+/* 真实 demo 以设计尺寸创作，经 --snw-z（ResizeObserver 逐卡计算）整体
+ * 缩放铺满封面；demo 内部保持可交互，交互事件不冒泡开弹窗。 */
 .sn-webov__tile-demo {
-  width: 160px;
-  height: 136px;
+  width: 240px;
+  height: 180px;
   display: grid;
   place-items: center;
-  transform: scale(0.72);
+  zoom: var(--snw-z, 0.7);
 }
 .sn-webov__tile-mono {
   font-family: var(--snw-mono);
