@@ -2,34 +2,23 @@
 /**
  * WebOverviewDialog — 总览页的组件试玩弹窗（dawnuix zoom 式布局）。
  *
- * 左舞台：当前组件的真实渲染。两种模式：
- *   - **live 模式**（基础组件）：直接实例化组件本体，右侧面板的 props
- *     修改实时绑定到舞台上 —— props 面板是真正的调节器。
- *   - **demo 模式**（复合组件）：渲染选中的 demo SFC（场景 chips 切换）；
- *     props 面板仍展示契约行但不可调（demo 内部状态无法从外部覆写）。
- * 右侧面板：props 行按 type 字符串解析成控件（boolean→SnSwitch、
- * 'a'|'b' union→SnSegment、number→SnInputNumber、其余→SnInput）。
+ * 左舞台：当前场景的真实 demo SFC 渲染（右侧场景 chips 切换场景）；
+ * 舞台内容与组件文档页「案例 Demos」一一对应 —— 每个场景渲染同一个
+ * demo 文件，弹窗里看到的永远和文档页一致。
+ * 右侧面板：组件双语元信息 + 场景 chips + 查看文档入口。
  * 键盘：← → 在组件列表中切换，Esc 关闭（与 dawnuix zoom 交互一致）。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
 import { useData } from 'vitepress';
 import { Check, Copy } from 'lucide-vue-next';
-import * as VueWeb from '@snui/vue-web';
-import {
-  SnDialog,
-  SnIcon,
-  SnInput,
-  SnInputNumber,
-  SnSegment,
-  SnSwitch,
-} from '@snui/vue-web';
+import { SnDialog, SnIcon } from '@snui/vue-web';
 import DialogStage from './DialogStage.vue';
 import type {
   WebOverviewGroup,
   WebOverviewItem,
 } from '../utils/web-overview-data';
-import { coverDemoName, WEB_OVERVIEW_LIVE } from '../utils/web-overview-data';
+import { coverDemoName } from '../utils/web-overview-data';
 
 const props = defineProps<{
   /** 当前展示的组件（null = 弹窗关闭）。 */
@@ -49,56 +38,22 @@ const isEn = computed(() => lang.value === 'en-US');
 const t = computed(() =>
   isEn.value
     ? {
-        liveHint: 'Live component — tune props on the right',
         demoHint: 'Demo scene — pick a scenario below',
-        sceneLabel: 'Scenes',
         hintBar: '← → switch · Esc close',
         docs: 'Open docs',
-        none: '—',
       }
     : {
-        liveHint: '活体组件 —— 直接试用',
         demoHint: '场景 demo —— 用场景切换预览',
-        sceneLabel: '场景',
         hintBar: '← → 切换 · Esc 关闭',
         docs: '查看文档',
-        none: '—',
       },
 );
 
-/** doc-pages slug → vue-web 导出名（Button → SnButton）。 */
-const compOf = (item: WebOverviewItem): Component | undefined => {
-  const exportName = `Sn${item.en.replace(/[^A-Za-z]/g, '')}`;
-  const candidate = (VueWeb as unknown as Record<string, unknown>)[exportName];
-  return typeof candidate === 'object' || typeof candidate === 'function'
-    ? (candidate as Component)
-    : undefined;
-};
-
-/* ── live 舞台状态 ── */
-const liveComp = computed(() =>
-  props.item && WEB_OVERVIEW_LIVE.has(props.item.slug) ? compOf(props.item) : undefined,
-);
-/** live = 组件本体可解析；否则退化为 demo 模式。 */
-const isLive = computed(() => liveComp.value !== undefined);
-
-/** live 舞台里组件的默认 slot 文案（无 slot 的组件忽略它，无副作用）。 */
-const liveDefaultText = computed(() => {
-  if (!props.item) return '';
-  return isEn.value ? `${props.item.en} example` : `${props.item.zh}示例`;
-});
-
-/* ── 场景 chips（demo 模式 / live 模式都提供，切换 demo 场景） ──
+/* ── 场景 chips（切换舞台 demo 场景） ──
  * 注意：demo 组件**不能**经 defineAsyncComponent / <Suspense> 引入 ——
  * vitepress 页面包 Suspense，异步子组件会让本组件永远悬挂在 pending
  * （isMounted 不触发、DOM 不提交）。这里手动 import() 后赋 shallowRef。 */
 const activeDemo = ref<string>('');
-/** 当前选中场景是否为「基础用法」（第一个）—— live 单实例组件只在它上面展示，
- * 其它场景一律渲染对应 demo（chip 切换必须有可见反馈）。 */
-const onFirstScene = computed(() => {
-  const first = props.item?.demos[0]?.name;
-  return !first || activeDemo.value === first;
-});
 const demoComp = shallowRef<Component | null>(null);
 
 async function loadScene(item: WebOverviewItem, name: string): Promise<void> {
@@ -200,20 +155,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
             {{ item.group.items.length }}
           </span>
           <div class="sn-webov-dialog__canvas">
-                <!-- 场景优先：选中「基础用法」（第一个场景）以外的场景时渲染该
-                     场景 demo；live 单实例组件只在默认场景展示（点场景 chip
-                     必须能看到对应场景，否则切换无反馈） -->
-                <component
-                  :is="liveComp"
-                  v-if="isLive && onFirstScene"
-                  class="sn-webov-dialog__live"
-                >
-                  {{ liveDefaultText }}
-                </component>
-                <!-- demo：场景 SFC（手动 import 后的 shallowRef，不经 Suspense） -->
+                <!-- 舞台永远渲染当前场景的真实 demo SFC —— 与组件文档页
+                     「案例 Demos」同源同文件，「基础用法」不再是占位单实例。
+                     （手动 import 后的 shallowRef，不经 Suspense） -->
                 <component
                   :is="demoComp"
-                  v-else-if="demoComp"
+                  v-if="demoComp"
                   class="sn-webov-dialog__demo"
                 />
                 <span v-else class="sn-webov-dialog__loading">—</span>
@@ -241,7 +188,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
             {{ isEn ? item.descEn : item.descZh }}
           </p>
           <p class="sn-webov-dialog__mode-hint">
-            {{ isLive ? t.liveHint : t.demoHint }}
+            {{ t.demoHint }}
           </p>
 
           <!-- 场景 chips：与舞台 demo 模块同一套语言（scene chip 样式） -->
@@ -289,7 +236,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-stage-no: #9a9a9a;
   --snwd-stage-chip: #ffffff;
   --snwd-stage-chip-fg: #555555;
-  --snwd-stage-line: #dcdcdc;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   color: var(--snwd-fg);
@@ -307,7 +253,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-stage-no: #6f6f6f;
   --snwd-stage-chip: #1c1c1c;
   --snwd-stage-chip-fg: #cfcfcf;
-  --snwd-stage-line: #1c1c1c;
 }
 
 /* ── 左舞台 ──
@@ -340,13 +285,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   padding: 44px 28px 20px;
   overflow: auto;
 }
-.sn-webov-dialog__live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-}
 .sn-webov-dialog__demo {
   width: 100%;
   display: grid;
@@ -356,22 +294,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   font-family: var(--vp-font-family-mono, ui-monospace, monospace);
   color: var(--snwd-fg3);
 }
-/* 场景 chips（舞台底部，暗色语言） */
+/* 场景 chips（右侧面板内，暗色语言） */
 .sn-webov-dialog__scenes {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-/* 舞台底部的条（带顶分隔线）；右侧面板内的 chips 无分隔线 */
-.sn-webov-dialog__scenes--stage {
-  padding: 12px 18px 16px;
-  border-top: 1px solid var(--snwd-stage-line);
-}
-.sn-webov-dialog__scenes-label {
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  color: var(--snwd-stage-no);
 }
 .sn-webov-dialog__scenes--side {
   margin-top: 14px;
@@ -387,9 +315,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
+/* hover 反色：背景转深（chip-fg），文字用面板底色 —— 浅色模式即白字；
+ * 深色模式 hover 背景为浅灰，深字同样可读（与 active 态同一文字语言）。 */
 .sn-webov-dialog__scene:hover {
   background: var(--snwd-stage-chip-fg);
-  color: var(--snwd-stage-fg);
+  color: var(--snwd-bg);
 }
 .sn-webov-dialog__scene--active {
   background: var(--snwd-stage-fg);

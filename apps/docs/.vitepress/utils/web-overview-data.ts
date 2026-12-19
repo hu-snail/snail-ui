@@ -5,7 +5,6 @@
  */
 import { demoNames } from './demo-loader';
 import { COVER_DEMO_PREFERRED } from './cover-demo-preferred';
-import type { Component } from 'vue';
 
 /** doc-pages 模块派的 props 行（弹窗右侧调节面板的数据源）。 */
 export interface WebOverviewPropRow {
@@ -191,18 +190,6 @@ export const WEB_OVERVIEW_TOTAL = WEB_OVERVIEW_GROUPS.reduce(
   (sum, group) => sum + group.items.length,
   0,
 );
-
-/**
- * 可 live 实例化的组件白名单 —— 弹窗舞台直接 `<SnXxx v-bind=面板props>` 渲染。
- * 需要**必填复杂数据 props** 的组件（DataTable / Table / Tree 等）不在此列：
- * 缺 data/columns 时组件内部 computed 会崩，弹窗挂载中断 —— 这类组件走
- * demo 模式（场景 SFC 渲染）。判定标准：零 props 也能渲染出有意义的 UI。
- */
-export const WEB_OVERVIEW_LIVE = new Set([
-  'button', 'divider', 'icon', 'text', 'tag', 'avatar', 'avatar-group', 'link',
-  'switch', 'checkbox', 'radio', 'slider', 'rate', 'input', 'input-number',
-  'segment', 'alert', 'tag-check', 'spin', 'progress', 'circle',
-]);
 
 /** 精选磁贴（dawnuix 式渐变封面行）—— 手选四个门面组件。 */
 export const WEB_OVERVIEW_FEATURED = ['button', 'input', 'dialog', 'data-table'] as const;
