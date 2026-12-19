@@ -647,12 +647,12 @@ const propOptionsOf = optionsOf;
 
 /* ── 右侧面板 ──
  * padding-bottom 0：底缘与舞台 margin-bottom(12px) 对齐，呼吸感由 foot 的
- * padding-top 提供 —— 两栏底缘严格平齐。 */
+ * padding-top 提供 —— 两栏底缘严格平齐。padding-left 32：与舞台拉开间距。 */
 .sn-webov-dialog__side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 16px 20px 0 8px;
+  padding: 16px 20px 0 32px;
   overflow-y: auto;
 }
 /* 底栏贴齐右栏底部（与舞台 margin-bottom 同值），两栏底缘对齐 */
