@@ -231,10 +231,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-line: #e7e7e7;
   --snwd-line2: #d9d9d9;
   --snwd-chip: #f1f1f1;
-  /* 舞台 = 纯色底，与文档页 demo 卡片（Demo.vue .sn-demo__card）完全同源：
-   * 同 var(--vp-c-bg) 底 + 同款 1px 描边 —— 弹窗预览与文档页 demo 视觉一致。 */
-  --snwd-stage: var(--vp-c-bg);
-  --snwd-stage-ring: rgba(9, 9, 11, 0.08);
+  /* 舞台 = 纯色底 #fafafa（与 demo 卡同族浅灰、无描边阴影），弹窗预览
+   * 与文档页 demo 观感一致；深色沿用页面底色。 */
+  --snwd-stage: #fafafa;
   --snwd-stage-fg: #333333;
   --snwd-stage-no: #9a9a9a;
   --snwd-stage-chip: #ffffff;
@@ -252,7 +251,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   --snwd-line2: #2c2c2c;
   --snwd-chip: #181818;
   --snwd-stage: var(--vp-c-bg);
-  --snwd-stage-ring: rgba(250, 250, 250, 0.09);
   --snwd-stage-fg: #eeeeee;
   --snwd-stage-no: #6f6f6f;
   --snwd-stage-chip: #1c1c1c;
@@ -270,9 +268,8 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
   margin: 8px 0 12px 12px;
   border-radius: 18px;
   overflow: hidden;
-  /* 纯色底 + 1px 描边：与文档页 demo 卡片同款，弹窗预览与文档页视觉同源 */
+  /* 纯色底，无边框阴影；浅色 #fafafa / 深色跟随页面底色 */
   background: var(--snwd-stage);
-  box-shadow: inset 0 0 0 1px var(--snwd-stage-ring);
   color: var(--snwd-stage-fg);
 }
 .sn-webov-dialog__num {
