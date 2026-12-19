@@ -190,10 +190,11 @@ const startHref = computed(() =>
     ? `${localePrefix.value}/guide/web/intro`
     : `${localePrefix.value}/guide/uni/quick-start`,
 );
+/** 浏览组件 → 对应端的组件总览页（web=过滤网格 / uni=模拟器目录）。 */
 const componentsHref = computed(() =>
   activeEnd.value === 'web'
-    ? `${localePrefix.value}/components/web/button`
-    : `${localePrefix.value}/components/uni/button`,
+    ? `${localePrefix.value}/components/web/overview`
+    : `${localePrefix.value}/components/uni/overview`,
 );
 
 /** CTA —— VitePress SPA 导航（SnButton 无 href prop，路由在此统一接管）。 */
