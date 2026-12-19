@@ -14,7 +14,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
 import { useData } from 'vitepress';
-import { X } from 'lucide-vue-next';
+import { Check, Copy } from 'lucide-vue-next';
 import * as VueWeb from '@snui/vue-web';
 import {
   SnDialog,
@@ -191,6 +191,29 @@ const docsHref = computed(() =>
   props.item ? `${localePrefix.value}/components/web/${props.item.slug}` : '#',
 );
 
+/* ── 复制源码：组件的 import 语句 ── */
+const copiedSrc = ref(false);
+let copiedTimer: ReturnType<typeof setTimeout> | null = null;
+async function copyImport(): Promise<void> {
+  if (!props.item) return;
+  const exportName = `Sn${props.item.en.replace(/[^A-Za-z]/g, '')}`;
+  const code = `import { ${exportName} } from '@snui/vue-web';`;
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    // clipboard API 不可用（非安全上下文）时退回 execCommand
+    const ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  copiedSrc.value = true;
+  if (copiedTimer) clearTimeout(copiedTimer);
+  copiedTimer = setTimeout(() => (copiedSrc.value = false), 1600);
+}
+
 const nameOf = computed(() =>
   props.item ? (isEn.value ? props.item.en : props.item.zh) : '',
 );
@@ -279,13 +302,15 @@ const propOptionsOf = optionsOf;
         <div class="sn-webov-dialog__side">
           <div class="sn-webov-dialog__side-top">
             <span class="sn-webov-dialog__tag">{{ item.group.labelZh }}</span>
+            <!-- 复制源码：组件的 import 语句（对齐文档页 quickActions 的复制引用） -->
             <button
               type="button"
-              class="sn-webov-dialog__close"
-              :aria-label="isEn ? 'Close' : '关闭'"
-              @click="emit('close')"
+              class="sn-webov-dialog__copy-src"
+              :aria-label="copiedSrc ? (isEn ? 'Copied' : '已复制') : (isEn ? 'Copy import' : '复制源码')"
+              @click="copyImport"
             >
-              <SnIcon :icon="X" :size="16" />
+              <SnIcon :icon="copiedSrc ? Check : Copy" :size="14" />
+              {{ copiedSrc ? (isEn ? 'Copied' : '已复制') : (isEn ? 'Copy import' : '复制源码') }}
             </button>
           </div>
           <h2 class="sn-webov-dialog__title">{{ nameOf }}</h2>
@@ -545,20 +570,27 @@ const propOptionsOf = optionsOf;
   color: var(--snwd-fg2);
   box-shadow: inset 0 0 0 1px var(--snwd-line2);
 }
-.sn-webov-dialog__close {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
+/* 复制源码按钮（chip 语言：icon + 文案，复制后短暂切已复制态） */
+.sn-webov-dialog__copy-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: var(--snwd-chip);
   color: var(--snwd-fg2);
+  font-family: inherit;
+  font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
-.sn-webov-dialog__close:hover {
+.sn-webov-dialog__copy-src:hover {
   color: var(--snwd-fg);
+}
+.sn-webov-dialog__copy-src:active {
+  transform: scale(0.96);
 }
 .sn-webov-dialog__title {
   margin: 20px 0 0;
