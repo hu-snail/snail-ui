@@ -4,6 +4,15 @@
  * 手写，而是从 doc-pages 契约模块派生 —— 文档页改了描述，总览页自动跟随。
  */
 import { demoNames } from './demo-loader';
+import type { Component } from 'vue';
+
+/** doc-pages 模块派的 props 行（弹窗右侧调节面板的数据源）。 */
+export interface WebOverviewPropRow {
+  name: string;
+  /** doc-pages 的原始 type 字符串（如 "'a' | 'b'" / 'boolean'）。 */
+  type: string;
+  default: string;
+}
 
 export interface WebOverviewItem {
   /** 文档页 slug（/components/web/<slug>）。 */
@@ -16,6 +25,10 @@ export interface WebOverviewItem {
   descZh: string;
   /** 一句话描述（英文，取自 en doc-pages description 首句）。 */
   descEn: string;
+  /** 该组件的全部 demo（弹窗舞台的场景切换）。 */
+  demos: { name: string; title: string; blurb: string }[];
+  /** 可调 props 行（弹窗右侧面板）。 */
+  props: WebOverviewPropRow[];
 }
 
 export interface WebOverviewGroup {
@@ -94,6 +107,8 @@ const GROUP_TABLE: { key: string; labelZh: string; labelEn: string; slugs: strin
 interface DocPageMeta {
   title: string;
   description?: { t: string; s: string }[];
+  demos?: { name: string; title: string; blurb: string }[];
+  props?: { rows?: { name: string; type: string; default: string }[] };
 }
 
 /** doc-pages 模块懒加载的 glob 句柄（eager，构建期收集）。 */
@@ -160,6 +175,12 @@ export const WEB_OVERVIEW_GROUPS: WebOverviewGroup[] = GROUP_TABLE.flatMap((grou
       zh: zhName,
       descZh: firstSentence(zh),
       descEn: firstSentence(en),
+      demos: (zh.demos ?? []).map((d) => ({ name: d.name, title: d.title, blurb: d.blurb })),
+      // 只保留「干净的 prop 名」：'xxx (deprecated)' 等标注行不是可调 prop，
+      // 且名字带括号/空格会在面板渲染时炸掉 setAttribute（非法属性名）。
+      props: (zh.props?.rows ?? [])
+        .filter((r) => /^[A-Za-z][A-Za-z0-9]*$/.test(r.name))
+        .map((r) => ({ name: r.name, type: r.type, default: r.default })),
     }];
   });
   return items.length > 0 ? [{ key: group.key, labelZh: group.labelZh, labelEn: group.labelEn, items }] : [];
@@ -169,6 +190,18 @@ export const WEB_OVERVIEW_TOTAL = WEB_OVERVIEW_GROUPS.reduce(
   (sum, group) => sum + group.items.length,
   0,
 );
+
+/**
+ * 可 live 实例化的组件白名单 —— 弹窗舞台直接 `<SnXxx v-bind=面板props>` 渲染。
+ * 需要**必填复杂数据 props** 的组件（DataTable / Table / Tree 等）不在此列：
+ * 缺 data/columns 时组件内部 computed 会崩，弹窗挂载中断 —— 这类组件走
+ * demo 模式（场景 SFC 渲染）。判定标准：零 props 也能渲染出有意义的 UI。
+ */
+export const WEB_OVERVIEW_LIVE = new Set([
+  'button', 'divider', 'icon', 'text', 'tag', 'avatar', 'avatar-group', 'link',
+  'switch', 'checkbox', 'radio', 'slider', 'rate', 'input', 'input-number',
+  'segment', 'alert', 'tag-check', 'spin', 'progress', 'circle',
+]);
 
 /** 精选磁贴（dawnuix 式渐变封面行）—— 手选四个门面组件。 */
 export const WEB_OVERVIEW_FEATURED = ['button', 'input', 'dialog', 'data-table'] as const;

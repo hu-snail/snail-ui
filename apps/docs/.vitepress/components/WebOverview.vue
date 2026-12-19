@@ -3,9 +3,10 @@
  * WebOverview — Web 端组件总览页（dawnuix 式单列布局）。
  *
  * 顶部：搜索框 + SnSegment 分类条（全部组件 / 各分类，带计数滑块）；
- * 下方：大标题 + lede + 精选磁贴行 + 组件磁贴网格。
- * 磁贴封面用 `loadDemoComponent` **真实渲染**该组件的基础 demo
- * （coverDemoName 解析候选，无 demo 的组件回退 monogram 字母封面）。
+ * 下方：大标题 + lede + 组件磁贴网格。
+ * 磁贴封面用 `loadDemoComponent` **真实渲染且可交互**地展示该组件的基础
+ * demo（coverDemoName 解析候选，无 demo 的组件回退 monogram 字母封面）；
+ * 点击封面不跳转，**标题 / 查看文档链接**才进入文档页。
  * 组件元数据从 doc-pages 契约模块派生（web-overview-data），分类归属与
  * config.ts 侧边栏同源维护。
  */
@@ -15,13 +16,13 @@ import { Search } from 'lucide-vue-next';
 import { SnIcon, SnInput, SnSegment } from '@snui/vue-web';
 import { loadDemoComponent } from '../utils/demo-loader';
 import {
-  WEB_OVERVIEW_FEATURED,
   WEB_OVERVIEW_GROUPS,
   WEB_OVERVIEW_TOTAL,
   coverDemoName,
   type WebOverviewGroup,
   type WebOverviewItem,
 } from '../utils/web-overview-data';
+import WebOverviewDialog from './WebOverviewDialog.vue';
 
 const { lang, isDark } = useData();
 const isEn = computed(() => lang.value === 'en-US');
@@ -30,20 +31,22 @@ const t = computed(() =>
   isEn.value
     ? {
         title: 'Components',
-        lede: 'Every component is ready to import. Open one for its API, tokens and AI patch boundary, then copy the demo into your page.',
+        lede: 'Every tile below is live — type, toggle and drag right on the tile. Open a component for its API, tokens and AI patch boundary.',
         searchPlaceholder: 'Search components',
         allLabel: 'All',
         countSuffix: 'components',
-        featuredKicker: 'Featured',
+        openDoc: 'Open docs',
+        play: 'Try',
         empty: 'No matching components',
       }
     : {
         title: '组件',
-        lede: '每一个都可以直接引入。点开组件查看 API、Token 与 AI patch boundary，复制示例放进你的页面。',
+        lede: '每一块磁贴都是活组件 —— 可以直接在磁贴里输入、切换、拖拽。点开组件查看 API、Token 与 AI patch boundary。',
         searchPlaceholder: '搜索组件',
         allLabel: '全部',
         countSuffix: '个组件',
-        featuredKicker: '精选',
+        openDoc: '查看文档',
+        play: '试玩',
         empty: '没有匹配的组件',
       },
 );
@@ -56,7 +59,7 @@ const itemHref = (slug: string): string => `${localePrefix.value}/components/web
 const query = ref('');
 const activeGroup = ref<string>('all');
 
-/** SnSegment 选项：全部 + 各分类（label 带计数角标语义，aria 补全名）。 */
+/** SnSegment 选项：全部 + 各分类（label 带计数）。 */
 const segmentOptions = computed(() => [
   { value: 'all', label: `${t.value.allLabel} ${WEB_OVERVIEW_TOTAL}`, ariaLabel: t.value.allLabel },
   ...WEB_OVERVIEW_GROUPS.map((group) => ({
@@ -104,19 +107,24 @@ const coverOf = (item: WebOverviewItem): ReturnType<typeof loadDemoComponent> | 
     ? loadDemoComponent(coverDemoName(item.slug, isEn.value) as string, isEn.value)
     : undefined;
 
-/** 精选磁贴（按固定顺序取 doc-pages 派生数据）。 */
-const featured = computed(() =>
-  WEB_OVERVIEW_FEATURED.flatMap((slug) => {
-    const group = WEB_OVERVIEW_GROUPS.find((g) => g.items.some((i) => i.slug === slug));
-    const item = group?.items.find((i) => i.slug === slug);
-    return item && group ? [{ ...item, group }] : [];
-  }),
-);
-
 const descOf = (item: WebOverviewItem): string => (isEn.value ? item.descEn : item.descZh);
 const nameOf = (item: WebOverviewItem): string => (isEn.value ? item.en : item.zh);
 const groupLabelOf = (group: WebOverviewGroup): string =>
   isEn.value ? group.labelEn : group.labelZh;
+
+/* ── 试玩弹窗：当前组件 + 同列表（← → 切换走 shown 顺序） ── */
+type ShownItem = WebOverviewItem & { group: WebOverviewGroup };
+const dialogItem = ref<ShownItem | null>(null);
+function openDialog(item: ShownItem): void {
+  dialogItem.value = item;
+}
+function stepDialog(delta: 1 | -1): void {
+  if (!dialogItem.value) return;
+  const idx = shown.value.findIndex((i) => i.slug === dialogItem.value?.slug);
+  if (idx === -1) return;
+  const next = shown.value[(idx + delta + shown.value.length) % shown.value.length];
+  if (next) dialogItem.value = next;
+}
 </script>
 
 <template>
@@ -141,29 +149,18 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
     <h1 class="sn-webov__title">{{ t.title }}</h1>
     <p class="sn-webov__lede">{{ t.lede }}</p>
 
-    <!-- 精选：渐变封面磁贴 -->
-    <div class="sn-webov__featured">
-      <span class="sn-webov__featured-kicker">★ {{ t.featuredKicker }}</span>
-      <div class="sn-webov__featured-grid">
-        <a
-          v-for="(f, i) in featured"
-          :key="f.slug"
-          class="sn-webov__feat"
-          :class="`sn-webov__feat--${i % 4}`"
-          :href="itemHref(f.slug)"
-        >
-          <span class="sn-webov__feat-name">{{ nameOf(f) }}</span>
-          <span class="sn-webov__feat-en">{{ f.en }}</span>
-        </a>
-      </div>
-    </div>
-
     <p class="sn-webov__count">{{ shown.length }} {{ t.countSuffix }}</p>
     <div class="sn-webov__grid">
-      <a v-for="item in shown" :key="item.slug" class="sn-webov__tile" :href="itemHref(item.slug)">
-        <span class="sn-webov__tile-cover">
+      <div v-for="item in shown" :key="item.slug" class="sn-webov__tile">
+        <!-- 封面 = 试玩按钮：点击打开活体弹窗（← → 切换 / Esc 关闭） -->
+        <button
+          type="button"
+          class="sn-webov__tile-cover"
+          :aria-label="`${t.play} ${nameOf(item)}`"
+          @click="openDialog(item)"
+        >
           <span class="sn-webov__tile-no">{{ tileNo(item) }}</span>
-          <!-- 真实渲染的基础 demo（缩放铺进封面）；无 demo 时 monogram -->
+          <!-- 真实渲染的基础 demo（缩放铺进封面，可交互）；无 demo 时 monogram -->
           <ClientOnly v-if="coverOf(item)">
             <component :is="coverOf(item)" class="sn-webov__tile-demo" />
             <template #fallback>
@@ -171,23 +168,39 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
             </template>
           </ClientOnly>
           <span v-else class="sn-webov__tile-mono">{{ monogram(item) }}</span>
-        </span>
-        <span class="sn-webov__tile-txt">
-          <span class="sn-webov__tile-name">
+        </button>
+        <div class="sn-webov__tile-txt">
+          <a class="sn-webov__tile-name" :href="itemHref(item.slug)">
             {{ nameOf(item) }}
             <small>{{ item.en }}</small>
-          </span>
+          </a>
           <span class="sn-webov__tile-desc">{{ descOf(item) }}</span>
-          <span class="sn-webov__tile-tag">{{ groupLabelOf(item.group) }}</span>
-        </span>
-      </a>
+          <span class="sn-webov__tile-meta">
+            <span class="sn-webov__tile-tag">{{ groupLabelOf(item.group) }}</span>
+            <a class="sn-webov__tile-more" :href="itemHref(item.slug)">
+              {{ t.openDoc }} →
+            </a>
+          </span>
+        </div>
+      </div>
     </div>
     <p v-if="shown.length === 0" class="sn-webov__empty">{{ t.empty }}</p>
+
+    <!-- 组件试玩弹窗：由父级条件挂载（整个组件进/出 DOM），
+         避开 Suspense 管线下子组件内部条件渲染不提交的问题 -->
+    <WebOverviewDialog
+      v-if="dialogItem"
+      :item="dialogItem"
+      :list="shown"
+      :is-dark="isDark"
+      @close="dialogItem = null"
+      @step="stepDialog"
+    />
   </div>
 </template>
 
 <style scoped>
-/* 设计 token 沿用首页 snh 语言（平铺近白底 / 暗色反转 / 1px 线框） */
+/* 设计 token 沿用首页 snh 语言（平铺底 / 深浅跟随站点 / 1px 线框） */
 .sn-webov {
   --snw-fg: #0d0d0d;
   --snw-fg2: #555555;
@@ -195,7 +208,10 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   --snw-line: #e7e7e7;
   --snw-line2: #d9d9d9;
   --snw-chip: #f1f1f1;
-  --snw-accent: var(--vp-c-brand-1);
+  --snw-cover: radial-gradient(120% 90% at 50% 30%, #ffffff, var(--snw-chip) 70%);
+  --snw-cover-line: var(--snw-line);
+  --snw-cover-no: var(--snw-fg3);
+  --snw-cover-mono: var(--snw-fg);
   --snw-mono: var(--vp-font-family-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
   font-family: var(--vp-font-family-base);
   width: 100%;
@@ -209,6 +225,19 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   --snw-line: #1f1f1f;
   --snw-line2: #2c2c2c;
   --snw-chip: #181818;
+  --snw-cover: radial-gradient(120% 90% at 50% 30%, #181818, #0d0d0d 70%);
+  --snw-cover-line: #222;
+  --snw-cover-no: #6f6f6f;
+  --snw-cover-mono: #ededed;
+}
+
+/* VitePress 的 .vp-doc a 给所有站内链接加下划线（hover 展开下划线 + 扩大
+ * 点击区）；总览页自己的链接一律无下划线 —— 用 :hover 同精度规则压掉。 */
+.sn-webov a,
+.sn-webov a:hover,
+.sn-webov a:focus,
+.sn-webov a::before {
+  text-decoration: none;
 }
 
 /* ── 顶部 bar：搜索 + 分类 segment 同行，窄屏折行 ── */
@@ -242,7 +271,6 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   flex: none;
   color: var(--snw-fg3);
 }
-/* segment 选项内边距略收，label 里带计数 */
 .sn-webov__seg :deep(.sn-segment__item) {
   padding: 0 12px;
 }
@@ -268,68 +296,6 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   color: var(--snw-fg2);
 }
 
-/* 精选行：渐变封面 */
-.sn-webov__featured {
-  margin-top: 34px;
-}
-.sn-webov__featured-kicker {
-  display: block;
-  margin-bottom: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--snw-fg2);
-}
-.sn-webov__featured-grid {
-  display: grid;
-  /* auto-fill 保证每张卡 ≥150px，避免中文标题被挤成竖排。 */
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-}
-.sn-webov__feat {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 2px;
-  height: 120px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  overflow: hidden;
-  text-decoration: none;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  transition:
-    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.25s;
-}
-.sn-webov__feat:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    inset 0 0 0 1px rgb(0 0 0 / 0.12),
-    0 14px 30px -18px rgb(0 0 0 / 0.45);
-}
-.sn-webov__feat--0 {
-  background: linear-gradient(135deg, #ff9a9e, #fecfef 55%, #a18cd1);
-}
-.sn-webov__feat--1 {
-  background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
-}
-.sn-webov__feat--2 {
-  background: linear-gradient(135deg, #84fab0, #8fd3f4);
-}
-.sn-webov__feat--3 {
-  background: linear-gradient(135deg, #cfd9df, #e2ebf0);
-}
-.sn-webov__feat-name {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-  color: #0d0d0d;
-}
-.sn-webov__feat-en {
-  font-family: var(--snw-mono);
-  font-size: 11.5px;
-  color: rgb(13 13 13 / 0.6);
-}
-
 /* 计数行 */
 .sn-webov__count {
   margin: 34px 0 14px;
@@ -339,7 +305,7 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   color: var(--snw-fg2);
 }
 
-/* ── 磁贴网格（dawnuix hp-tile 语言：暗色 radial 封面 + 真实 demo） ── */
+/* ── 磁贴网格（dawnuix hp-tile 语言：封面深浅跟随主题 + 真实可交互 demo） ── */
 .sn-webov__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
@@ -347,26 +313,27 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
 }
 .sn-webov__tile {
   min-width: 0;
-  text-decoration: none;
-  color: inherit;
 }
 .sn-webov__tile-cover {
   position: relative;
   display: grid;
   place-items: center;
+  width: 100%;
   aspect-ratio: 20 / 17;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
   border-radius: 16px;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, #181818, #0d0d0d 70%);
-  box-shadow: inset 0 0 0 1px #222;
+  background: var(--snw-cover);
+  box-shadow: inset 0 0 0 1px var(--snw-cover-line);
   transition:
     box-shadow 0.25s,
     transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .sn-webov__tile:hover .sn-webov__tile-cover {
-  box-shadow:
-    inset 0 0 0 1px #4a4a4a,
-    0 14px 30px -18px rgb(0 0 0 / 0.55);
+  box-shadow: inset 0 0 0 1px var(--snw-fg3);
   transform: translateY(-3px);
 }
 .sn-webov__tile-no {
@@ -376,29 +343,23 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   z-index: 2;
   font-family: var(--snw-mono);
   font-size: 11px;
-  color: #6f6f6f;
+  color: var(--snw-cover-no);
+  pointer-events: none;
 }
-/* 真实 demo 缩放铺进 160×136 舞台（参考站 hp-tile 的 --z 技巧） */
+/* 真实 demo 缩放铺进 160×136 舞台；保持可交互（不关 pointer-events） */
 .sn-webov__tile-demo {
   width: 160px;
   height: 136px;
   display: grid;
   place-items: center;
-  color: #eee;
   transform: scale(0.72);
-  pointer-events: none;
-}
-.sn-webov__tile-demo :deep(.sn-input),
-.sn-webov__tile-demo :deep(.sn-button),
-.sn-webov__tile-demo :deep(.sn-select) {
-  pointer-events: none;
 }
 .sn-webov__tile-mono {
   font-family: var(--snw-mono);
   font-size: 34px;
   font-weight: 650;
   letter-spacing: -0.02em;
-  color: #ededed;
+  color: var(--snw-cover-mono);
   opacity: 0.9;
 }
 .sn-webov__tile-txt {
@@ -413,6 +374,7 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--snw-fg);
 }
 .sn-webov__tile-name small {
   font-size: 12.5px;
@@ -432,14 +394,28 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
   line-height: 1.55;
   color: var(--snw-fg2);
 }
-.sn-webov__tile-tag {
-  align-self: flex-start;
+.sn-webov__tile-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-top: 10px;
+}
+.sn-webov__tile-tag {
   padding: 3px 9px;
   border-radius: 999px;
   font-size: 11.5px;
   color: var(--snw-fg2);
   box-shadow: inset 0 0 0 1px var(--snw-line2);
+}
+.sn-webov__tile-more {
+  font-size: 12.5px;
+  color: var(--snw-fg2);
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+.sn-webov__tile-more:hover {
+  color: var(--snw-fg);
 }
 .sn-webov__empty {
   padding: 40px 0;
@@ -450,13 +426,8 @@ const groupLabelOf = (group: WebOverviewGroup): string =>
 
 /* ── 响应式 ── */
 @media (max-width: 960px) {
-  .sn-webov__featured-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 620px) {
-  .sn-webov__featured-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .sn-webov__grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
 }
 </style>
