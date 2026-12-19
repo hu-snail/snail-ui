@@ -11,7 +11,7 @@
  * 'a'|'b' union→SnSegment、number→SnInputNumber、其余→SnInput）。
  * 键盘：← → 在组件列表中切换，Esc 关闭（与 dawnuix zoom 交互一致）。
  */
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue';
 import type { Component } from 'vue';
 import { useData } from 'vitepress';
 import { Check, Copy } from 'lucide-vue-next';
@@ -186,6 +186,78 @@ watch([activeDemo, () => props.item?.slug], () => {
   if (props.item && activeDemo.value) void loadScene(props.item, activeDemo.value);
 });
 
+/* ── 舞台 demo 自适应缩放 ──
+ * demo 以自然尺寸渲染（有的高逾千 px），用 ResizeObserver 测 canvas 可用区
+ * 与内容自然尺寸，scale 到刚好放满 —— 不裁切、不出滚动，布局始终平衡。 */
+const canvasEl = ref<HTMLElement | null>(null);
+const fitEl = ref<HTMLElement | null>(null);
+const fitInEl = ref<HTMLElement | null>(null);
+let fitObserver: ResizeObserver | null = null;
+
+function fitStage(): void {
+  const box = fitEl.value;
+  const inn = fitInEl.value;
+  if (!box || !inn) return;
+  const aw = box.clientWidth - 28;
+  const ah = box.clientHeight - 20;
+  if (aw <= 0 || ah <= 0) return;
+  // 设计宽：至少 700px，让瀑布流 / 表格等宽布局 demo 出多列，再整体缩放进舞台
+  const dw = Math.max(aw, 700);
+  inn.style.width = `${dw}px`;
+  const nw = inn.scrollWidth;
+  const nh = inn.scrollHeight;
+  if (nw <= 0 || nh <= 0) return;
+  // 不放大：空内容/未加载时误放大比偏小更难看
+  const z = Math.min(aw / nw, ah / nh, 1);
+  inn.style.setProperty('--fit-z', String(Math.max(z, 0.18)));
+}
+
+/* demo 内容是异步生长的（懒加载图片、异步组件）：场景切换后链式补偿测量，
+ * 并捕获内部图片的 load 事件即时重算 —— 只靠 RO 会停在首次的空尺寸上。 */
+let fitTimers: ReturnType<typeof setTimeout>[] = [];
+function scheduleFit(): void {
+  for (const t of fitTimers) clearTimeout(t);
+  fitTimers = [80, 300, 800, 1600, 2800].map((ms) =>
+    setTimeout(fitStage, ms),
+  );
+}
+function onFitLoadCapture(event: Event): void {
+  if (event.target instanceof HTMLImageElement) fitStage();
+}
+
+function startFit(): void {
+  fitObserver?.disconnect();
+  if (typeof ResizeObserver === 'undefined') return;
+  fitObserver = new ResizeObserver(() => fitStage());
+  if (canvasEl.value) fitObserver.observe(canvasEl.value);
+  if (fitInEl.value) fitObserver.observe(fitInEl.value);
+  void nextTick(fitStage);
+}
+
+watch(demoComp, () =>
+  void nextTick(() => {
+    startFit();
+    scheduleFit();
+  }),
+);
+watch(isLive, () =>
+  void nextTick(() => {
+    startFit();
+    scheduleFit();
+  }),
+);
+onMounted(() => {
+  startFit();
+  fitInEl.value?.addEventListener('load', onFitLoadCapture, { capture: true });
+});
+onBeforeUnmount(() => {
+  fitObserver?.disconnect();
+  fitObserver = null;
+  for (const t of fitTimers) clearTimeout(t);
+  fitTimers = [];
+  fitInEl.value?.removeEventListener('load', onFitLoadCapture, { capture: true });
+});
+
 const localePrefix = computed(() => (isEn.value ? '/en' : ''));
 const docsHref = computed(() =>
   props.item ? `${localePrefix.value}/components/web/${props.item.slug}` : '#',
@@ -262,24 +334,28 @@ const propOptionsOf = optionsOf;
             {{ item.group.items.findIndex((i) => i.slug === item.slug) + 1 }} ·
             {{ item.group.items.length }}
           </span>
-          <div class="sn-webov-dialog__canvas">
-            <!-- live：组件本体 + 面板 props 实时绑定；给按钮类组件补默认文案，
-                 否则无 slot 内容时只剩一个空色块 -->
-            <component
-              :is="liveComp"
-              v-if="isLive"
-              v-bind="liveProps"
-              class="sn-webov-dialog__live"
-            >
-              {{ liveDefaultText }}
-            </component>
-            <!-- demo：场景 SFC（手动 import 后的 shallowRef，不经 Suspense） -->
-            <component
-              :is="demoComp"
-              v-else-if="demoComp"
-              class="sn-webov-dialog__demo"
-            />
-            <span v-else class="sn-webov-dialog__loading">—</span>
+          <div class="sn-webov-dialog__canvas" :ref="(el) => (canvasEl = el)">
+            <div class="sn-webov-dialog__fit" :ref="(el) => (fitEl = el)">
+              <div class="sn-webov-dialog__fit-in" :ref="(el) => (fitInEl = el)">
+                <!-- live：组件本体 + 面板 props 实时绑定；给按钮类组件补默认文案，
+                     否则无 slot 内容时只剩一个空色块 -->
+                <component
+                  :is="liveComp"
+                  v-if="isLive"
+                  v-bind="liveProps"
+                  class="sn-webov-dialog__live"
+                >
+                  {{ liveDefaultText }}
+                </component>
+                <!-- demo：场景 SFC（手动 import 后的 shallowRef，不经 Suspense） -->
+                <component
+                  :is="demoComp"
+                  v-else-if="demoComp"
+                  class="sn-webov-dialog__demo"
+                />
+                <span v-else class="sn-webov-dialog__loading">—</span>
+              </div>
+            </div>
           </div>
           <!-- 场景 chips：有 demo 的组件都可切换 -->
           <div v-if="item.demos.length > 1" class="sn-webov-dialog__scenes">
@@ -475,11 +551,14 @@ const propOptionsOf = optionsOf;
   --snwd-stage-line: #1c1c1c;
 }
 
-/* ── 左舞台 ── */
+/* ── 左舞台 ──
+ * 有界高度：右栏内容决定面板高度时舞台不至于无限拉伸；
+ * canvas 的可用区交给 fit 逻辑做整体缩放。 */
 .sn-webov-dialog__stage {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: clamp(380px, 56vh, 600px);
   background: var(--snwd-stage);
   color: var(--snwd-stage-fg);
 }
@@ -493,10 +572,24 @@ const propOptionsOf = optionsOf;
 }
 .sn-webov-dialog__canvas {
   flex: 1;
-  display: grid;
-  place-items: center;
+  min-height: 0;
   padding: 44px 28px 20px;
-  overflow: auto;
+  overflow: hidden;
+}
+.sn-webov-dialog__fit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+/* 绝对定位 + translate(-50%,-50%) 居中（与布局解耦），scale 由 fitStage
+ * 以 --fit-z 注入 —— 超高 demo（千 px 瀑布流）也不会因 grid 居中溢出跑丢 */
+.sn-webov-dialog__fit-in {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--fit-z, 1));
+  transform-origin: center;
 }
 .sn-webov-dialog__live {
   display: flex;
