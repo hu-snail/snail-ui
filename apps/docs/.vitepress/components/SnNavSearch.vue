@@ -26,11 +26,31 @@ import { useData } from 'vitepress';
 const { isDark } = useData();
 import SnSearchPanel from './SnSearchPanel.vue';
 
+/* ── 模式与外部绑定（additive，默认行为不变） ──────────────────────────
+ * search（默认）：navbar 全局检索 —— 输入联动 SnSearchPanel。
+ * filter：本地过滤模式 —— 不出结果面板，value 走 v-model；
+ *   总览页用它过滤磁贴网格。 */
+const props = withDefaults(
+  defineProps<{
+    /** search = 全局检索（默认）；filter = 本地过滤（v-model，无结果面板）。 */
+    mode?: 'search' | 'filter';
+    /** filter 模式的双向值。 */
+    modelValue?: string;
+    /** 展开后的字段宽（默认 220，navbar band 尺寸）。 */
+    fieldWidth?: number;
+    /** 占位文案（缺省按主题回落「搜索文档/搜索」）。 */
+    placeholder?: string;
+  }>(),
+  { mode: 'search', modelValue: '', fieldWidth: 220, placeholder: '' },
+);
+
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
+
 /* ── 几何常量（band 版） ─────────────────────────────────────────────── */
 const SHUT = 32;
 const LENS = 15;
 const INSET = (SHUT - LENS) / 2;
-const FIELD = 220;
+const FIELD = computed(() => props.fieldWidth);
 
 /* ── 帧率无关弹簧 ────────────────────────────────────────────────────── */
 const springOf = (tune: number) => ({
@@ -50,7 +70,16 @@ export interface SeekExposed {
 
 const open = ref(false);
 const press = ref(false);
-const value = ref('');
+const value = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v !== value.value) value.value = v;
+  },
+);
+watch(value, (v) => {
+  if (props.mode === 'filter') emit('update:modelValue', v);
+});
 const width = ref(SHUT);
 
 let raf = 0;
@@ -87,7 +116,7 @@ function animateTo(target: number): void {
   raf = requestAnimationFrame(tick);
 }
 
-const progress = computed(() => clamp((width.value - SHUT) / Math.max(1, FIELD - SHUT), 0, 1));
+const progress = computed(() => clamp((width.value - SHUT) / Math.max(1, FIELD.value - SHUT), 0, 1));
 /* 占位文字与光标在展开的最后三分之一到位 */
 const say = computed(() => clamp((progress.value - 0.55) / 0.45, 0, 1));
 
@@ -101,7 +130,7 @@ function start(): void {
     () => {
       press.value = false;
       open.value = true;
-      animateTo(FIELD);
+      animateTo(FIELD.value);
       field.value?.focus();
     },
     stillness() ? 0 : 90,
@@ -135,7 +164,7 @@ const panelOpen = ref(false);
 watch(
   () => value.value,
   (v) => {
-    panelOpen.value = open.value && v.trim().length > 0;
+    panelOpen.value = props.mode === 'search' && open.value && v.trim().length > 0;
   },
 );
 watch(open, (o) => {
@@ -209,11 +238,11 @@ onBeforeUnmount(() => {
         class="sn-seek__field"
         type="text"
         :value="value"
-        :placeholder="isDark ? '搜索' : '搜索文档'"
-        aria-label="搜索文档"
+        :placeholder="placeholder || (isDark ? '搜索' : '搜索文档')"
+        :aria-label="placeholder || '搜索文档'"
         role="combobox"
         :aria-expanded="panelOpen"
-        aria-controls="sn-search-panel"
+        :aria-controls="mode === 'search' ? 'sn-search-panel' : undefined"
         :tabindex="open ? 0 : -1"
         @input="value = ($event.target as HTMLInputElement).value"
         @blur="away"
@@ -225,12 +254,17 @@ onBeforeUnmount(() => {
         v-if="!open"
         type="button"
         class="sn-seek__hit"
-        aria-label="搜索文档"
+        :aria-label="placeholder || '搜索文档'"
         @click="start"
       />
     </div>
     <!-- 检索结果面板：锚定在搜索框下，随输入弹簧展开 -->
-    <div :class="{ 'sn-seek__panel-anchor--open': panelOpen }" class="sn-seek__panel-anchor">
+    <!-- 结果面板仅全局检索模式存在；filter 模式不出面板 -->
+    <div
+      v-if="mode === 'search'"
+      :class="{ 'sn-seek__panel-anchor--open': panelOpen }"
+      class="sn-seek__panel-anchor"
+    >
       <SnSearchPanel
         id="sn-search-panel"
         ref="panel"

@@ -12,8 +12,8 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useData } from 'vitepress';
-import { Search } from 'lucide-vue-next';
-import { SnIcon, SnInput, SnSegment } from '@snui/vue-web';
+import { SnSegment } from '@snui/vue-web';
+import SnNavSearch from './SnNavSearch.vue';
 import { loadDemoComponent } from '../utils/demo-loader';
 import {
   WEB_OVERVIEW_GROUPS,
@@ -180,10 +180,13 @@ onBeforeUnmount(() => {
   <div class="sn-webov" :class="{ 'sn-webov--dark': isDark }">
     <!-- ── 顶部：搜索 + SnSegment 分类条 ── -->
     <div class="sn-webov__bar">
-      <div class="sn-webov__search">
-        <SnIcon class="sn-webov__search-icon" :icon="Search" :size="14" />
-        <SnInput v-model="query" :placeholder="t.searchPlaceholder" clearable />
-      </div>
+      <!-- 首页 navbar 的 Seek 搜索框（filter 模式）：点击弹簧展开，本地过滤磁贴 -->
+      <SnNavSearch
+        v-model="query"
+        mode="filter"
+        :field-width="280"
+        :placeholder="t.searchPlaceholder"
+      />
       <SnSegment
         class="sn-webov__seg"
         size="md"
@@ -300,30 +303,6 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-}
-.sn-webov__search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1 1 220px;
-  max-width: 340px;
-  padding: 0 10px;
-  border: 1px solid var(--snw-line2);
-  border-radius: 12px;
-  background: var(--vp-c-bg, #fff);
-}
-.sn-webov__search :deep(.sn-input) {
-  flex: 1;
-  min-width: 0;
-}
-.sn-webov__search :deep(.sn-input .sn-input__inner, .sn-input__field) {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-.sn-webov__search-icon {
-  flex: none;
-  color: var(--snw-fg3);
 }
 .sn-webov__seg :deep(.sn-segment__item) {
   padding: 0 12px;
