@@ -522,12 +522,11 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   font-family: var(--vp-font-family-base);
 }
 
-/* 边轨内容容器：max 1200 + 两侧虚线轨（dawnuix 签名元素） */
+/* 边轨内容容器：max 1200 居中（右侧保留虚线轨，左侧不画分割线） */
 .sn-home__inner {
   max-width: var(--snh-max);
   margin: 0 auto;
   padding: 0 40px 72px;
-  border-left: 1px dashed var(--snh-line2);
   border-right: 1px dashed var(--snh-line2);
 }
 
