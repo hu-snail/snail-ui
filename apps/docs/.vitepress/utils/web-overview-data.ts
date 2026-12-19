@@ -4,6 +4,7 @@
  * 手写，而是从 doc-pages 契约模块派生 —— 文档页改了描述，总览页自动跟随。
  */
 import { demoNames } from './demo-loader';
+import { COVER_DEMO_PREFERRED } from './cover-demo-preferred';
 import type { Component } from 'vue';
 
 /** doc-pages 模块派的 props 行（弹窗右侧调节面板的数据源）。 */
@@ -314,6 +315,10 @@ const DEMO_CANDIDATES: Record<string, string[]> = {
  */
 export function coverDemoName(slug: string, isEn: boolean): string | undefined {
   void isEn; // demo-loader 内部做 en→zh 回退，这里只需存在性判断
+  // 1) 生成表优先：gen-cover-demos.mjs 选出的「单实例特写」demo（一卡一组件）
+  const preferred = COVER_DEMO_PREFERRED[slug];
+  if (preferred && demoNames.has(preferred)) return preferred;
+  // 2) 兜底：手维护的候选列表（新组件尚未重跑生成脚本时）
   for (const name of DEMO_CANDIDATES[slug] ?? []) {
     if (demoNames.has(name)) return name;
   }

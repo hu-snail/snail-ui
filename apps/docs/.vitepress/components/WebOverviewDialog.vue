@@ -431,23 +431,48 @@ const propOptionsOf = optionsOf;
   -webkit-backdrop-filter: blur(12px);
 }
 .sn-webov-dialog__panel {
+  /* 面板/舞台配色全部走主题变量（浅深各一套），不硬编码黑 */
+  --snwd-bg: #ffffff;
+  --snwd-fg: #0d0d0d;
+  --snwd-fg2: #555555;
+  --snwd-fg3: #8a8a8a;
+  --snwd-line: #e7e7e7;
+  --snwd-line2: #d9d9d9;
+  --snwd-chip: #f1f1f1;
+  --snwd-stage: radial-gradient(120% 90% at 50% 35%, #f7f7f7, #ececec 70%);
+  --snwd-stage-fg: #333333;
+  --snwd-stage-no: #9a9a9a;
+  --snwd-stage-chip: #ffffff;
+  --snwd-stage-chip-fg: #555555;
+  --snwd-stage-line: #dcdcdc;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   width: min(980px, 100%);
   max-height: min(680px, 100%);
   overflow: hidden;
   border-radius: 24px;
-  background: #ffffff;
-  color: #0d0d0d;
+  background: var(--snwd-bg);
+  color: var(--snwd-fg);
   box-shadow:
-    0 0 0 1px #d9d9d9,
+    0 0 0 1px var(--snwd-line2),
     0 40px 100px -20px rgb(0 0 0 / 0.6);
 }
 .sn-webov-dialog__panel--dark {
-  background: #121212;
-  color: #f2f2f2;
+  --snwd-bg: #121212;
+  --snwd-fg: #f2f2f2;
+  --snwd-fg2: #a6a6a6;
+  --snwd-fg3: #6e6e6e;
+  --snwd-line: #1f1f1f;
+  --snwd-line2: #2c2c2c;
+  --snwd-chip: #181818;
+  --snwd-stage: radial-gradient(120% 90% at 50% 35%, #1a1a1a, #0b0b0b 70%);
+  --snwd-stage-fg: #eeeeee;
+  --snwd-stage-no: #6f6f6f;
+  --snwd-stage-chip: #1c1c1c;
+  --snwd-stage-chip-fg: #cfcfcf;
+  --snwd-stage-line: #1c1c1c;
   box-shadow:
-    0 0 0 1px #2c2c2c,
+    0 0 0 1px var(--snwd-line2),
     0 40px 100px -20px rgb(0 0 0 / 0.8);
 }
 
@@ -456,8 +481,8 @@ const propOptionsOf = optionsOf;
   position: relative;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(120% 90% at 50% 35%, #1a1a1a, #0b0b0b 70%);
-  color: #eeeeee;
+  background: var(--snwd-stage);
+  color: var(--snwd-stage-fg);
 }
 .sn-webov-dialog__num {
   position: absolute;
@@ -465,7 +490,7 @@ const propOptionsOf = optionsOf;
   top: 16px;
   font-family: var(--vp-font-family-mono, ui-monospace, monospace);
   font-size: 12px;
-  color: #6f6f6f;
+  color: var(--snwd-stage-no);
 }
 .sn-webov-dialog__canvas {
   flex: 1;
@@ -488,7 +513,7 @@ const propOptionsOf = optionsOf;
 }
 .sn-webov-dialog__loading {
   font-family: var(--vp-font-family-mono, ui-monospace, monospace);
-  color: #6f6f6f;
+  color: var(--snwd-fg3);
 }
 /* 场景 chips（舞台底部，暗色语言） */
 .sn-webov-dialog__scenes {
@@ -497,31 +522,32 @@ const propOptionsOf = optionsOf;
   gap: 6px;
   flex-wrap: wrap;
   padding: 12px 18px 16px;
-  border-top: 1px solid #1c1c1c;
+  border-top: 1px solid var(--snwd-stage-line);
 }
 .sn-webov-dialog__scenes-label {
   font-size: 11px;
   letter-spacing: 1.2px;
-  color: #6f6f6f;
+  color: var(--snwd-stage-no);
 }
 .sn-webov-dialog__scene {
   padding: 5px 11px;
   border: 0;
   border-radius: 999px;
-  background: #1c1c1c;
-  color: #cfcfcf;
+  background: var(--snwd-stage-chip);
+  color: var(--snwd-stage-chip-fg);
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .sn-webov-dialog__scene:hover {
-  background: #262626;
-  color: #eee;
+  background: var(--snwd-stage-chip-fg);
+  color: var(--snwd-stage-fg);
 }
 .sn-webov-dialog__scene--active {
-  background: #f2f2f2;
-  color: #0a0a0a;
+  background: var(--snwd-stage-fg);
+  /* color: var(--snwd-stage) 是渐变函数，不能当 color 用 —— 用面板底色 */
+  color: var(--snwd-bg);
 }
 
 /* ── 右侧面板 ── */
@@ -542,12 +568,8 @@ const propOptionsOf = optionsOf;
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  color: #555;
-  box-shadow: inset 0 0 0 1px #d9d9d9;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__tag {
-  color: #a6a6a6;
-  box-shadow: inset 0 0 0 1px #2c2c2c;
+  color: var(--snwd-fg2);
+  box-shadow: inset 0 0 0 1px var(--snwd-line2);
 }
 .sn-webov-dialog__close {
   display: grid;
@@ -556,20 +578,13 @@ const propOptionsOf = optionsOf;
   height: 34px;
   border: 0;
   border-radius: 10px;
-  background: #f1f1f1;
-  color: #555;
+  background: var(--snwd-chip);
+  color: var(--snwd-fg2);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .sn-webov-dialog__close:hover {
-  color: #0d0d0d;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__close {
-  background: #181818;
-  color: #a6a6a6;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__close:hover {
-  color: #f2f2f2;
+  color: var(--snwd-fg);
 }
 .sn-webov-dialog__title {
   margin: 20px 0 0;
@@ -581,28 +596,21 @@ const propOptionsOf = optionsOf;
 .sn-webov-dialog__alt {
   margin-top: 4px;
   font-size: 14px;
-  color: #8a8a8a;
+  color: var(--snwd-fg3);
 }
 .sn-webov-dialog__desc {
   margin: 12px 0 0;
   font-size: 13.5px;
   line-height: 1.6;
-  color: #555;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__desc {
-  color: #a6a6a6;
+  color: var(--snwd-fg2);
 }
 .sn-webov-dialog__mode-hint {
   margin: 10px 0 0;
   padding: 6px 10px;
   border-radius: 8px;
-  background: #f6f6f6;
+  background: var(--snwd-chip);
   font-size: 12px;
-  color: #8a8a8a;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__mode-hint {
-  background: #181818;
-  color: #6e6e6e;
+  color: var(--snwd-fg3);
 }
 /* chips（右侧面板内） */
 .sn-webov-dialog__chips {
@@ -615,30 +623,19 @@ const propOptionsOf = optionsOf;
   padding: 4px 10px;
   border: 0;
   border-radius: 999px;
-  background: #f1f1f1;
-  color: #555;
+  background: var(--snwd-chip);
+  color: var(--snwd-fg2);
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
 .sn-webov-dialog__chip:hover {
-  color: #0d0d0d;
+  color: var(--snwd-fg);
 }
 .sn-webov-dialog__chip--active {
-  background: #0d0d0d;
-  color: #fafafa;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__chip {
-  background: #181818;
-  color: #a6a6a6;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__chip:hover {
-  color: #f2f2f2;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__chip--active {
-  background: #f2f2f2;
-  color: #0a0a0a;
+  background: var(--snwd-fg);
+  color: var(--snwd-bg);
 }
 
 /* props 面板 */
@@ -646,49 +643,35 @@ const propOptionsOf = optionsOf;
   margin-top: 16px;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px #e7e7e7;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__props {
-  box-shadow: inset 0 0 0 1px #1f1f1f;
+  box-shadow: inset 0 0 0 1px var(--snwd-line);
 }
 .sn-webov-dialog__props-hd {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 12px;
-  border-bottom: 1px solid #e7e7e7;
+  border-bottom: 1px solid var(--snwd-line);
   font-size: 12.5px;
   font-weight: 600;
-  color: #555;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__props-hd {
-  border-bottom-color: #1f1f1f;
-  color: #a6a6a6;
+  color: var(--snwd-fg2);
 }
 .sn-webov-dialog__props-hd small {
   margin-left: 6px;
   font-weight: 400;
-  color: #8a8a8a;
+  color: var(--snwd-fg3);
 }
 .sn-webov-dialog__reset {
   padding: 4px 10px;
   border: 0;
   border-radius: 7px;
-  background: #f1f1f1;
-  color: #555;
+  background: var(--snwd-chip);
+  color: var(--snwd-fg2);
   font-family: inherit;
   font-size: 12px;
   cursor: pointer;
 }
 .sn-webov-dialog__reset:hover {
-  color: #0d0d0d;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__reset {
-  background: #181818;
-  color: #a6a6a6;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__reset:hover {
-  color: #f2f2f2;
+  color: var(--snwd-fg);
 }
 .sn-webov-dialog__prop-list {
   max-height: 260px;
@@ -703,10 +686,7 @@ const propOptionsOf = optionsOf;
   font-size: 12.5px;
 }
 .sn-webov-dialog__prop + .sn-webov-dialog__prop {
-  border-top: 1px solid #f1f1f1;
-}
-.sn-webov-dialog__panel--dark .sn-webov-dialog__prop + .sn-webov-dialog__prop {
-  border-top-color: #1a1a1a;
+  border-top: 1px solid var(--snwd-chip);
 }
 .sn-webov-dialog__prop--off {
   opacity: 0.6;
@@ -720,7 +700,7 @@ const propOptionsOf = optionsOf;
   white-space: nowrap;
 }
 .sn-webov-dialog__prop-name small {
-  color: #8a8a8a;
+  color: var(--snwd-fg3);
 }
 .sn-webov-dialog__select,
 .sn-webov-dialog__text {
@@ -728,22 +708,17 @@ const propOptionsOf = optionsOf;
   max-width: 150px;
   height: 26px;
   padding: 0 8px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--snwd-line2);
   border-radius: 7px;
-  background: #ffffff;
+  background: var(--snwd-bg);
   color: inherit;
   font-family: inherit;
   font-size: 12px;
 }
-.sn-webov-dialog__panel--dark .sn-webov-dialog__select,
-.sn-webov-dialog__panel--dark .sn-webov-dialog__text {
-  border-color: #2c2c2c;
-  background: #0a0a0a;
-}
 .sn-webov-dialog__prop-readonly {
   font-family: var(--vp-font-family-mono, ui-monospace, monospace);
   font-size: 11px;
-  color: #8a8a8a;
+  color: var(--snwd-fg3);
   max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
