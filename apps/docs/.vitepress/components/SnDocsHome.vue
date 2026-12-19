@@ -19,8 +19,6 @@ import { computed, ref } from 'vue';
 import { useData, useRouter } from 'vitepress';
 import { ArrowRight } from 'lucide-vue-next';
 import { SnButton, SnConfigProvider, SnIcon, SnSegment, SnWaterfall } from '@snui/vue-web';
-import { snCssVars } from '@snui/tokens';
-import { allPacks, getPack } from '@snui/style-packs';
 import {
   caseIndexLabels,
   caseText as caseTextOf,
@@ -81,7 +79,6 @@ const t = computed(() =>
         chartsTitle: 'Charts for every question',
         chartsHint: 'Line, area, bar, pie, gauge — themed by your tokens, dark-mode aware.',
         chartsMore: 'All chart types',
-        styleLabel: 'Theme style',
         stats: [
           { value: '190+', label: 'components' },
           { value: '2', label: 'ends · Web & Uni' },
@@ -93,7 +90,7 @@ const t = computed(() =>
         subtitle: '面向 AI-Native 的跨端 UI 组件库与设计系统基础。点开体验真实组件，需要时直接带走。',
         tablistLabel: '选择端',
         ctaStart: '开始使用',
-        ctaComponents: '查看组件',
+        ctaComponents: '浏览组件',
         showcaseKicker: '场景案例',
         showcaseTitle: '真实组件，组合出的真实场景',
         showcaseHint: 'AI 对话推理 / Prompt 编排 / 图像生成、核心表单与数据、媒体与交互',
@@ -126,7 +123,6 @@ const t = computed(() =>
         chartsTitle: '回答每种问题的图表',
         chartsHint: '折线 / 面积 / 柱状 / 饼图 / 仪表盘 —— 跟随你的 Token，自动适配暗色。',
         chartsMore: '全部图表类型',
-        styleLabel: '主题风格',
         stats: [
           { value: '190+', label: '个组件' },
           { value: '2', label: '端 · Web / Uni' },
@@ -205,45 +201,6 @@ function navTo(url: string): void {
   router.go(url);
 }
 
-// ─── 风格切换胶囊（官方 Style Pack，整站生效） ────────────────────────────
-//
-// 与 StyleSwitcher 同一条管线：snCssVars 写 `#snui-docs-pack`，
-// `snui-skin-*` 挂 body。若用户在主题编辑器里留下过试验样式
-// （#snui-theme-editor-css），这里把它移除 —— 胶囊选择成为当前权威，
-// 否则两份 CSS 的先后顺序取决于访问路径，表现不可预测。
-
-const PACKS = allPacks.map((p) => ({
-  name: p.name,
-  label: p.label,
-  color: p.theme?.semantic?.action?.primary ?? '#1677ff',
-}));
-const activePack = ref<string>('default');
-
-function applyPack(name: string): void {
-  activePack.value = name;
-  const pack = getPack(name);
-  if (!pack) return;
-
-  document.getElementById('snui-theme-editor-css')?.remove();
-
-  let styleEl = document.getElementById('snui-docs-pack') as HTMLStyleElement | null;
-  if (!styleEl) {
-    styleEl = document.createElement('style');
-    styleEl.id = 'snui-docs-pack';
-    document.head.appendChild(styleEl);
-  }
-  styleEl.textContent = snCssVars({
-    theme: pack.theme,
-    style: pack.style,
-    density: pack.density,
-  });
-
-  document.body.classList.forEach((c) => {
-    if (c.startsWith('snui-skin-')) document.body.classList.remove(c);
-  });
-  if (name !== 'default') document.body.classList.add(`snui-skin-${name}`);
-}
-
 /** 中后台布局胶囊（admin-layout 四形态，标准壳）。 */
 const layoutStyles = [
   {
@@ -306,30 +263,28 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
           <p class="sn-home__lede">{{ t.subtitle }}</p>
 
           <div class="sn-home__actions">
-            <SnButton variant="default" size="large" @click="navTo(startHref)">
-              {{ t.ctaStart }}
+            <!-- 浏览组件：实心主题色主 CTA（round 胶囊 + 流光边框） -->
+            <SnButton
+              class="sn-home__btn-primary"
+              type="primary"
+              size="large"
+              round
+              @click="navTo(componentsHref)"
+            >
+              {{ t.ctaComponents }}
               <SnIcon class="sn-home__cta-icon" :icon="ArrowRight" />
             </SnButton>
-            <SnButton variant="tertiary" size="large" @click="navTo(componentsHref)">
-              {{ t.ctaComponents }}
-            </SnButton>
-          </div>
-
-          <!-- 风格切换胶囊：官方 Style Pack，点选整站换肤 -->
-          <div class="sn-home__styles" role="group" :aria-label="t.styleLabel">
-            <span class="sn-home__styles-label">{{ t.styleLabel }}</span>
-            <button
-              v-for="pack in PACKS"
-              :key="pack.name"
-              type="button"
-              class="sn-home__style-chip"
-              :class="{ 'sn-home__style-chip--active': activePack === pack.name }"
-              :aria-pressed="activePack === pack.name"
-              @click="applyPack(pack.name)"
+            <!-- 开始使用：中性描边胶囊（ghost = 透明底 + 描边，无主题色、无动画） -->
+            <SnButton
+              class="sn-home__btn-ghost"
+              type="default"
+              ghost
+              size="large"
+              round
+              @click="navTo(startHref)"
             >
-              <span class="sn-home__style-dot" :style="{ background: pack.color }" />
-              {{ pack.label }}
-            </button>
+              {{ t.ctaStart }}
+            </SnButton>
           </div>
 
           <!-- 数据条：1px 分隔的四列统计（数字为手维护的诚实计数） -->
@@ -584,14 +539,57 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   margin-top: 32px;
   flex-wrap: wrap;
 }
-/* 主 CTA 读作品牌填充；次 CTA 读作 dawnuix 式描边胶囊（深浅各一套） */
-.sn-home__actions :deep(.sn-button--tertiary) {
+/* 主 CTA「浏览组件」：实心主题色 round 胶囊；::before 画一圈旋转的
+ * 流光边框（conic-gradient 高光段转圈，xor mask 挖成环）。 */
+.sn-home__actions :deep(.sn-home__btn-primary) {
+  position: relative;
+  border-color: transparent;
+  background: var(--snh-accent);
+  color: #ffffff;
+}
+.sn-home__actions
+  :deep(.sn-home__btn-primary:hover:not(.sn-button--disabled):not(.sn-button--loading)) {
+  border-color: transparent;
+  background: var(--snh-accent);
+  color: #ffffff;
+  filter: brightness(1.06);
+}
+.sn-home__actions :deep(.sn-home__btn-primary)::before {
+  content: '';
+  position: absolute;
+  inset: -2.5px;
+  border-radius: inherit;
+  padding: 2.5px;
+  background: conic-gradient(
+    from var(--sn-shine-angle),
+    transparent 0deg,
+    transparent 130deg,
+    var(--snh-accent) 165deg,
+    #ffffff 200deg,
+    var(--snh-accent) 235deg,
+    transparent 270deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: sn-home-shine 3.2s linear infinite;
+}
+/* 次 CTA「开始使用」：中性描边胶囊 —— 透明底 + 灰描边 + 前景色文字，
+ * 不带主题色，也不参与流光动画。 */
+.sn-home__actions :deep(.sn-home__btn-ghost) {
   background: transparent;
   border-color: var(--snh-line2);
   color: var(--snh-fg);
 }
 .sn-home__actions
-  :deep(.sn-button--tertiary:hover:not(.sn-button--disabled):not(.sn-button--loading)) {
+  :deep(.sn-home__btn-ghost:hover:not(.sn-button--disabled):not(.sn-button--loading)) {
   background: var(--snh-chip);
   border-color: var(--snh-fg3);
   color: var(--snh-fg);
@@ -605,56 +603,21 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   width: 100%;
   height: 100%;
 }
-
-/* ── 风格切换胶囊（dawnuix chip：1px 内描边、平色、无玻璃感） ── */
-.sn-home__styles {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: fit-content;
-  margin: 26px auto 0;
+/* 流光角度是注册过的自定义属性，keyframes 驱动它转满一圈。 */
+@property --sn-shine-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
-.sn-home__styles-label {
-  padding: 0 6px 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--snh-fg3);
+@keyframes sn-home-shine {
+  to {
+    --sn-shine-angle: 360deg;
+  }
 }
-.sn-home__style-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--snh-line2);
-  color: var(--snh-fg2);
-  font-size: 12.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
-}
-.sn-home__style-chip:hover {
-  background: var(--snh-chip);
-  color: var(--snh-fg);
-}
-.sn-home__style-chip--active {
-  box-shadow: inset 0 0 0 1px var(--snh-accent);
-  color: var(--snh-accent);
-  background: transparent;
-}
-.sn-home__style-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1px solid var(--snh-line2);
+@media (prefers-reduced-motion: reduce) {
+  .sn-home__actions :deep(.sn-home__btn-primary)::before {
+    animation: none;
+  }
 }
 
 /* ── stats 数据条：四列 1px 分隔（dawnuix hp-stats） ── */
