@@ -201,14 +201,18 @@ function fitStage(): void {
   const aw = box.clientWidth - 28;
   const ah = box.clientHeight - 20;
   if (aw <= 0 || ah <= 0) return;
-  // 设计宽：至少 700px，让瀑布流 / 表格等宽布局 demo 出多列，再整体缩放进舞台
-  const dw = Math.max(aw, 700);
+  // 设计宽：至少 700px，让瀑布流 / 表格等宽布局 demo 出多列，再整体缩放进舞台；
+  // 但 live 单实例组件（btn/input 等自然尺寸只有几十 px）不该被这个宽度拉宽，
+  // 用内容自然宽（min 320）作为 fitIn 宽，居中展示。
+  const naturalW = inn.scrollWidth || aw;
+  const dw = isLive.value ? Math.max(naturalW, 320) : Math.max(aw, 700);
   inn.style.width = `${dw}px`;
   const nw = inn.scrollWidth;
   const nh = inn.scrollHeight;
   if (nw <= 0 || nh <= 0) return;
-  // 不放大：空内容/未加载时误放大比偏小更难看
-  const z = Math.min(aw / nw, ah / nh, 1);
+  // 只缩不放：超出可用区的超大 demo（瀑布流/面板）按比例缩小；
+  // 自然尺寸在可用区内的小组件保持 1:1（不放大也不压小）。
+  const z = nw > aw || nh > ah ? Math.min(aw / nw, ah / nh) : 1;
   inn.style.setProperty('--fit-z', String(Math.max(z, 0.18)));
 }
 
