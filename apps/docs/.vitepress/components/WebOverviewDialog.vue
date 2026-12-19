@@ -552,13 +552,16 @@ const propOptionsOf = optionsOf;
 }
 
 /* ── 左舞台 ──
- * 有界高度：右栏内容决定面板高度时舞台不至于无限拉伸；
- * canvas 的可用区交给 fit 逻辑做整体缩放。 */
+ * 高度跟右栏实际内容对齐（grid 拉伸），不再固定 clamp —— 右栏高时舞台同高，
+ * 底部不留空白；舞台背景圆角独立于卡片。 */
 .sn-webov-dialog__stage {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: clamp(380px, 56vh, 600px);
+  min-height: 380px;
+  margin: 8px 0 12px 12px;
+  border-radius: 18px;
+  overflow: hidden;
   background: var(--snwd-stage);
   color: var(--snwd-stage-fg);
 }
@@ -642,14 +645,17 @@ const propOptionsOf = optionsOf;
   color: var(--snwd-bg);
 }
 
-/* ── 右侧面板 ── */
+/* ── 右侧面板 ──
+ * padding-bottom 0：底缘与舞台 margin-bottom(12px) 对齐，呼吸感由 foot 的
+ * padding-top 提供 —— 两栏底缘严格平齐。 */
 .sn-webov-dialog__side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 20px 24px 16px;
+  padding: 16px 20px 0 8px;
   overflow-y: auto;
 }
+/* 底栏贴齐右栏底部（与舞台 margin-bottom 同值），两栏底缘对齐 */
 .sn-webov-dialog__side-top {
   display: flex;
   align-items: center;
