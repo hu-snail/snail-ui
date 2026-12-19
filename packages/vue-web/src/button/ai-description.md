@@ -19,8 +19,8 @@ import { SnButton } from '@snui/vue-web';
 
 | Name        | Type                                                                     | Default     | Required | Description                                              |
 | ----------- | ------------------------------------------------------------------------ | ----------- | -------- | -------------------------------------------------------- |
-| `type`      | `'primary' \| 'default' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'default'` | no       | Visual variant. Drives background / border / text color. |
-| `size`      | `'tiny' \| 'small' \| 'medium' \| 'large'`                               | `'medium'`  | no       | Height + font size preset.                               |
+| `type`      | `'default' \| 'primary' \| 'info' \| 'success' \| 'warning' \| 'error' \| 'tertiary'` | `'default'` | no       | Visual variant. Drives background / border / text color. |
+| `size`      | `'tiny' \| 'small' \| 'medium' \| 'large' \| 'huge'`                     | `'medium'`  | no       | Height + font size preset.                               |
 | `block`     | `boolean`                                                                | `false`     | no       | Full-width block layout.                                 |
 | `round`     | `boolean`                                                                | `false`     | no       | Pill-shaped (radius: 999px).                             |
 | `disabled`  | `boolean`                                                                | `false`     | no       | Disabled state. Skips click.                             |
@@ -50,7 +50,7 @@ import { SnButton } from '@snui/vue-web';
 | Color action primary     | `--sn-color-action-primary`     | `primary` background |
 | Color feedback success   | `--sn-color-feedback-success`   | `success` background |
 | Color feedback warning   | `--sn-color-feedback-warning`   | `warning` background |
-| Color feedback danger    | `--sn-color-feedback-danger`    | `danger` background  |
+| Color feedback danger    | `--sn-color-feedback-danger`    | `error` background   |
 | Color background surface | `--sn-color-background-surface` | `default` background |
 | Color text primary       | `--sn-color-text-primary`       | `default` text       |
 | Color border default     | `--sn-color-border-default`     | `default` border     |
