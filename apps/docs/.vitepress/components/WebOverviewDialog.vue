@@ -17,14 +17,14 @@ import { useData } from 'vitepress';
 import { X } from 'lucide-vue-next';
 import * as VueWeb from '@snui/vue-web';
 import {
-  SnButton,
-  SnConfigProvider,
+  SnDialog,
   SnIcon,
   SnInput,
   SnInputNumber,
   SnSegment,
   SnSwitch,
 } from '@snui/vue-web';
+import DialogStage from './DialogStage.vue';
 import type {
   WebOverviewGroup,
   WebOverviewItem,
@@ -205,20 +205,6 @@ function onKeydown(event: KeyboardEvent): void {
 onMounted(() => document.addEventListener('keydown', onKeydown));
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
 
-/* ── 手动挂载兜底 ──
- * vitepress 的 Suspense 管线对深层 fragment 新插入子树有 DOM 提交缺失
- * （vnode el 创建了但从未 insert）。onMounted 后手动把根元素挂到 body，
- * 等价于自管 Teleport；卸载时移除，避免残留。 */
-const rootRef = ref<HTMLElement | null>(null);
-onMounted(() => {
-  if (rootRef.value && !rootRef.value.isConnected) {
-    document.body.appendChild(rootRef.value);
-  }
-});
-onBeforeUnmount(() => {
-  rootRef.value?.remove();
-});
-
 /** 面板控件绑定（switch/select/number/text 的双向辅助）。 */
 function bindProp(row: WebOverviewPropRow, control: PropControl): PropValue | undefined {
   if (liveValues[row.name] === undefined) {
@@ -236,11 +222,17 @@ const propOptionsOf = optionsOf;
 </script>
 
 <template>
-  <!-- 由父级 v-if 条件挂载整个组件；本模板始终渲染弹窗本体。
-       不用 Teleport：vitepress Suspense 管线下 body 目标提交异常 -->
-  <div ref="rootRef" class="sn-webov-dialog" role="dialog" aria-modal="true" :aria-label="nameOf">
-      <div class="sn-webov-dialog__mask" @click="emit('close')" />
-      <div class="sn-webov-dialog__panel" :class="{ 'sn-webov-dialog__panel--dark': isDark }">
+  <!-- 弹窗外壳 = DialogStage（docs 站遮罩壳：Teleport to body / Esc / mask
+       click，组件库 SnDialog 的 modal chrome）+ SnDialog 卡片本体。
+       SnDialog 是 @snui/vue-web 的真组件 —— 由父级 v-if 条件挂载本组件。 -->
+  <DialogStage :show="true" @close="emit('close')">
+    <SnDialog
+      class="sn-webov-dialog"
+      :title="nameOf"
+      :bordered="false"
+      @close="emit('close')"
+    >
+      <div class="sn-webov-dialog__body" :class="{ 'sn-webov-dialog__body--dark': isDark }">
         <!-- ── 左舞台 ── -->
         <div class="sn-webov-dialog__stage">
           <span class="sn-webov-dialog__num">
@@ -414,24 +406,17 @@ const propOptionsOf = optionsOf;
           </div>
         </div>
       </div>
-    </div>
+    </SnDialog>
+  </DialogStage>
 </template>
 
 <style scoped>
-/* 弹窗外壳：遮罩 + 双列面板（dawnuix z-panel） */
+/* SnDialog 卡片内的双列内容；遮罩 / 居中 / Esc / mask-click 由 DialogStage 承担。
+   面板/舞台配色全部走主题变量（浅深各一套），不硬编码黑。 */
 .sn-webov-dialog {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: rgb(8 8 8 / 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  width: min(980px, 92vw);
 }
-.sn-webov-dialog__panel {
-  /* 面板/舞台配色全部走主题变量（浅深各一套），不硬编码黑 */
+.sn-webov-dialog__body {
   --snwd-bg: #ffffff;
   --snwd-fg: #0d0d0d;
   --snwd-fg2: #555555;
@@ -447,17 +432,9 @@ const propOptionsOf = optionsOf;
   --snwd-stage-line: #dcdcdc;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  width: min(980px, 100%);
-  max-height: min(680px, 100%);
-  overflow: hidden;
-  border-radius: 24px;
-  background: var(--snwd-bg);
   color: var(--snwd-fg);
-  box-shadow:
-    0 0 0 1px var(--snwd-line2),
-    0 40px 100px -20px rgb(0 0 0 / 0.6);
 }
-.sn-webov-dialog__panel--dark {
+.sn-webov-dialog__body--dark {
   --snwd-bg: #121212;
   --snwd-fg: #f2f2f2;
   --snwd-fg2: #a6a6a6;
@@ -471,9 +448,6 @@ const propOptionsOf = optionsOf;
   --snwd-stage-chip: #1c1c1c;
   --snwd-stage-chip-fg: #cfcfcf;
   --snwd-stage-line: #1c1c1c;
-  box-shadow:
-    0 0 0 1px var(--snwd-line2),
-    0 40px 100px -20px rgb(0 0 0 / 0.8);
 }
 
 /* ── 左舞台 ── */
@@ -748,9 +722,8 @@ const propOptionsOf = optionsOf;
 
 /* ── 响应式：窄屏单列 ── */
 @media (max-width: 760px) {
-  .sn-webov-dialog__panel {
+  .sn-webov-dialog__body {
     grid-template-columns: minmax(0, 1fr);
-    max-height: 100%;
   }
   .sn-webov-dialog__stage {
     min-height: 300px;

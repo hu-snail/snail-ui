@@ -62,11 +62,6 @@ function registerCover(slug: string, el: unknown): void {
   }
 }
 
-/** 封面内 demo 点击不冒泡到磁贴（demo 本身保持可交互）。 */
-function stopDemoEvent(event: Event): void {
-  event.stopPropagation();
-}
-
 const { lang, isDark } = useData();
 const isEn = computed(() => lang.value === 'en-US');
 
@@ -206,7 +201,9 @@ onBeforeUnmount(() => {
     <p class="sn-webov__count">{{ shown.length }} {{ t.countSuffix }}</p>
     <div class="sn-webov__grid">
       <div v-for="item in shown" :key="item.slug" class="sn-webov__tile">
-        <!-- 封面：点击空白处打开试玩弹窗；内嵌 demo 保持可交互（事件不冒泡） -->
+        <!-- 封面：点击任意处打开试玩弹窗（dawnuix 式 —— 磁贴内 demo 只做
+             hover 预览，真实交互在弹窗舞台里；此前对 demo 做 capture 拦截
+             导致点击 demo 区域永远到不了封面 click，弹窗"打不开"） -->
         <div
           :ref="(el) => registerCover(item.slug, el)"
           class="sn-webov__tile-cover"
@@ -215,14 +212,9 @@ onBeforeUnmount(() => {
           @click="openDialog(item)"
         >
           <span class="sn-webov__tile-no">{{ tileNo(item) }}</span>
-          <!-- 真实渲染的单个场景 demo（自动缩放铺满，可交互）；无 demo 时 monogram -->
+          <!-- 真实渲染的单个场景 demo（自动缩放铺满）；无 demo 时 monogram -->
           <ClientOnly v-if="coverOf(item)">
-            <div
-              class="sn-webov__tile-demo"
-              @click.capture="stopDemoEvent"
-              @keydown.capture="stopDemoEvent"
-              @pointerdown.capture="stopDemoEvent"
-            >
+            <div class="sn-webov__tile-demo">
               <component :is="coverOf(item)" />
             </div>
             <template #fallback>
@@ -409,13 +401,16 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 /* 真实 demo 以设计尺寸创作，经 --snw-z（ResizeObserver 逐卡计算）整体
- * 缩放铺满封面；demo 内部保持可交互，交互事件不冒泡开弹窗。 */
+ * 缩放铺满封面。用 transform: scale 而不是 zoom：zoom 在 Chrome 的真实
+ * 点击命中测试上有坐标偏差（elementFromPoint 命中但 OS 点击吞掉），
+ * transform 的命中测试是可靠的。 */
 .sn-webov__tile-demo {
   width: 240px;
   height: 180px;
   display: grid;
   place-items: center;
-  zoom: var(--snw-z, 0.7);
+  transform: scale(var(--snw-z, 0.7));
+  transform-origin: center;
 }
 .sn-webov__tile-mono {
   font-family: var(--snw-mono);
