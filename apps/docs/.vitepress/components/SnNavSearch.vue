@@ -195,6 +195,13 @@ function resetAndCollapse(): void {
   animateTo(SHUT);
 }
 
+/** 清除按钮：清空查询但保持展开态（面板随空词自动收起），焦点回字段。 */
+function clearQuery(): void {
+  value.value = '';
+  panelOpen.value = false;
+  field.value?.focus();
+}
+
 function onDocPointerDown(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (!root.value || (target && root.value.contains(target))) return;
@@ -231,7 +238,12 @@ onBeforeUnmount(() => {
     :class="{ 'sn-seek--dark': isDark }"
     :style="{ width: `${width}px` }"
   >
-    <div class="sn-seek__skin" :data-open="open" :data-press="press">
+    <div
+      class="sn-seek__skin"
+      :data-open="open"
+      :data-press="press"
+      :data-clear="open && !!value.trim()"
+    >
       <!-- 透镜：固定在左 inset，圆态居中 / 展开态即字段 padding -->
       <svg class="sn-seek__lens" viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="7.6" cy="7.6" r="5.4" />
@@ -253,6 +265,21 @@ onBeforeUnmount(() => {
         @focus="onFieldFocus"
         @keydown="onKeydown"
       />
+      <!-- 清除按钮：展开态且有内容时出现；点击清空查询并回焦字段。
+           filter 模式靠它清词（外部点击不清空），search 模式收起面板。 -->
+      <button
+        v-if="open && value.trim()"
+        type="button"
+        class="sn-seek__clear"
+        :aria-label="isDark ? 'Clear search' : '清除搜索'"
+        @pointerdown.prevent
+        @click="clearQuery"
+      >
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="6" />
+          <path d="M4.8 4.8 L9.2 9.2 M9.2 4.8 L4.8 9.2" />
+        </svg>
+      </button>
       <!-- 展开前唯一的点击入口；展开后由字段自身接管 -->
       <button
         v-if="!open"
@@ -376,6 +403,46 @@ onBeforeUnmount(() => {
 }
 .sn-seek__field::placeholder {
   color: var(--sn-web-color-text-placeholder, var(--vp-c-text-3));
+}
+
+/* ── 清除按钮：右缘小圆徽，随字段揭示进度淡入 ── */
+.sn-seek__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  opacity: calc(v-bind(say) * 1);
+  transition:
+    background 160ms ease,
+    opacity 160ms ease;
+}
+.sn-seek__clear svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--sn-web-color-text-tertiary, var(--vp-c-text-3));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 160ms ease;
+}
+.sn-seek__clear:hover {
+  background: color-mix(in srgb, var(--sn-web-color-text-tertiary, var(--vp-c-text-3)) 18%, transparent);
+}
+.sn-seek__clear:hover svg {
+  stroke: var(--sn-web-color-text-primary, var(--vp-c-text-1));
+}
+/* 有清除按钮时字段右侧留出按钮位 */
+.sn-seek__skin[data-clear='true'] .sn-seek__field {
+  right: 26px;
 }
 
 .sn-seek__panel-anchor {
