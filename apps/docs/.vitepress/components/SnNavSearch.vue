@@ -177,7 +177,9 @@ function onPanelClose(): void {
 }
 
 /** 点击字段外收起（面板点击会先 blur，由 panelOpen 延迟避免误收起）。 */
-function away(): void {
+function away(event?: FocusEvent): void {
+  // 焦点移进搜索框内部（点清除按钮等）不算「离开」，不收起。
+  if (event?.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget)) return;
   // 有查询时保持展开（结果面板需要停留在屏幕上供选择）。
   if (value.value.trim()) return;
   open.value = false;
@@ -261,20 +263,20 @@ onBeforeUnmount(() => {
         :aria-controls="mode === 'search' ? 'sn-search-panel' : undefined"
         :tabindex="open ? 0 : -1"
         @input="value = ($event.target as HTMLInputElement).value"
-        @blur="away"
+        @blur="away($event)"
         @focus="onFieldFocus"
         @keydown="onKeydown"
       />
       <!-- 清除按钮：展开态且有内容时出现；点击清空查询并回焦字段。
-           filter 模式靠它清词（外部点击不清空），search 模式收起面板。
-           mousedown.prevent 阻止焦点转移（防 blur），click 正常触发 ——
-           不能用 pointerdown.prevent：Chromium 会连同 click 一起吞掉。 -->
+           点击路径上不用任何 preventDefault —— WebKit（Safari/WKWebView）
+           在 mousedown 被阻止时会连带吞掉 click（Chromium 不会），修饰符
+           方案跨引擎不可靠。焦点转移交给 away() 的 relatedTarget 判定：
+           按钮在 root 内，字段 blur 不收起；清除后焦点显式回字段。 -->
       <button
         v-if="open && value.trim()"
         type="button"
         class="sn-seek__clear"
         :aria-label="isDark ? 'Clear search' : '清除搜索'"
-        @mousedown.prevent
         @click="clearQuery"
       >
         <svg viewBox="0 0 14 14" aria-hidden="true">
