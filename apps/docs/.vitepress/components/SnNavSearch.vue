@@ -266,18 +266,19 @@ onBeforeUnmount(() => {
         @keydown="onKeydown"
       />
       <!-- 清除按钮：展开态且有内容时出现；点击清空查询并回焦字段。
-           filter 模式靠它清词（外部点击不清空），search 模式收起面板。 -->
+           filter 模式靠它清词（外部点击不清空），search 模式收起面板。
+           mousedown.prevent 阻止焦点转移（防 blur），click 正常触发 ——
+           不能用 pointerdown.prevent：Chromium 会连同 click 一起吞掉。 -->
       <button
         v-if="open && value.trim()"
         type="button"
         class="sn-seek__clear"
         :aria-label="isDark ? 'Clear search' : '清除搜索'"
-        @pointerdown.prevent
+        @mousedown.prevent
         @click="clearQuery"
       >
         <svg viewBox="0 0 14 14" aria-hidden="true">
-          <circle cx="7" cy="7" r="6" />
-          <path d="M4.8 4.8 L9.2 9.2 M9.2 4.8 L4.8 9.2" />
+          <path d="M4.4 4.4 L9.6 9.6 M9.6 4.4 L4.4 9.6" />
         </svg>
       </button>
       <!-- 展开前唯一的点击入口；展开后由字段自身接管 -->
@@ -405,7 +406,7 @@ onBeforeUnmount(() => {
   color: var(--sn-web-color-text-placeholder, var(--vp-c-text-3));
 }
 
-/* ── 清除按钮：右缘小圆徽，随字段揭示进度淡入 ── */
+/* ── 清除按钮：右缘裸 × 图标，hover 才浮现圆形底 ── */
 .sn-seek__clear {
   position: absolute;
   right: 8px;
@@ -426,8 +427,8 @@ onBeforeUnmount(() => {
     opacity 160ms ease;
 }
 .sn-seek__clear svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   fill: none;
   stroke: var(--sn-web-color-text-tertiary, var(--vp-c-text-3));
   stroke-width: 1.5;
