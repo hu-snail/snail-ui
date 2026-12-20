@@ -198,6 +198,10 @@ function resetAndCollapse(): void {
 function onDocPointerDown(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (!root.value || (target && root.value.contains(target))) return;
+  // filter 模式：有查询时保留过滤词 —— 点击磁贴/页面其它位置打开组件后
+  // 过滤态不丢（与 away() 的 blur 规则一致）；清空靠 Esc。search 模式
+  // 保持原行为：外部按下即重置收起。
+  if (props.mode === 'filter' && value.value.trim()) return;
   resetAndCollapse();
   // 输入框此刻可能仍持有焦点（capture 阶段早于浏览器换焦点），显式失焦，
   // 避免「已收起却仍在输入态」的中间态。

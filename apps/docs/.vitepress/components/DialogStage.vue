@@ -15,7 +15,9 @@
  *   - A full-viewport mask painted with the same token chain the drawer uses
  *     (`--sn-web-color-background-overlay`, 45% black).
  *   - Centred panel, `Esc` + mask-click to close, `<html>` scroll lock.
- *   - `z-index` above the VitePress nav (VitePress uses ≤ 100 locally).
+ *   - `z-index` above the VitePress nav (≤ 61 locally) but below the
+ *     component popup layers (teleported menus default to 100–1000), so
+ *     selects / color-pickers inside the dialog stay on top of the mask.
  *
  * Not modelled (matches the library's current gap, same as SnDrawer):
  * focus trapping. It is called out in the component docs, not faked here.
@@ -37,7 +39,9 @@ interface Props {
   maskClosable?: boolean;
   /** Teleport target. Defaults to `body`. */
   to?: string;
-  /** Stacking order. Sits above the VitePress nav by default. */
+  /** Stacking order. Above the VitePress nav (≤ 61), below component
+   * popup layers (select/cascader/color-picker menus default to 1000,
+   * auto-complete/mention to 100) so teleported dropdowns stay usable. */
   zIndex?: number;
 }
 
@@ -46,7 +50,7 @@ const props = withDefaults(defineProps<Props>(), {
   closeOnEsc: true,
   maskClosable: true,
   to: 'body',
-  zIndex: 2000,
+  zIndex: 70,
 });
 
 const emit = defineEmits<{
