@@ -268,15 +268,18 @@ onBeforeUnmount(() => {
         @keydown="onKeydown"
       />
       <!-- 清除按钮：展开态且有内容时出现；点击清空查询并回焦字段。
-           点击路径上不用任何 preventDefault —— WebKit（Safari/WKWebView）
-           在 mousedown 被阻止时会连带吞掉 click（Chromium 不会），修饰符
-           方案跨引擎不可靠。焦点转移交给 away() 的 relatedTarget 判定：
-           按钮在 root 内，字段 blur 不收起；清除后焦点显式回字段。 -->
+           动作绑在 pointerdown 本身 + .prevent —— 这是跨引擎唯一稳的绑法：
+           Chromium 会吞掉被 prevent 的 pointerdown 之后的兼容鼠标链（含
+           click），WebKit 会吞掉被 prevent 的 mousedown 之后的 click，把
+           动作放在 click 上两条路各死一种引擎；而 pointerdown 是任何真实
+           按下都必达的第一个事件，动作在它身上就不存在被吞的环节。
+           .prevent 保住字段焦点（不触发 blur/away）。click 兜键盘 Enter。 -->
       <button
         v-if="open && value.trim()"
         type="button"
         class="sn-seek__clear"
         :aria-label="isDark ? 'Clear search' : '清除搜索'"
+        @pointerdown.prevent="clearQuery"
         @click="clearQuery"
       >
         <svg viewBox="0 0 14 14" aria-hidden="true">
