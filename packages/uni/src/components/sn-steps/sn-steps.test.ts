@@ -675,7 +675,10 @@ describe('sn-steps', () => {
         ])
       ).find('.sn-icon');
       expect(icon.attributes('style')).toContain('color: var(--sn-mp-color-feedback-danger)');
-      expect(icon.find('svg').attributes('stroke')).toBe('var(--sn-mp-color-feedback-danger)');
+      // FB-023 follow-up (9532ca5b): inline <svg> attributes cannot hold
+      // var(), so the icon resolves the token through the theme literal
+      // table — the stroke paints the concrete danger hue.
+      expect(icon.find('svg').attributes('stroke')).toBe('#ef4444');
     });
   });
 });

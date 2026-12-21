@@ -17,7 +17,7 @@ import SnAvatar from '../sn-avatar/sn-avatar.vue';
 import { resolveGeometry } from './sn-avatar-group-geometry';
 import { describe, it, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
-import { h } from 'vue';
+import { h, nextTick } from 'vue';
 import SnAvatarGroup from './sn-avatar-group.vue';
 import SnAvatar from '../sn-avatar/sn-avatar.vue';
 
@@ -26,10 +26,27 @@ function avatarSlot(count: number) {
   return () => Array.from({ length: count }, (_, index) => h(SnAvatar, { text: `A${index + 1}` }));
 }
 
+/**
+ * The fold geometry derives from the member registry, and avatars register
+ * in a microtask after the group's first render (see sn-avatar-group.vue's
+ * registryVersion notes). Flush the scheduling chain before asserting.
+ */
+async function mountAndFlush(mountOptions: Parameters<typeof mount>) {
+  const wrapper = mount(...mountOptions);
+  for (let i = 0; i < 4; i++) await nextTick();
+  return wrapper;
+}
+
 describe('sn-avatar-group', () => {
-  it('renders every slotted avatar', () => {
-    const wrapper = mount(SnAvatarGroup, { slots: { default: avatarSlot(4) } });
-    expect(wrapper.findAll('.sn-avatar')).toHaveLength(4);
+  it('renders every slotted avatar', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { slots: { default: avatarSlot(4) } },
+    ]);
+    // The collapse bubble is permanently mounted (hidden without a limit),
+    // so the node count is members + 1; the hidden-bubble behaviour itself
+    // is pinned by the no-max-count test below.
+    expect(wrapper.findAll('.sn-avatar')).toHaveLength(5);
     expect(wrapper.text()).toContain('A4');
   });
 
@@ -68,9 +85,16 @@ describe('sn-avatar-group', () => {
     // The compensation padding is rpx too — pinned in the geometry tests.
   });
 
-  it('renders no bubble and does not clip without a max-count', () => {
-    const wrapper = mount(SnAvatarGroup, { slots: { default: avatarSlot(5) } });
-    expect(wrapper.find('.sn-avatar-group__collapse').exists()).toBe(false);
+  it('renders no bubble and does not clip without a max-count', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { slots: { default: avatarSlot(5) } },
+    ]);
+    // The bubble is permanently mounted (v-show) — the fold identity counts
+    // it as its own registration; without a limit it just stays display:none.
+    const bubble = wrapper.find('.sn-avatar-group__collapse');
+    expect(bubble.exists()).toBe(true);
+    expect(bubble.element.style.display).toBe('none');
     // uni-app x views clip content by DEFAULT (overflow hidden on App AND
     // web) - the windowless clip must opt OUT explicitly, or member 1's
     // pulled edge is shaved by the clip's own box.
@@ -79,14 +103,15 @@ describe('sn-avatar-group', () => {
     );
   });
 
-  it('collapses the stack and clips the overflow past max-count', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 3 },
-      slots: { default: avatarSlot(5) },
-    });
+  it('collapses the stack and clips the overflow past max-count', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 3 }, slots: { default: avatarSlot(5) } },
+    ]);
     // max-count 3 = 2 avatars + 1 bubble → 3 hidden of 5.
     const bubble = wrapper.find('.sn-avatar-group__collapse');
     expect(bubble.exists()).toBe(true);
+    expect(bubble.element.style.display).not.toBe('none');
     expect(bubble.text()).toBe('+3');
 
     // happy-dom drops rpx lengths; the numbers are pinned in the geometry tests.
@@ -94,63 +119,69 @@ describe('sn-avatar-group', () => {
     expect(clipStyle).toContain('overflow: hidden');
   });
 
-  it('sizes the clip window by height in vertical mode', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 3, vertical: true },
-      slots: { default: avatarSlot(5) },
-    });
+  it('sizes the clip window by height in vertical mode', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 3, vertical: true }, slots: { default: avatarSlot(5) } },
+    ]);
     const clipStyle = wrapper.find('.sn-avatar-group__clip').attributes('style') ?? '';
     expect(clipStyle).toContain('overflow: hidden');
   });
 
-  it('keeps every avatar visible when the slot fits the limit', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 3 },
-      slots: { default: avatarSlot(3) },
-    });
-    expect(wrapper.find('.sn-avatar-group__collapse').exists()).toBe(false);
-    expect(wrapper.findAll('.sn-avatar')).toHaveLength(3);
+  it('keeps every avatar visible when the slot fits the limit', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 3 }, slots: { default: avatarSlot(3) } },
+    ]);
+    // The bubble stays hidden: total (3) does not exceed the limit (3).
+    expect(wrapper.find('.sn-avatar-group__collapse').element.style.display).toBe('none');
+    expect(wrapper.findAll('.sn-avatar')).toHaveLength(4); // 3 members + bubble
   });
 
-  it('prefers collapse-avatar over the derived count', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 2, collapseAvatar: 'B+1' },
-      slots: { default: avatarSlot(4) },
-    });
+  it('prefers collapse-avatar over the derived count', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 2, collapseAvatar: 'B+1' }, slots: { default: avatarSlot(4) } },
+    ]);
     expect(wrapper.find('.sn-avatar-group__collapse').text()).toBe('B+1');
   });
 
-  it('skips the limit when the size cannot be measured', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 2, size: '20%' },
-      slots: { default: avatarSlot(4) },
-    });
-    expect(wrapper.find('.sn-avatar-group__collapse').exists()).toBe(false);
+  it('skips the limit when the size cannot be measured', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 2, size: '20%' }, slots: { default: avatarSlot(4) } },
+    ]);
+    // An unmeasurable size cannot host a clip window: the limit is dropped
+    // entirely and the bubble stays hidden.
+    expect(wrapper.find('.sn-avatar-group__collapse').element.style.display).toBe('none');
     // Windowless clip opts out of the uni-app x default clip (see above).
     expect(wrapper.find('.sn-avatar-group__clip').attributes('style')).toBe(
       'overflow: visible;',
     );
-    expect(wrapper.findAll('.sn-avatar')).toHaveLength(4);
+    expect(wrapper.findAll('.sn-avatar')).toHaveLength(5); // 4 members + bubble
   });
 
-  it('ignores a non-positive max-count', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 0 },
-      slots: { default: avatarSlot(3) },
-    });
-    expect(wrapper.find('.sn-avatar-group__collapse').exists()).toBe(false);
-    expect(wrapper.findAll('.sn-avatar')).toHaveLength(3);
+  it('ignores a non-positive max-count', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      { props: { maxCount: 0 }, slots: { default: avatarSlot(3) } },
+    ]);
+    expect(wrapper.find('.sn-avatar-group__collapse').element.style.display).toBe('none');
+    expect(wrapper.findAll('.sn-avatar')).toHaveLength(4); // 3 members + bubble
   });
 
-  it('counts a wrapper element’s children, not the wrapper', () => {
-    const wrapper = mount(SnAvatarGroup, {
-      props: { maxCount: 2 },
-      slots: {
-        default: () => h('view', [h(SnAvatar, { text: 'A1' }), h(SnAvatar, { text: 'A2' })]),
+  it('counts a wrapper element’s children, not the wrapper', async () => {
+    const wrapper = await mountAndFlush([
+      SnAvatarGroup,
+      {
+        props: { maxCount: 2 },
+        slots: {
+          default: () => h('view', [h(SnAvatar, { text: 'A1' }), h(SnAvatar, { text: 'A2' })]),
+        },
       },
-    });
-    // 2 avatars inside one wrapper = exactly max-count → no collapse.
-    expect(wrapper.find('.sn-avatar-group__collapse').exists()).toBe(false);
+    ]);
+    // 2 avatars inside one wrapper = exactly max-count → bubble hidden.
+    expect(wrapper.find('.sn-avatar-group__collapse').element.style.display).toBe('none');
   });
 
   describe('group-wide size and shape', () => {
