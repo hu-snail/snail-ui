@@ -65,10 +65,10 @@ describe('transformCss (component mode)', () => {
       '}\n';
     const r = transformCss(css, 'component', FILE);
     expect(r.css).toContain(
-      'border-top-width: var(--snx-t-border-top-width, 2rpx);',
+      'border-top-width: var(--snx-t-border-top-width, var(--snx-t-border-width, 2rpx));',
     );
     expect(r.css).toContain(
-      'border-top-color: var(--snx-t-border-top-color, var(--sn-mp-color-border-subtle));',
+      'border-top-color: var(--snx-t-border-top-color, var(--snx-t-border-color, var(--sn-mp-color-border-subtle)));',
     );
   });
 
@@ -117,6 +117,50 @@ describe('transformCss (component mode)', () => {
     expect(r.issues).toHaveLength(0);
   });
 
+  it('should fill border side slots from a full shorthand set by a sibling context', () => {
+    // Bug (real-world, input-number primary minus): the theme context sets the
+    // plain `border` shorthand while the doodle skin overrides only
+    // `border-left`. The skin's flatten appends the left longhand (fallback 0)
+    // AFTER the shorthand on the base rule, so the left border vanished in the
+    // primary theme. Every context that sets the full shorthand must also fill
+    // the side slots it does not set explicitly.
+    const css =
+      '.primary .minus {\n' +
+      '  border: 2rpx solid currentColor;\n' +
+      '}\n' +
+      '.skin .minus {\n' +
+      '  border-left-width: 4rpx;\n' +
+      '  border-left-style: solid;\n' +
+      '  border-left-color: var(--sn-mp-color-text-primary);\n' +
+      '}\n';
+    const r = transformCss(css, 'component', FILE);
+    expect(r.css).toContain('--snx-minus-border-width: 2rpx;');
+    // The side slot chains to the full-border var; when the skin context is
+    // off the left resolves to the primary shorthand instead of 0.
+    expect(r.css).toContain(
+      'border-left-width: var(--snx-minus-border-left-width, var(--snx-minus-border-width, 0));',
+    );
+    expect(r.css).toContain(
+      'border-left-style: var(--snx-minus-border-left-style, var(--snx-minus-border-style, none));',
+    );
+    expect(r.css).toContain(
+      'border-left-color: var(--snx-minus-border-left-color, var(--snx-minus-border-color, transparent))',
+    );
+    expect(r.issues).toHaveLength(0);
+  });
+
+  it('should not map a non-uniform border-width shorthand onto one side', () => {
+    const css =
+      '.primary .minus {\n' +
+      '  border-width: 1rpx 2rpx;\n' +
+      '}\n' +
+      '.skin .minus {\n' +
+      '  border-left-width: 4rpx;\n' +
+      '}\n';
+    const r = transformCss(css, 'component', FILE);
+    expect(r.css).not.toContain('--snx-minus-border-left-width: 1rpx 2rpx;');
+  });
+
   it('should expand a border-radius shorthand in a descendant rule into per-corner vars', () => {
     // Bug (real-world, dialog panel): the round+center theme rule declared the
     // `border-radius` shorthand while the round+bottom rule declared per-corner
@@ -137,12 +181,8 @@ describe('transformCss (component mode)', () => {
     expect(r.css).not.toContain('border-radius: var(--snx-');
     expect(r.css).toContain('--snx-t-border-top-left-radius: var(--sn-mp-radius-xl);');
     expect(r.css).toContain('--snx-t-border-bottom-right-radius: var(--sn-mp-radius-xl);');
-    expect(r.css).toContain(
-      'border-top-left-radius: var(--snx-t-border-top-left-radius)',
-    );
-    expect(r.css).toContain(
-      'border-bottom-right-radius: var(--snx-t-border-bottom-right-radius)',
-    );
+    expect(r.css).toContain('border-top-left-radius: var(--snx-t-border-top-left-radius)');
+    expect(r.css).toContain('border-bottom-right-radius: var(--snx-t-border-bottom-right-radius)');
     expect(r.issues).toHaveLength(0);
   });
 
@@ -162,18 +202,12 @@ describe('transformCss (component mode)', () => {
       '  border-radius: 0 var(--sn-mp-radius-full) var(--sn-mp-radius-full) 0;\n' +
       '}\n';
     const r = transformCss(css, 'component', FILE);
-    expect(r.css).toContain(
-      '--snx-minus-border-top-left-radius: var(--sn-mp-radius-full);',
-    );
+    expect(r.css).toContain('--snx-minus-border-top-left-radius: var(--sn-mp-radius-full);');
     expect(r.css).toContain('--snx-minus-border-top-right-radius: 0;');
     expect(r.css).toContain('--snx-minus-border-bottom-right-radius: 0;');
-    expect(r.css).toContain(
-      '--snx-minus-border-bottom-left-radius: var(--sn-mp-radius-full);',
-    );
+    expect(r.css).toContain('--snx-minus-border-bottom-left-radius: var(--sn-mp-radius-full);');
     expect(r.css).toContain('--snx-plus-border-top-left-radius: 0;');
-    expect(r.css).toContain(
-      '--snx-plus-border-top-right-radius: var(--sn-mp-radius-full);',
-    );
+    expect(r.css).toContain('--snx-plus-border-top-right-radius: var(--sn-mp-radius-full);');
     expect(r.css).toContain('--snx-plus-border-bottom-right-radius: var(--sn-mp-radius-full)');
     expect(r.css).toContain('--snx-plus-border-bottom-left-radius: 0');
     // No corner slot may carry a multi-value or elliptical expansion.
@@ -237,7 +271,8 @@ describe('transformCss (component mode)', () => {
   });
 
   it('should extract the animation name from a full animation shorthand flatten', () => {
-    const css = '.t {\n  color: red;\n}\n.spinning .t {\n  animation: sn-spin 5s linear infinite;\n}\n';
+    const css =
+      '.t {\n  color: red;\n}\n.spinning .t {\n  animation: sn-spin 5s linear infinite;\n}\n';
     const r = transformCss(css, 'component', FILE);
     expect(r.css).toContain('--snx-t-animation-name: sn-spin');
     expect(r.css).toContain('animation-name: var(--snx-t-animation-name)');
@@ -280,8 +315,7 @@ describe('transformCss (component mode)', () => {
   });
 
   it('should inject flex-direction: row into flex containers relying on the W3C default', () => {
-    const css =
-      '.row {\n  display: flex;\n  gap: 8px;\n}\n.inline {\n  display: inline-flex;\n}\n';
+    const css = '.row {\n  display: flex;\n  gap: 8px;\n}\n.inline {\n  display: inline-flex;\n}\n';
     const r = transformCss(css, 'component', FILE);
     expect(r.css).toContain('.row {\n  display: flex;\n  gap: 8px;\n  flex-direction: row;');
     expect(r.css).toContain('.inline {\n  display: inline-flex;\n  flex-direction: row;');
