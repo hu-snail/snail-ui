@@ -54,22 +54,30 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-theme',
       title: 'Theme (theme)',
-      blurb: 'default / primary / outline-split / outline + circle pill with circular buttons (buttonColor for themable circles).',
+      blurb:
+        'default / primary / outline-split / outline + circle pill with circular buttons (buttonColor for themable circles).',
     },
     {
       name: 'input-number-mp-round',
       title: 'Rounded (round)',
-      blurb: 'round pill shape.',
+      blurb: 'Pill-shaped steppers across the default / outline / primary themes.',
+    },
+    {
+      name: 'input-number-mp-size',
+      title: 'Size (size)',
+      blurb:
+        'Five presets (mini / tiny / small / medium / large); actions, field, font and glyph scale together.',
     },
     {
       name: 'input-number-mp-long-press',
       title: 'Long-press repeat (longPress)',
-      blurb: 'longPress keeps stepping while held.',
+      blurb: 'longPress keeps stepping while held; step sets the stride.',
     },
     {
       name: 'input-number-mp-animation',
       title: 'Rolling number animation (animation)',
-      blurb: 'animation rolls the field text up on increase and down on decrease for every committed change.',
+      blurb:
+        'animation rolls the field text up on increase and down on decrease — the same roll layer across default / primary / circle / outline.',
     },
     {
       name: 'input-number-mp-disabled',
@@ -86,17 +94,18 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-step-strictly',
       title: 'Step snapping (stepStrictly)',
-      blurb: 'stepStrictly snaps every value onto the step grid.',
+      blurb:
+        'stepStrictly snaps values onto the step grid — integer and decimal steps, with bounds correction.',
     },
     {
       name: 'input-number-mp-allow-null',
       title: 'Nullable input (allowNull)',
-      blurb: 'allowNull + placeholder: the field may stay empty.',
+      blurb: 'allowNull + placeholder: the field may stay empty; inputWidth widens it.',
     },
     {
       name: 'input-number-mp-before-change',
       title: 'Commit veto (beforeChange)',
-      blurb: 'beforeChange veto.',
+      blurb: 'beforeChange veto — a synchronous even-only guard and a 600ms async Promise check.',
     },
     {
       name: 'input-number-mp-commit-timing',
@@ -106,7 +115,7 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-custom-class',
       title: 'Custom styling (`customClass` / `customStyle`)',
-      blurb: 'The customClass and customStyle mount points.',
+      blurb: 'The customClass and customStyle mount points, alone and combined.',
     },
   ],
   props: {
@@ -211,6 +220,12 @@ import { InputNumber } from '@snui/uni';
         type: 'InputNumberTheme',
         default: "'default'",
         desc: 'Visual theme. `circle` is AUI-additive: gray pill track with circular end buttons.',
+      },
+      {
+        name: 'size',
+        type: "'mini' | 'tiny' | 'small' | 'medium' | 'large'",
+        default: "'medium'",
+        desc: 'AUI-additive: size preset scaling actions, field, font, glyph and divider.',
       },
       { name: 'round', type: 'boolean', default: 'false', desc: 'Fully rounded action buttons.' },
       {

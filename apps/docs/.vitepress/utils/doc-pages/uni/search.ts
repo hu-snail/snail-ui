@@ -63,6 +63,11 @@ import { Search } from '@snui/uni';
   demos: [
     { name: 'search-mp-basic', title: '基础用法', blurb: 'v-model 绑定 + search 事件。' },
     {
+      name: 'search-mp-card',
+      title: '悬浮卡片搜索框（`variant="card"`）',
+      blurb: '白底圆角柔影卡片：左对齐输入 + 可选相机入口 + 分割线 + 搜索按钮。',
+    },
+    {
       name: 'search-mp-variant',
       title: '变体（`variant`：`plain` / `filled` / `light`）',
       blurb: '三种 variant：plain / filled / light。',
@@ -128,9 +133,9 @@ import { Search } from '@snui/uni';
       },
       {
         name: 'variant',
-        type: "'plain' | 'filled' | 'light'",
+        type: "'plain' | 'filled' | 'light' | 'card'",
         default: "'plain'",
-        desc: 'Visual variant: `plain` (bordered), `filled` (tinted) or `light`.',
+        desc: '`card` 为 AUI 追加的悬浮白卡（柔影 + 左对齐 + 相机 + 搜索按钮）。',
       },
       { name: 'hideCancel', type: 'boolean', default: 'false', desc: '隐藏右侧取消文案。' },
       { name: 'disabled', type: 'boolean', default: 'false', desc: '禁用，阻断所有交互事件。' },
@@ -166,6 +171,24 @@ import { Search } from '@snui/uni';
         type: 'string',
         default: "''",
         desc: 'Inline style on the root wrapper.',
+      },
+      {
+        name: 'showCamera',
+        type: 'boolean',
+        default: 'false',
+        desc: '卡片模式显示相机入口，点击触发 `camera` 事件。',
+      },
+      {
+        name: 'searchBtnText',
+        type: 'string',
+        default: "'搜索'",
+        desc: '卡片模式右侧搜索按钮文案，点击触发 `search`。',
+      },
+      {
+        name: 'hideSearchBtn',
+        type: 'boolean',
+        default: 'false',
+        desc: '隐藏卡片模式右侧搜索按钮与分割线。',
       },
     ],
   },
