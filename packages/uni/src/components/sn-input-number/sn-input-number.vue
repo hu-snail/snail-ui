@@ -28,11 +28,14 @@
  * `buttonColor` (additive) overrides the action fill on any theme and flips
  * the glyph to the on-primary color.
  *
+ * `size` (additive) scales action / field / font / glyph / divider through
+ * root custom properties; `medium` is the original 56/72/56rpx geometry.
+ *
  * `animation` (additive) rolls the field text vertically on every committed
  * change — increase rolls up, decrease rolls down. The roll is a two-slot
- * track stepped by the 56rpx field height under an `overflow: hidden`
- * viewport; a fresh track node (remount key) makes the CSS animation replay
- * on consecutive rolls.
+ * track stepped by one field height (percentage transform, so it matches every
+ * size preset) under an `overflow: hidden` viewport; a fresh track node
+ * (remount key) makes the CSS animation replay on consecutive rolls.
  *
  * Glyphs are `SnIcon` (not `::before` / `::after`): the uni-app x CSS
  * transform drops pseudo-elements, so drawing the +/- bars in CSS would leave
@@ -79,6 +82,9 @@ defineOptions({ name: 'SnInputNumber' });
 
 /** wot-ui `InputNumberTheme` + the AUI-additive `circle` (AGENTS.md §112.3a). */
 type InputNumberTheme = 'default' | 'outline' | 'outline-split' | 'primary' | 'circle';
+
+/** AUI-additive size presets, named after the web `SnInputNumber` scale. */
+type InputNumberSize = 'mini' | 'tiny' | 'small' | 'medium' | 'large';
 
 const props = withDefaults(
   defineProps<{
@@ -129,6 +135,8 @@ const props = withDefaults(
     inputType?: 'number' | 'digit';
     /** Visual theme. */
     theme?: InputNumberTheme;
+    /** Visual size preset (AUI additive; mirrors the web SnInputNumber scale). */
+    size?: InputNumberSize;
     /** Fully rounded action buttons. */
     round?: boolean;
     /** Class on the root node. */
@@ -176,6 +184,7 @@ const props = withDefaults(
     updateOnInit: true,
     inputType: 'digit',
     theme: 'default',
+    size: 'medium',
     round: false,
     customClass: '',
     customStyle: '',
@@ -494,6 +503,7 @@ onBeforeUnmount(() => {
 const rootClass = computed(() => [
   'sn-input-number',
   `sn-input-number--${props.theme}`,
+  `sn-input-number--${props.size}`,
   {
     'sn-input-number--disabled': props.disabled,
     'sn-input-number--round': props.round,
@@ -503,6 +513,22 @@ const rootClass = computed(() => [
 ]);
 
 const rootStyle = computed(() => props.customStyle || undefined);
+
+/** Glyph size follows the size preset (medium keeps the original 24rpx). */
+const iconSize = computed<string>(() => {
+  switch (props.size) {
+    case 'mini':
+      return '18rpx';
+    case 'tiny':
+      return '20rpx';
+    case 'small':
+      return '22rpx';
+    case 'large':
+      return '28rpx';
+    default:
+      return '24rpx';
+  }
+});
 
 /** Per-button inline fill — `buttonColor` overrides every theme's fill. */
 const actionStyle = computed(() => {
@@ -560,13 +586,13 @@ if (props.updateOnInit) {
       @touchcancel="onPressEnd"
     >
       <view class="sn-input-number__action-divider" aria-hidden="true" />
-      <SnIcon :icon="MinusIcon" size="24rpx" />
+      <SnIcon :icon="MinusIcon" :size="iconSize" />
     </view>
 
     <view v-if="!withoutInput" class="sn-input-number__inner">
       <input
-        v-show="roll === null"
         class="sn-input-number__field"
+        :class="{ 'sn-input-number__field--rolling': roll !== null }"
         :style="fieldWidthStyle"
         :type="inputType"
         :value="displayValue"
@@ -614,7 +640,7 @@ if (props.updateOnInit) {
       @touchcancel="onPressEnd"
     >
       <view class="sn-input-number__action-divider" aria-hidden="true" />
-      <SnIcon :icon="PlusIcon" size="24rpx" />
+      <SnIcon :icon="PlusIcon" :size="iconSize" />
     </view>
   </view>
 </template>
@@ -629,6 +655,14 @@ if (props.updateOnInit) {
  * parent that stretches its children. */
 
 .sn-input-number {
+  /* Size metrics (AUI additive `size`). One slot per dimension; the preset
+   * classes below override them. `medium` keeps the original 56/72/56rpx
+   * geometry, so the default rendering is unchanged. */
+  --sn-input-number-action-size: 56rpx;
+  --sn-input-number-field-width: 72rpx;
+  --sn-input-number-height: 56rpx;
+  --sn-input-number-font-size: var(--sn-mp-font-size-md);
+  --sn-input-number-split-divider-height: 36rpx;
   display: inline-flex;
   align-items: center;
   /* As a flex item the root would otherwise be blockified and stretched by
@@ -641,6 +675,39 @@ if (props.updateOnInit) {
   font-family: inherit;
   line-height: 1;
   user-select: none;
+}
+
+/* Size presets — mirrored by the root `sn-input-number--<size>` class. */
+.sn-input-number--mini {
+  --sn-input-number-action-size: 40rpx;
+  --sn-input-number-field-width: 48rpx;
+  --sn-input-number-height: 40rpx;
+  --sn-input-number-font-size: 22rpx;
+  --sn-input-number-split-divider-height: 24rpx;
+}
+
+.sn-input-number--tiny {
+  --sn-input-number-action-size: 44rpx;
+  --sn-input-number-field-width: 56rpx;
+  --sn-input-number-height: 44rpx;
+  --sn-input-number-font-size: 24rpx;
+  --sn-input-number-split-divider-height: 28rpx;
+}
+
+.sn-input-number--small {
+  --sn-input-number-action-size: 48rpx;
+  --sn-input-number-field-width: 64rpx;
+  --sn-input-number-height: 48rpx;
+  --sn-input-number-font-size: 26rpx;
+  --sn-input-number-split-divider-height: 32rpx;
+}
+
+.sn-input-number--large {
+  --sn-input-number-action-size: 64rpx;
+  --sn-input-number-field-width: 88rpx;
+  --sn-input-number-height: 64rpx;
+  --sn-input-number-font-size: 32rpx;
+  --sn-input-number-split-divider-height: 40rpx;
 }
 
 /* Fill and glyph color live on each segment rule, NOT on the shared
@@ -656,8 +723,8 @@ if (props.updateOnInit) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 56rpx;
-  height: 56rpx;
+  width: var(--sn-input-number-action-size);
+  height: var(--sn-input-number-action-size);
   flex: 0 0 auto;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -712,23 +779,31 @@ if (props.updateOnInit) {
    * in the compact default. */
   flex: 1 1 auto;
   box-sizing: border-box;
-  height: 56rpx;
+  height: var(--sn-input-number-height);
   padding: 0 var(--sn-mp-spacing-3);
   background-color: var(--sn-mp-color-background-soft);
 }
 
 .sn-input-number__field {
-  width: 72rpx;
-  height: 56rpx;
+  width: var(--sn-input-number-field-width);
+  height: var(--sn-input-number-height);
   box-sizing: border-box;
   border: none;
   background: transparent;
   color: var(--sn-mp-color-text-primary);
   font: inherit;
-  font-size: var(--sn-mp-font-size-md);
+  font-size: var(--sn-input-number-font-size);
   font-weight: var(--sn-mp-font-weight-medium);
   text-align: center;
-  line-height: 56rpx;
+  line-height: var(--sn-input-number-height);
+}
+
+/* Rolling: keep the field in flow and only blank its paint. `v-show` used to
+ * set `display: none`, which collapsed the field's 72rpx slot inside
+ * `__inner` for the roll's 320ms — the inline-flex root shrank (buttons moved
+ * inward) and snapped back when the layer unmounted. */
+.sn-input-number__field--rolling {
+  opacity: 0;
 }
 
 /* ── Roll animation (additive `animation`) ──────────────────────────────── */
@@ -751,8 +826,9 @@ if (props.updateOnInit) {
   animation: sn-input-number-roll-up 320ms ease forwards;
 }
 
-/* Roll-down starts from the second slot (translateY(-56rpx) shows `from`)
- * and lands on the first slot; the up direction is the mirror. */
+/* Roll-down starts from the second slot (translateY(-50%) of the two-slot
+ * track shows `from`) and lands on the first slot; the up direction is the
+ * mirror. Percentages keep the step one slot tall across every size preset. */
 .sn-input-number__roll-track--down {
   animation-name: sn-input-number-roll-down;
 }
@@ -762,13 +838,13 @@ if (props.updateOnInit) {
     transform: translateY(0);
   }
   to {
-    transform: translateY(-56rpx);
+    transform: translateY(-50%);
   }
 }
 
 @keyframes sn-input-number-roll-down {
   from {
-    transform: translateY(-56rpx);
+    transform: translateY(-50%);
   }
   to {
     transform: translateY(0);
@@ -779,10 +855,10 @@ if (props.updateOnInit) {
  * the input text sat. */
 .sn-input-number__roll-text {
   width: 100%;
-  height: 56rpx;
-  line-height: 56rpx;
+  height: var(--sn-input-number-height);
+  line-height: var(--sn-input-number-height);
   text-align: center;
-  font-size: var(--sn-mp-font-size-md);
+  font-size: var(--sn-input-number-font-size);
   font-weight: var(--sn-mp-font-weight-medium);
   color: var(--sn-mp-color-text-primary);
 }
@@ -803,14 +879,20 @@ if (props.updateOnInit) {
   display: none;
 }
 
-/* without-input: adjacent actions share one hairline instead of doubled. */
-.sn-input-number--without-input.sn-input-number--outline .sn-input-number__plus {
+/* The two actions carry the full outer border; their facing sides would draw
+ * an internal vertical hairline through the continuous box (the divider nodes
+ * are already hidden in this theme). */
+.sn-input-number--outline .sn-input-number__minus {
+  border-right: none;
+}
+
+.sn-input-number--outline .sn-input-number__plus {
   border-left: none;
 }
 
 /* outline-split: short hairline dividers, no outer box. */
 .sn-input-number--outline-split .sn-input-number__action-divider {
-  height: 36rpx;
+  height: var(--sn-input-number-split-divider-height);
   background-color: var(--sn-mp-color-border-default);
 }
 

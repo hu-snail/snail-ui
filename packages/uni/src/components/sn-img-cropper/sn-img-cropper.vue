@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * sn-img-cropper (uni-end) — image cropper with drag / zoom / rotate.
+ * sn-img-cropper (uni-end / uni-app x) — a REAL image cropper.
  *
  * Reference library: wot-ui `wd-img-cropper`
  *   (https://wot-ui.cn/component/img-cropper.html)
@@ -12,47 +12,81 @@
  *   components/sn-img-cropper/sn-img-cropper.vue
  * → auto-registered as `<sn-img-cropper>` in any .vue that uses it.
  *
- * ## Geometry, not canvas
+ * ## The crop is real (deep refactor, AUI additive)
  *
- * The crop frame, the image transform and the result are all plain numbers: the
- * image is moved by `translate`, scaled by `scale` and rotated by `rotate`
- * inside a fixed frame, and `confirm` reports the resulting transform together
- * with the source rectangle it maps to. Rasterizing would need `<canvas>` plus
- * `uni.canvasToTempFilePath`; the host does that from the reported geometry.
+ * The old component only reported geometry — it never touched a bitmap, which
+ * is why it could not "really crop". Now `confirm` rasterizes the image through
+ * `./sn-img-cropper-canvas.ts` (the 4-host canvas resolver proven in
+ * `sn-qr-code`) and returns BOTH the cropped file (`path`, a temp file path on
+ * MP / a data URL on W3C) AND its `base64`, together with the original geometry
+ * fields. `sn-img-cropper-core.ts` holds the pure geometry so preview and
+ * rasterization use the exact same transform.
  *
- * ## Documented divergences (CONTRIBUTING §2.2)
+ * When no canvas surface is available (e.g. a bare docs preview without a
+ * canvas host) rasterization rejects with a structured error, `cropError` is
+ * emitted and `confirm` still reports geometry — the cropper never throws.
  *
- *   - `export-scale` / `quality` / `file-type` are declared so a
- *     wd-img-cropper config type-checks unchanged, but they have no effect
- *     here — they only matter when rasterizing to a file, which this component
- *     does not do. The host applies them when it rasterizes the geometry
- *     reported by `confirm`.
- *   - `img-width` / `img-height` are declared for parity as the *preview* box
- *     size. A number is an rpx design value, a string is used verbatim (only
- *     `%` is meaningful upstream). They size the `<image>` inside the frame;
- *     leaving them empty keeps the current `100%` fit.
+ * ## WeChat-style layout (AUI additive)
+ *
+ * Full-bleed dark stage, a fixed crop window with rule-of-thirds grid + corner
+ * brackets, a top cancel / confirm bar, a ratio-preset row and a bottom rotate
+ * / reset toolbar — the familiar WeChat "编辑图片" screen. `shape="circle"`
+ * swaps the grid for a circular guide (avatar cropping). Per the agreed
+ * semantics the circle is a PREVIEW GUIDE ONLY: the exported bitmap stays
+ * rectangular so hosts can apply their own masking.
+ *
+ * ## Additive props (AGENTS.md §112.3a)
+ *
+ *   - `shape: 'square' | 'circle'` — circular preview guide (avatar preset).
+ *   - `ratioPresets: string[]` — the ratio chips shown above the toolbar.
+ *   - `activeRatio` is internal, seeded from `aspectRatio`; tapping a chip
+ *     emits `ratiochange` and resets the transform so the image re-fits.
  *
  * ## Gestures (CONTRIBUTING §2.5 / AGENTS.md §41)
  *
- * `@touchstart` / `@touchmove` / `@touchend` on the stage: two fingers spread to
- * zoom, one finger drags to pan. No `window.addEventListener`, no timer, no
- * async measurement — `onBeforeUnmount` only drops the gesture state.
+ * `@touchstart` / `@touchmove` / `@touchend` on the stage: two fingers spread
+ * to zoom, one finger drags to pan. No `window.addEventListener`, no timer.
+ * Once the natural image size is known (from the `<image>` load event) the pan
+ * is clamped so the image always covers the crop window.
  *
  * Per AGENTS.md §32, this component handles rendering + interaction only.
  *
  * Usage:
- *   <sn-img-cropper v-model="visible" img-src="…" aspect-ratio="1:1" @confirm="onConfirm" />
+ *   <sn-img-cropper v-model="visible" img-src="…" aspect-ratio="1:1"
+ *     shape="circle" :ratio-presets="['1:1','3:4']" @confirm="onConfirm" />
  *
  * Not responsible for:
  *   - 图片上传 — 用 sn-upload
- *   - 裁剪结果的存储 / 上传 — 由宿主处理 `confirm` 的几何
+ *   - 裁剪结果的存储 — 由宿主处理 `confirm` 的 path / base64
  */
 
-import { computed, markRaw, onBeforeUnmount, ref, watch } from 'vue';
+import {
+  computed,
+  getCurrentInstance,
+  markRaw,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue';
 import SnButton from '../sn-button/sn-button.vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import type { IconData } from '../sn-icon/sn-icon.vue';
 import SnPopup from '../sn-popup/sn-popup.vue';
+import {
+  clampPan,
+  clamped,
+  computeSourceRect,
+  frameSizeRpx,
+  legacySourceRect,
+  parseRatio,
+  ratioToString,
+  type CropNatural,
+  type CropTransform,
+} from './sn-img-cropper-core';
+import {
+  rasterizeCrop,
+  type CropRasterError,
+} from './sn-img-cropper-canvas';
 
 defineOptions({ name: 'SnImgCropper' });
 
@@ -71,9 +105,11 @@ const LONG_FRAME_SIDE = 500;
 /** Rotation step per tap of the rotate control, in degrees. */
 const ROTATE_STEP = 90;
 
+/** avatar preset — square window, show the circular guide. */
+type CropShape = 'square' | 'circle';
+
 /**
  * Rotate glyph — a circular arrow on the same 24×24 grid as the icon set.
- *
  * Declared inline (like `sn-empty`'s built-in glyph) because `sn-icon-set.ts`
  * is a shared module this component must not extend.
  */
@@ -82,18 +118,13 @@ const ROTATE_GLYPH: IconData = markRaw({
   paths: ['M21 12a9 9 0 1 1-3-6.7', 'M21 3v6h-6'],
 });
 
-/** A resolved `width:height` ratio pair. */
-interface CropRatio {
-  width: number;
-  height: number;
-}
-
 /** Gesture state captured on `touchstart`. */
 interface GestureState {
   /** Finger count at gesture start. */
   fingers: number;
   /** Pointer position at gesture start. */
   startX: number;
+  /** Pointer position at gesture start. */
   startY: number;
   /** Distance between the first two fingers at gesture start. */
   startDistance: number;
@@ -103,7 +134,12 @@ interface GestureState {
   startScale: number;
 }
 
-/** Payload of `confirm`. */
+/** `<image>` load event detail (uni reports the natural size here). */
+interface ImageLoadDetail {
+  detail?: { width?: number; height?: number };
+}
+
+/** Payload of `confirm` — geometry (back-compat) + the real cropped bitmap. */
 export interface SnImgCropperResult {
   /** Applied horizontal offset in rpx. */
   offsetX: number;
@@ -117,6 +153,20 @@ export interface SnImgCropperResult {
   source: { x: number; y: number; width: number; height: number };
   /** Frame size in rpx. */
   frame: { width: number; height: number };
+  /** Cropped image path (temp file on MP, data URL on W3C). '' on failure. */
+  path: string;
+  /** Cropped image base64 (no data: prefix). '' when unavailable/failed. */
+  base64: string;
+  /** Cropped bitmap width in device px. */
+  width: number;
+  /** Cropped bitmap height in device px. */
+  height: number;
+  /** Actual export format. */
+  fileType: 'png' | 'jpg';
+  /** Preview shape used for this crop. */
+  shape: CropShape;
+  /** Ratio used for this crop, `"width:height"`. */
+  ratio: string;
 }
 
 const props = withDefaults(
@@ -133,10 +183,6 @@ const props = withDefaults(
     disabledRotate?: boolean;
     /** Maximum zoom factor. */
     maxScale?: number;
-    /*
-     * Export props — declared for wd-img-cropper parity, inert here (see the
-     * header): the host applies them when it rasterizes `confirm`'s geometry.
-     */
     /** Export image scale factor. */
     exportScale?: number;
     /** Export image quality, 0–1. */
@@ -153,6 +199,15 @@ const props = withDefaults(
     customClass?: string;
     /** Custom inline style for the root node. */
     customStyle?: string;
+
+    /* ── AUI additive props (AGENTS.md §112.3a) ─────────────────────────── */
+
+    /** Preview shape; `circle` shows a circular avatar guide (output is still square). */
+    shape?: CropShape;
+    /** Ratio chips shown above the toolbar. Empty hides the row. */
+    ratioPresets?: string[];
+    /** Title shown in the top bar. */
+    title?: string;
   }>(),
   {
     modelValue: false,
@@ -169,6 +224,9 @@ const props = withDefaults(
     fileType: 'png',
     customClass: '',
     customStyle: '',
+    shape: 'square',
+    ratioPresets: () => ['1:1', '4:3', '9:16'],
+    title: '裁剪图片',
   },
 );
 
@@ -178,35 +236,43 @@ const emit = defineEmits<{
   (e: 'cancel'): void;
   (e: 'imgloaded', payload: { src: string }): void;
   (e: 'imgloaderror', payload: { error: unknown }): void;
+  (e: 'ratiochange', ratio: string): void;
+  (e: 'cropError', error: CropRasterError): void;
 }>();
+
+const instance = getCurrentInstance();
+/** Scope uni canvas lookups to this component on mini-programs. */
+function componentScope(): unknown {
+  return instance?.proxy ?? instance;
+}
+
+/** Unique canvas id — two croppers on one page must not collide. */
+const canvasIdValue = computed(
+  () => `sn-img-cropper-${instance?.uid ?? 0}`,
+);
+/** Template ref of the off-screen `<canvas>` (H5 / docs fallback surface). */
+const canvasEl = ref<unknown>(null);
 
 /* ── Geometry ──────────────────────────────────────────────────────────── */
 
-/** Parsed aspect ratio; a malformed string falls back to 1:1. */
-const ratio = computed<CropRatio>(() => {
-  const parts = props.aspectRatio.split(':');
-  const width = Number(parts[0]);
-  const height = Number(parts[1]);
-  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-    return { width: 1, height: 1 };
-  }
-  return { width, height };
-});
+/** Active ratio chip, seeded from `aspectRatio`. */
+const activeRatio = ref(props.aspectRatio);
+watch(
+  () => props.aspectRatio,
+  (value) => {
+    activeRatio.value = value;
+  },
+);
 
-/** Crop-frame size in rpx: a 500rpx long side, short side per the ratio. */
-const frame = computed<{ width: number; height: number }>(() => {
-  const { width, height } = ratio.value;
-  if (width >= height) {
-    return {
-      width: LONG_FRAME_SIDE,
-      height: Math.max(MIN_FRAME_SIDE, Math.round((LONG_FRAME_SIDE * height) / width)),
-    };
-  }
-  return {
-    width: Math.max(MIN_FRAME_SIDE, Math.round((LONG_FRAME_SIDE * width) / height)),
-    height: LONG_FRAME_SIDE,
-  };
-});
+/** Parsed active ratio; a malformed string falls back to 1:1. */
+const ratio = computed(() => parseRatio(activeRatio.value));
+
+/** A circular guide is always square (the exported bitmap is still square). */
+const frame = computed(() =>
+  props.shape === 'circle'
+    ? { width: LONG_FRAME_SIDE, height: LONG_FRAME_SIDE }
+    : frameSizeRpx(ratio.value, LONG_FRAME_SIDE, MIN_FRAME_SIDE),
+);
 
 /** Clamped maximum zoom. */
 const maxScaleValue = computed(() =>
@@ -225,9 +291,23 @@ const scale = ref(1);
 const rotate = ref(0);
 /** Gesture in progress; `null` at rest. */
 const gesture = ref<GestureState | null>(null);
+/** Natural image size, learned from the `<image>` load event. */
+const natural = ref<CropNatural>({ width: 0, height: 0 });
+/** Guard so a late raster callback cannot emit after unmount / a newer confirm. */
+let disposed = false;
+let confirmSeq = 0;
+
+function currentTransform(): CropTransform {
+  return {
+    offsetX: offsetX.value,
+    offsetY: offsetY.value,
+    scale: scale.value,
+    rotate: rotate.value,
+  };
+}
 
 function clampScale(value: number): number {
-  return Math.min(maxScaleValue.value, Math.max(MIN_SCALE, value));
+  return clamped(value, MIN_SCALE, maxScaleValue.value, 3);
 }
 
 /** Reset offset / scale / rotation (mirrors wd-img-cropper `resetImg`). */
@@ -250,6 +330,14 @@ function rotateByStep(): void {
   setRotate(rotate.value + ROTATE_STEP);
 }
 
+/** Select a ratio chip: update the active ratio and re-fit the image. */
+function selectRatio(value: string): void {
+  if (value === activeRatio.value) return;
+  activeRatio.value = value;
+  resetImg();
+  emit('ratiochange', value);
+}
+
 /** Reopening the layer always starts from the reset transform. */
 watch(
   () => props.modelValue,
@@ -259,8 +347,8 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  // §41: the gesture snapshot is the only state this component owns; the popup
-  // owns its animation timer and no listener is registered anywhere.
+  disposed = true;
+  confirmSeq += 1;
   gesture.value = null;
 });
 
@@ -303,8 +391,13 @@ function onTouchMove(event: TouchEvent): void {
     }
     return;
   }
-  offsetX.value = state.startOffsetX + (first.clientX - state.startX) * RPX_PER_PX;
-  offsetY.value = state.startOffsetY + (first.clientY - state.startY) * RPX_PER_PX;
+  const nextX = state.startOffsetX + (first.clientX - state.startX) * RPX_PER_PX;
+  const nextY = state.startOffsetY + (first.clientY - state.startY) * RPX_PER_PX;
+  const known =
+    natural.value.width > 0 && natural.value.height > 0 ? natural.value : null;
+  const pan = clampPan(known, frame.value, currentTransform(), nextX, nextY);
+  offsetX.value = pan.offsetX;
+  offsetY.value = pan.offsetY;
 }
 
 function onTouchEnd(): void {
@@ -315,26 +408,66 @@ function onTouchEnd(): void {
 
 /** Source rectangle the frame currently covers, in source-image pixels. */
 function sourceRect(): SnImgCropperResult['source'] {
-  // The frame covers `frame.width / scale` rpx of the image; convert rpx → px.
-  // `Math.round(-0)` is `-0`, which would leak a signed zero into the payload —
-  // `|| 0` normalises it back to plain `0`.
-  return {
-    x: Math.round(-offsetX.value / scale.value / RPX_PER_PX) || 0,
-    y: Math.round(-offsetY.value / scale.value / RPX_PER_PX) || 0,
-    width: Math.round(frame.value.width / scale.value / RPX_PER_PX),
-    height: Math.round(frame.value.height / scale.value / RPX_PER_PX),
-  };
+  if (natural.value.width > 0 && natural.value.height > 0) {
+    return computeSourceRect(natural.value, frame.value, currentTransform());
+  }
+  return legacySourceRect(frame.value, currentTransform());
 }
 
-function onConfirm(): void {
-  emit('confirm', {
-    offsetX: Math.round(offsetX.value),
-    offsetY: Math.round(offsetY.value),
-    scale: scale.value,
-    rotate: rotate.value,
+function toRasterError(error: unknown): CropRasterError {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    return error as CropRasterError;
+  }
+  return { code: 'EXPORT_FAILED', message: 'crop rasterization failed', cause: error };
+}
+
+/** Confirm: rasterize the crop, then report path + base64 + geometry. */
+async function onConfirm(): Promise<void> {
+  const transform = currentTransform();
+  const result: SnImgCropperResult = {
+    offsetX: Math.round(transform.offsetX),
+    offsetY: Math.round(transform.offsetY),
+    scale: transform.scale,
+    rotate: transform.rotate,
     source: sourceRect(),
     frame: { ...frame.value },
-  });
+    path: '',
+    base64: '',
+    width: 0,
+    height: 0,
+    fileType: props.fileType,
+    shape: props.shape,
+    ratio: ratioToString(ratio.value),
+  };
+
+  const seq = ++confirmSeq;
+  if (props.imgSrc !== '') {
+    try {
+      const raster = await rasterizeCrop({
+        src: props.imgSrc,
+        frame: frame.value,
+        transform,
+        natural: natural.value,
+        exportScale: props.exportScale,
+        canvasId: canvasIdValue.value,
+        component: componentScope(),
+        canvasEl: canvasEl.value,
+        fileType: props.fileType,
+        quality: props.quality,
+      });
+      if (disposed || seq !== confirmSeq) return;
+      result.path = raster.path;
+      result.base64 = raster.base64;
+      result.width = raster.width;
+      result.height = raster.height;
+      result.fileType = raster.fileType;
+    } catch (error) {
+      if (disposed || seq !== confirmSeq) return;
+      emit('cropError', toRasterError(error));
+    }
+  }
+
+  emit('confirm', result);
   emit('update:modelValue', false);
 }
 
@@ -342,7 +475,18 @@ function onCancel(): void {
   emit('cancel');
   emit('update:modelValue', false);
 }
-function onImgLoaded(): void {
+
+function onImgLoaded(event: Event): void {
+  const detail = (event as unknown as ImageLoadDetail).detail;
+  if (
+    detail !== undefined &&
+    typeof detail.width === 'number' &&
+    typeof detail.height === 'number' &&
+    detail.width > 0 &&
+    detail.height > 0
+  ) {
+    natural.value = { width: detail.width, height: detail.height };
+  }
   emit('imgloaded', { src: props.imgSrc });
 }
 
@@ -367,6 +511,7 @@ const PANEL_STYLE = [
 
 const rootClass = computed(() => [
   'sn-img-cropper',
+  `sn-img-cropper--${props.shape}`,
   { 'sn-img-cropper--rotate-disabled': props.disabledRotate },
   props.customClass,
 ]);
@@ -389,10 +534,7 @@ function toPreviewLength(value: number | string | undefined): string | undefined
   return typeof value === 'number' ? `${value * RPX_PER_PX}rpx` : value;
 }
 
-/**
- * Transform applied to the image inside the frame, plus the optional
- * `imgWidth` / `imgHeight` preview box (unset keeps the `100%` CSS fit).
- */
+/** CSS transform applied to the preview image inside the crop window. */
 const imageStyle = computed(() => {
   const parts = [
     `transform: translate(${offsetX.value}rpx, ${offsetY.value}rpx) scale(${scale.value}) rotate(${rotate.value}deg)`,
@@ -407,6 +549,11 @@ const imageStyle = computed(() => {
 const ariaLabel = computed(() =>
   props.imgSrc === '' ? 'image cropper' : `image cropper: ${props.imgSrc}`,
 );
+
+const isSquare = computed(() => props.shape === 'square');
+/** Non-undefined ratio list for the template (exactOptionalPropertyTypes). */
+const ratioList = computed<string[]>(() => props.ratioPresets ?? []);
+const hasRatios = computed(() => ratioList.value.length > 0);
 </script>
 
 <template>
@@ -425,6 +572,23 @@ const ariaLabel = computed(() =>
       aria-modal="true"
       :aria-label="ariaLabel"
     >
+      <!-- WeChat-style top bar -->
+      <view class="sn-img-cropper__topbar">
+        <view class="sn-img-cropper__top-action" role="button" aria-label="cancel" @tap="onCancel">
+          <text class="sn-img-cropper__top-text">{{ cancelButtonText }}</text>
+        </view>
+        <text class="sn-img-cropper__title">{{ title }}</text>
+        <view
+          class="sn-img-cropper__top-action sn-img-cropper__top-action--primary"
+          role="button"
+          aria-label="confirm"
+          @tap="onConfirm"
+        >
+          <text class="sn-img-cropper__top-text">{{ confirmButtonText }}</text>
+        </view>
+      </view>
+
+      <!-- Stage: image fills the crop window, grid / guide on top -->
       <view
         class="sn-img-cropper__stage"
         @touchstart="onTouchStart"
@@ -443,20 +607,39 @@ const ariaLabel = computed(() =>
             @error="onImgError"
           />
 
-          <view class="sn-img-cropper__grid" aria-hidden="true">
+          <!-- square: rule-of-thirds grid + corner brackets -->
+          <view v-if="isSquare" class="sn-img-cropper__grid" aria-hidden="true">
             <view class="sn-img-cropper__grid-line sn-img-cropper__grid-line--v1" />
             <view class="sn-img-cropper__grid-line sn-img-cropper__grid-line--v2" />
             <view class="sn-img-cropper__grid-line sn-img-cropper__grid-line--h1" />
             <view class="sn-img-cropper__grid-line sn-img-cropper__grid-line--h2" />
           </view>
+          <view v-if="isSquare" class="sn-img-cropper__corner sn-img-cropper__corner--tl" aria-hidden="true" />
+          <view v-if="isSquare" class="sn-img-cropper__corner sn-img-cropper__corner--tr" aria-hidden="true" />
+          <view v-if="isSquare" class="sn-img-cropper__corner sn-img-cropper__corner--bl" aria-hidden="true" />
+          <view v-if="isSquare" class="sn-img-cropper__corner sn-img-cropper__corner--br" aria-hidden="true" />
 
-          <view class="sn-img-cropper__corner sn-img-cropper__corner--tl" aria-hidden="true" />
-          <view class="sn-img-cropper__corner sn-img-cropper__corner--tr" aria-hidden="true" />
-          <view class="sn-img-cropper__corner sn-img-cropper__corner--bl" aria-hidden="true" />
-          <view class="sn-img-cropper__corner sn-img-cropper__corner--br" aria-hidden="true" />
+          <!-- circle: avatar guide (preview only) -->
+          <view v-if="!isSquare" class="sn-img-cropper__circle" aria-hidden="true" />
         </view>
       </view>
 
+      <!-- Ratio presets -->
+      <view v-if="hasRatios" class="sn-img-cropper__ratios">
+        <view
+          v-for="preset in ratioList"
+          :key="preset"
+          class="sn-img-cropper__ratio"
+          :class="{ 'sn-img-cropper__ratio--active': preset === activeRatio }"
+          role="button"
+          :aria-label="`ratio-${preset}`"
+          @tap="selectRatio(preset)"
+        >
+          <text class="sn-img-cropper__ratio-text">{{ preset }}</text>
+        </view>
+      </view>
+
+      <!-- Bottom toolbar -->
       <view class="sn-img-cropper__toolbar">
         <view
           v-if="!disabledRotate"
@@ -472,6 +655,7 @@ const ariaLabel = computed(() =>
         </view>
       </view>
 
+      <!-- Legacy footer buttons (kept for wot-ui parity / accessibility) -->
       <view class="sn-img-cropper__footer">
         <view class="sn-img-cropper__action">
           <SnButton size="small" block @tap="onCancel">{{ cancelButtonText }}</SnButton>
@@ -482,6 +666,14 @@ const ariaLabel = computed(() =>
           </SnButton>
         </view>
       </view>
+
+      <!-- Off-screen rasterization surface (never display:none on MP) -->
+      <canvas
+        ref="canvasEl"
+        :id="canvasIdValue"
+        :canvas-id="canvasIdValue"
+        class="sn-img-cropper__canvas"
+      />
     </view>
   </SnPopup>
 </template>
@@ -497,26 +689,66 @@ const ariaLabel = computed(() =>
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  background-color: var(--sn-mp-color-background-overlay);
+  background-color: var(--sn-mp-color-background-solid);
 }
+
+/* ── Top bar ───────────────────────────────────────────────────────────── */
+
+.sn-img-cropper__topbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 96rpx;
+  padding: 0 var(--sn-mp-spacing-4);
+  background-color: var(--sn-mp-color-background-elevated);
+}
+
+.sn-img-cropper__top-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96rpx;
+  padding: var(--sn-mp-spacing-2) var(--sn-mp-spacing-3);
+}
+
+.sn-img-cropper__title {
+  color: var(--sn-mp-color-text-on-primary);
+  font-size: var(--sn-mp-font-size-md);
+  line-height: var(--sn-mp-font-line-height-normal);
+}
+
+.sn-img-cropper__top-text {
+  color: var(--sn-mp-color-text-on-primary);
+  font-size: var(--sn-mp-font-size-md);
+  line-height: var(--sn-mp-font-line-height-normal);
+}
+
+.sn-img-cropper__top-action--primary .sn-img-cropper__top-text {
+  color: var(--sn-mp-color-action-primary);
+}
+
+/* ── Stage + crop window ───────────────────────────────────────────────── */
 
 .sn-img-cropper__stage {
   display: flex;
   flex: 1;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-/* ── Crop frame ────────────────────────────────────────────────────────── */
-
 .sn-img-cropper__frame {
   position: relative;
   box-sizing: border-box;
   overflow: hidden;
-  /* The frame is the mask — everything outside it is clipped here. */
-  border: 4rpx solid var(--sn-mp-color-background-elevated);
-  background-color: var(--sn-mp-color-background-sunken);
+  border: 2rpx solid var(--sn-mp-color-text-on-primary);
+  background-color: var(--sn-mp-color-background-overlay);
+}
+
+.sn-img-cropper--circle .sn-img-cropper__frame {
+  border-radius: var(--sn-mp-radius-full);
 }
 
 .sn-img-cropper__image {
@@ -525,7 +757,7 @@ const ariaLabel = computed(() =>
   transform-origin: center center;
 }
 
-/* ── Grid + corners ────────────────────────────────────────────────────── */
+/* ── Rule-of-thirds grid + corners (square) ───────────────────────────── */
 
 .sn-img-cropper__grid {
   position: absolute;
@@ -538,8 +770,8 @@ const ariaLabel = computed(() =>
 
 .sn-img-cropper__grid-line {
   position: absolute;
-  background-color: var(--sn-mp-color-border-subtle);
-  opacity: 0.6;
+  background-color: var(--sn-mp-color-text-on-primary);
+  opacity: 0.5;
 }
 
 .sn-img-cropper__grid-line--v1,
@@ -605,10 +837,55 @@ const ariaLabel = computed(() =>
   border-bottom-width: 8rpx;
 }
 
+/* ── Circle guide (preview only) ──────────────────────────────────────── */
+
+.sn-img-cropper__circle {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  bottom: 8rpx;
+  left: 8rpx;
+  border: 2rpx solid var(--sn-mp-color-action-primary);
+  border-radius: var(--sn-mp-radius-full);
+  pointer-events: none;
+}
+
+/* ── Ratio presets ─────────────────────────────────────────────────────── */
+
+.sn-img-cropper__ratios {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sn-mp-spacing-3);
+  padding: var(--sn-mp-spacing-3) 0;
+}
+
+.sn-img-cropper__ratio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88rpx;
+  padding: var(--sn-mp-spacing-2) var(--sn-mp-spacing-3);
+  border-radius: var(--sn-mp-radius-full);
+  background-color: var(--sn-mp-color-background-elevated);
+}
+
+.sn-img-cropper__ratio--active {
+  background-color: var(--sn-mp-color-action-primary);
+}
+
+.sn-img-cropper__ratio-text {
+  color: var(--sn-mp-color-text-on-primary);
+  font-size: var(--sn-mp-font-size-sm);
+  line-height: var(--sn-mp-font-line-height-normal);
+}
+
 /* ── Toolbar ───────────────────────────────────────────────────────────── */
 
 .sn-img-cropper__toolbar {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: var(--sn-mp-spacing-8);
@@ -623,7 +900,7 @@ const ariaLabel = computed(() =>
   min-height: 72rpx;
   padding: 0 var(--sn-mp-spacing-3);
   border-radius: var(--sn-mp-radius-full);
-  background-color: var(--sn-mp-color-background-overlay);
+  background-color: var(--sn-mp-color-background-elevated);
   color: var(--sn-mp-color-text-on-primary);
 }
 
@@ -637,6 +914,7 @@ const ariaLabel = computed(() =>
 
 .sn-img-cropper__footer {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--sn-mp-spacing-4);
   padding: var(--sn-mp-spacing-4) var(--sn-mp-spacing-5);
@@ -647,5 +925,17 @@ const ariaLabel = computed(() =>
 .sn-img-cropper__action {
   flex: 1;
   min-width: 0;
+}
+
+/* ── Off-screen rasterization canvas ──────────────────────────────────── */
+
+.sn-img-cropper__canvas {
+  position: fixed;
+  top: -10000rpx;
+  left: -10000rpx;
+  width: 2rpx;
+  height: 2rpx;
+  opacity: 0;
+  pointer-events: none;
 }
 </style>
