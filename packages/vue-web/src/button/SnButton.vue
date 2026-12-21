@@ -424,6 +424,27 @@ function onClick(event: MouseEvent): void {
   color: var(--sn-web-color-text-primary);
   border-color: var(--sn-web-color-border-default);
 }
+/* Hover: a soft tint of the same hue (12% mix) — the filled-type hover rules
+ * below would otherwise paint a saturated plate under ghost/dashed text.
+ * The double :not chain keeps specificity above those hover rules. */
+.sn-button--dashed:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: var(--sn-web-color-background-soft, rgba(0, 0, 0, 0.04));
+}
+.sn-button--dashed.sn-button--primary:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-action-primary) 12%, transparent);
+}
+.sn-button--dashed.sn-button--success:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-success) 12%, transparent);
+}
+.sn-button--dashed.sn-button--warning:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-warning) 12%, transparent);
+}
+.sn-button--dashed.sn-button--info:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-info) 12%, transparent);
+}
+.sn-button--dashed.sn-button--error:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-danger) 12%, transparent);
+}
 
 /* Text variant — plain text, transparent; semantic types keep their hue on
  * the label (the var fallback preserves a user-set `color` prop). */
@@ -476,6 +497,27 @@ function onClick(event: MouseEvent): void {
 .sn-button--ghost.sn-button--error {
   color: var(--sn-web-color-feedback-danger);
   border-color: var(--sn-web-color-feedback-danger);
+}
+/* Hover: a soft tint of the same hue (12% mix) — same recipe as dashed.
+ * The double :not chain keeps specificity above the filled-type hover rules,
+ * which would otherwise paint a saturated plate under the colored ghost text. */
+.sn-button--ghost:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: var(--sn-web-color-background-soft, rgba(0, 0, 0, 0.04));
+}
+.sn-button--ghost.sn-button--primary:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-action-primary) 12%, transparent);
+}
+.sn-button--ghost.sn-button--success:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-success) 12%, transparent);
+}
+.sn-button--ghost.sn-button--warning:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-warning) 12%, transparent);
+}
+.sn-button--ghost.sn-button--info:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-info) 12%, transparent);
+}
+.sn-button--ghost.sn-button--error:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+  background-color: color-mix(in srgb, var(--sn-web-color-feedback-danger) 12%, transparent);
 }
 /* Ghost + color prop: pick up --sn-button-color for both border + text. */
 .sn-button--ghost[style*='--sn-button-color'] {

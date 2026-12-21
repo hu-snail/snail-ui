@@ -17,6 +17,10 @@ import { SnButton } from '@snui/vue-web';
 .sn-demo {
   display: flex;
   flex-direction: column;
+  /* Full-width root so `block` spans the preview stage; flex-start keeps the
+   * non-block pill at content width. See zh demo for the same note. */
+  align-items: flex-start;
+  width: 100%;
   gap: 8px;
 }
 </style>

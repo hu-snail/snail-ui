@@ -259,6 +259,32 @@ describe('SnButton', () => {
     }
   });
 
+  it('gives `ghost` + `dashed` a hover tint for every semantic type', () => {
+    // Regression: the filled-type hover rules (saturated plate) out-specified
+    // the ghost/dashed transparent fill, so ghost+primary hovered into a red
+    // plate under red text, while success/info/warning had no hover at all.
+    // Each hue must own a same-hue 12% tint hover for both variants, with the
+    // double :not chain keeping specificity above the filled hover rules.
+    const source = readFileSync(join(process.cwd(), 'src/button/SnButton.vue'), 'utf8');
+    const style = (/<style[^>]*>([\s\S]*?)<\/style>/.exec(source)?.[1] ?? '').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    const hues = ['primary', 'success', 'warning', 'info', 'error'] as const;
+    for (const variant of ['ghost', 'dashed'] as const) {
+      for (const hue of hues) {
+        // Class pairing with a hover rule that actually tints (not the filled plate).
+        expect(style).toMatch(
+          new RegExp(
+            `\\.sn-button--${variant}\\.sn-button--${hue}:hover:not\\(\\.sn-button--disabled\\):not\\(\\.sn-button--loading\\)\\s*\\{[^}]*color-mix`,
+          ),
+        );
+      }
+    }
+    // Ghost base hover: neutral tint for the un-typed ghost button.
+    expect(style).toMatch(/\.sn-button--ghost:hover[^{]*\{[^}]*background-color:/);
+  });
+
   it('paints the filled look for `type="error"`', () => {
     // Regression: the filled base rules targeted `.sn-button--danger`, a class
     // the component never emits (`type="error"` → `sn-button--error`), so the
