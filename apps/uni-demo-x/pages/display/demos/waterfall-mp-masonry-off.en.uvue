@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/waterfall-mp-masonry-off.en.vue sha256:008c1f1116ec79c9 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/waterfall-mp-masonry-off.en.vue sha256:b72cbb45e5390d18 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-waterfall (uni-end) — English shadow of waterfall-mp-masonry-off.
@@ -53,7 +53,7 @@ const photos: Photo[] = [
   display: flex;
   flex-direction: column;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   overflow: hidden;
 }
 .stack-card__title {

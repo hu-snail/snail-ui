@@ -14,6 +14,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { mount } from '@vue/test-utils';
 import { h, defineComponent } from 'vue';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import SnButton from './SnButton.vue';
 import { clearSnIcons, registerSnIcons } from '../icon/sn-icon-registry';
 
@@ -255,6 +257,20 @@ describe('SnButton', () => {
       expect(wrapper.classes()).toContain('sn-button--ghost');
       expect(wrapper.classes()).toContain(`sn-button--${type}`);
     }
+  });
+
+  it('paints the filled look for `type="error"`', () => {
+    // Regression: the filled base rules targeted `.sn-button--danger`, a class
+    // the component never emits (`type="error"` → `sn-button--error`), so the
+    // error button rendered as bare text with no background (AUI-DOCS demo).
+    const source = readFileSync(join(process.cwd(), 'src/button/SnButton.vue'), 'utf8');
+    const style = (/<style[^>]*>([\s\S]*?)<\/style>/.exec(source)?.[1] ?? '').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
+    expect(style).toMatch(/\.sn-button--error\s*\{[^}]*background-color:/);
+    expect(style).toMatch(/\.sn-button--error:hover/);
+    expect(style).not.toContain('.sn-button--danger');
   });
 
   it('honors `dashed` variant', () => {

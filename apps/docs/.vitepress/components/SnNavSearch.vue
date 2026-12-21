@@ -26,11 +26,31 @@ import { useData } from 'vitepress';
 const { isDark } = useData();
 import SnSearchPanel from './SnSearchPanel.vue';
 
+/* ── 模式与外部绑定（additive，默认行为不变） ──────────────────────────
+ * search（默认）：navbar 全局检索 —— 输入联动 SnSearchPanel。
+ * filter：本地过滤模式 —— 不出结果面板，value 走 v-model；
+ *   总览页用它过滤磁贴网格。 */
+const props = withDefaults(
+  defineProps<{
+    /** search = 全局检索（默认）；filter = 本地过滤（v-model，无结果面板）。 */
+    mode?: 'search' | 'filter';
+    /** filter 模式的双向值。 */
+    modelValue?: string;
+    /** 展开后的字段宽（默认 220，navbar band 尺寸）。 */
+    fieldWidth?: number;
+    /** 占位文案（缺省按主题回落「搜索文档/搜索」）。 */
+    placeholder?: string;
+  }>(),
+  { mode: 'search', modelValue: '', fieldWidth: 220, placeholder: '' },
+);
+
+const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
+
 /* ── 几何常量（band 版） ─────────────────────────────────────────────── */
 const SHUT = 32;
 const LENS = 15;
 const INSET = (SHUT - LENS) / 2;
-const FIELD = 220;
+const FIELD = computed(() => props.fieldWidth);
 
 /* ── 帧率无关弹簧 ────────────────────────────────────────────────────── */
 const springOf = (tune: number) => ({
@@ -50,7 +70,16 @@ export interface SeekExposed {
 
 const open = ref(false);
 const press = ref(false);
-const value = ref('');
+const value = ref(props.modelValue);
+watch(
+  () => props.modelValue,
+  (v) => {
+    if (v !== value.value) value.value = v;
+  },
+);
+watch(value, (v) => {
+  if (props.mode === 'filter') emit('update:modelValue', v);
+});
 const width = ref(SHUT);
 
 let raf = 0;
@@ -87,7 +116,7 @@ function animateTo(target: number): void {
   raf = requestAnimationFrame(tick);
 }
 
-const progress = computed(() => clamp((width.value - SHUT) / Math.max(1, FIELD - SHUT), 0, 1));
+const progress = computed(() => clamp((width.value - SHUT) / Math.max(1, FIELD.value - SHUT), 0, 1));
 /* 占位文字与光标在展开的最后三分之一到位 */
 const say = computed(() => clamp((progress.value - 0.55) / 0.45, 0, 1));
 
@@ -101,7 +130,7 @@ function start(): void {
     () => {
       press.value = false;
       open.value = true;
-      animateTo(FIELD);
+      animateTo(FIELD.value);
       field.value?.focus();
     },
     stillness() ? 0 : 90,
@@ -135,7 +164,7 @@ const panelOpen = ref(false);
 watch(
   () => value.value,
   (v) => {
-    panelOpen.value = open.value && v.trim().length > 0;
+    panelOpen.value = props.mode === 'search' && open.value && v.trim().length > 0;
   },
 );
 watch(open, (o) => {
@@ -148,7 +177,9 @@ function onPanelClose(): void {
 }
 
 /** 点击字段外收起（面板点击会先 blur，由 panelOpen 延迟避免误收起）。 */
-function away(): void {
+function away(event?: FocusEvent): void {
+  // 焦点移进搜索框内部（点清除按钮等）不算「离开」，不收起。
+  if (event?.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget)) return;
   // 有查询时保持展开（结果面板需要停留在屏幕上供选择）。
   if (value.value.trim()) return;
   open.value = false;
@@ -166,9 +197,20 @@ function resetAndCollapse(): void {
   animateTo(SHUT);
 }
 
+/** 清除按钮：清空查询但保持展开态（面板随空词自动收起），焦点回字段。 */
+function clearQuery(): void {
+  value.value = '';
+  panelOpen.value = false;
+  field.value?.focus();
+}
+
 function onDocPointerDown(event: PointerEvent): void {
   const target = event.target as Node | null;
   if (!root.value || (target && root.value.contains(target))) return;
+  // filter 模式：有查询时保留过滤词 —— 点击磁贴/页面其它位置打开组件后
+  // 过滤态不丢（与 away() 的 blur 规则一致）；清空靠 Esc。search 模式
+  // 保持原行为：外部按下即重置收起。
+  if (props.mode === 'filter' && value.value.trim()) return;
   resetAndCollapse();
   // 输入框此刻可能仍持有焦点（capture 阶段早于浏览器换焦点），显式失焦，
   // 避免「已收起却仍在输入态」的中间态。
@@ -198,7 +240,12 @@ onBeforeUnmount(() => {
     :class="{ 'sn-seek--dark': isDark }"
     :style="{ width: `${width}px` }"
   >
-    <div class="sn-seek__skin" :data-open="open" :data-press="press">
+    <div
+      class="sn-seek__skin"
+      :data-open="open"
+      :data-press="press"
+      :data-clear="open && !!value.trim()"
+    >
       <!-- 透镜：固定在左 inset，圆态居中 / 展开态即字段 padding -->
       <svg class="sn-seek__lens" viewBox="0 0 18 18" aria-hidden="true">
         <circle cx="7.6" cy="7.6" r="5.4" />
@@ -209,28 +256,52 @@ onBeforeUnmount(() => {
         class="sn-seek__field"
         type="text"
         :value="value"
-        :placeholder="isDark ? '搜索' : '搜索文档'"
-        aria-label="搜索文档"
+        :placeholder="placeholder || (isDark ? '搜索' : '搜索文档')"
+        :aria-label="placeholder || '搜索文档'"
         role="combobox"
         :aria-expanded="panelOpen"
-        aria-controls="sn-search-panel"
+        :aria-controls="mode === 'search' ? 'sn-search-panel' : undefined"
         :tabindex="open ? 0 : -1"
         @input="value = ($event.target as HTMLInputElement).value"
-        @blur="away"
+        @blur="away($event)"
         @focus="onFieldFocus"
         @keydown="onKeydown"
       />
+      <!-- 清除按钮：展开态且有内容时出现；点击清空查询并回焦字段。
+           动作绑在 pointerdown 本身 + .prevent —— 这是跨引擎唯一稳的绑法：
+           Chromium 会吞掉被 prevent 的 pointerdown 之后的兼容鼠标链（含
+           click），WebKit 会吞掉被 prevent 的 mousedown 之后的 click，把
+           动作放在 click 上两条路各死一种引擎；而 pointerdown 是任何真实
+           按下都必达的第一个事件，动作在它身上就不存在被吞的环节。
+           .prevent 保住字段焦点（不触发 blur/away）。click 兜键盘 Enter。 -->
+      <button
+        v-if="open && value.trim()"
+        type="button"
+        class="sn-seek__clear"
+        :aria-label="isDark ? 'Clear search' : '清除搜索'"
+        @pointerdown.prevent="clearQuery"
+        @click="clearQuery"
+      >
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M4.4 4.4 L9.6 9.6 M9.6 4.4 L4.4 9.6" />
+        </svg>
+      </button>
       <!-- 展开前唯一的点击入口；展开后由字段自身接管 -->
       <button
         v-if="!open"
         type="button"
         class="sn-seek__hit"
-        aria-label="搜索文档"
+        :aria-label="placeholder || '搜索文档'"
         @click="start"
       />
     </div>
     <!-- 检索结果面板：锚定在搜索框下，随输入弹簧展开 -->
-    <div :class="{ 'sn-seek__panel-anchor--open': panelOpen }" class="sn-seek__panel-anchor">
+    <!-- 结果面板仅全局检索模式存在；filter 模式不出面板 -->
+    <div
+      v-if="mode === 'search'"
+      :class="{ 'sn-seek__panel-anchor--open': panelOpen }"
+      class="sn-seek__panel-anchor"
+    >
       <SnSearchPanel
         id="sn-search-panel"
         ref="panel"
@@ -338,6 +409,46 @@ onBeforeUnmount(() => {
 }
 .sn-seek__field::placeholder {
   color: var(--sn-web-color-text-placeholder, var(--vp-c-text-3));
+}
+
+/* ── 清除按钮：右缘裸 × 图标，hover 才浮现圆形底 ── */
+.sn-seek__clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  opacity: calc(v-bind(say) * 1);
+  transition:
+    background 160ms ease,
+    opacity 160ms ease;
+}
+.sn-seek__clear svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--sn-web-color-text-tertiary, var(--vp-c-text-3));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  transition: stroke 160ms ease;
+}
+.sn-seek__clear:hover {
+  background: color-mix(in srgb, var(--sn-web-color-text-tertiary, var(--vp-c-text-3)) 18%, transparent);
+}
+.sn-seek__clear:hover svg {
+  stroke: var(--sn-web-color-text-primary, var(--vp-c-text-1));
+}
+/* 有清除按钮时字段右侧留出按钮位 */
+.sn-seek__skin[data-clear='true'] .sn-seek__field {
+  right: 26px;
 }
 
 .sn-seek__panel-anchor {

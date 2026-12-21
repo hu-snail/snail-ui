@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/basic/demos/divider-mp.vue sha256:55f82b3ed745713a —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/basic/demos/divider-mp.vue sha256:2d33129e85e7b033 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-divider (uni-end) — real-component live render.
@@ -53,7 +53,7 @@ function toggle(): void {
 .sn-demo__btn {
   padding: 4px 12px;
   border: 1px solid #d4d4d8;
-  border-radius: 4px;
+  border-radius: var(--sn-mp-radius-sm);
   background: #fff;
   align-self: flex-start;
   font-size: 12px;

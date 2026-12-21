@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/swipe-action-mp-both-sides.vue sha256:841a092febd48005 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/swipe-action-mp-both-sides.vue sha256:6173e2e94537f24b —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-swipe-action (uni-end) — left + right action areas (#left / #right slots).
@@ -64,7 +64,7 @@ const both = ref<'left' | 'close' | 'right'>('close');
   align-items: center;
   margin: 20rpx 24rpx;
   padding: 32rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-elevated);
   box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.08);
 }
@@ -109,7 +109,7 @@ const both = ref<'left' | 'close' | 'right'>('close');
   justify-content: center;
   width: 136rpx;
   height: 132rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
   color: var(--sn-mp-color-text-on-primary);
 }
 

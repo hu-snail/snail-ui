@@ -29,7 +29,7 @@ import SnTyping from '@snui/uni-src/components/sn-typing/sn-typing.vue';
 
 .chat__bubble--peer {
   align-self: flex-start;
-  border-radius: 20rpx 20rpx 20rpx 4rpx;
+  border-radius: var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-xs);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

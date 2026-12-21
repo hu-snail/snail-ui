@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/rich-text-mp-empty.vue sha256:046c3f2b231dc5d5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/rich-text-mp-empty.vue sha256:0dded81159280595 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-rich-text (uni-end) — 空状态插槽。 */
 import SnRichText from '@snui/uni-x/components/sn-rich-text/sn-rich-text.uvue';
@@ -35,7 +35,7 @@ function clearContent(): void {
 
 .sn-demo__button {
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--sn-mp-radius-md);
   background-color: var(--sn-mp-color-action-primary);
 }
 

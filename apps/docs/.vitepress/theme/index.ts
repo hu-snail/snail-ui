@@ -26,6 +26,8 @@ import Demo from '../components/Demo.vue';
 import DemoLabFab from '../components/DemoLabFab.vue';
 import DialogStage from '../components/DialogStage.vue';
 import MpHome from '../components/MpHome.vue';
+import WebOverview from '../components/WebOverview.vue';
+import WebOverviewDialog from '../components/WebOverviewDialog.vue';
 import ChartCase from '../components/ChartCase.vue';
 import ChartCard from '../components/ChartCard.vue';
 import LayoutShowcase from '../components/LayoutShowcase.vue';
@@ -108,6 +110,8 @@ export default {
     app.component('DemoLabFab', DemoLabFab);
     app.component('DialogStage', DialogStage);
     app.component('MpHome', MpHome);
+    app.component('WebOverview', WebOverview);
+    app.component('WebOverviewDialog', WebOverviewDialog);
     app.component('ChartCase', ChartCase);
     app.component('ChartCard', ChartCard);
     app.component('LayoutShowcase', LayoutShowcase);

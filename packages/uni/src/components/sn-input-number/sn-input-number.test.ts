@@ -82,6 +82,13 @@ describe('sn-input-number', () => {
       expect(mountNumber({ theme: 'circle' }).classes()).toContain('sn-input-number--circle');
     });
 
+    it('applies the size preset class and defaults to medium', () => {
+      expect(mountNumber().classes()).toContain('sn-input-number--medium');
+      for (const size of ['mini', 'tiny', 'small', 'large'] as const) {
+        expect(mountNumber({ size }).classes()).toContain(`sn-input-number--${size}`);
+      }
+    });
+
     it('paints both action buttons with buttonColor and on-primary glyphs', () => {
       const w = mountNumber({ buttonColor: '#1c64fd' });
       for (const button of ['.sn-input-number__minus', '.sn-input-number__plus']) {
@@ -639,9 +646,12 @@ describe('sn-input-number', () => {
     const rollLayer = (w: ReturnType<typeof mountNumber>) =>
       w.find('.sn-input-number__roll');
 
-    /** VTU `isVisible` disagrees with happy-dom on v-show inputs — read the style. */
+    /** VTU `isVisible` disagrees with happy-dom on hidden inputs — read styles. */
     const fieldDisplay = (w: ReturnType<typeof mountNumber>): string =>
       w.find('.sn-input-number__field').element.getAttribute('style') ?? '';
+
+    const isFieldBlanked = (w: ReturnType<typeof mountNumber>): boolean =>
+      w.find('.sn-input-number__field').classes('sn-input-number__field--rolling');
 
     it('keeps the field static by default', async () => {
       const w = mountVModel({ modelValue: 5, animation: false });
@@ -661,8 +671,9 @@ describe('sn-input-number', () => {
       expect(w.find('.sn-input-number__roll-track--up').exists()).toBe(true);
       const texts = w.findAll('.sn-input-number__roll-text');
       expect(texts.map((t) => t.text())).toEqual(['5', '6']);
-      // The field yields to the roll viewport while the animation plays.
-      expect(fieldDisplay(w)).toContain('display: none');
+      // The field yields its paint to the roll viewport but keeps its slot.
+      expect(isFieldBlanked(w)).toBe(true);
+      expect(fieldDisplay(w)).not.toContain('display: none');
     });
 
     it('rolls down when the value decreases', async () => {
@@ -683,7 +694,23 @@ describe('sn-input-number', () => {
       expect(rollLayer(w).exists()).toBe(true);
       await vi.advanceTimersByTimeAsync(400);
       expect(rollLayer(w).exists()).toBe(false);
+      expect(isFieldBlanked(w)).toBe(false);
       expect(fieldDisplay(w)).not.toContain('display: none');
+    });
+
+    it('keeps the field in flow while a roll plays so the stepper does not shrink', async () => {
+      vi.useFakeTimers();
+      const w = mountVModel({ modelValue: 5, animation: true });
+      await w.find('.sn-input-number__plus').trigger('tap');
+      await w.vm.$nextTick();
+      // Regression: `v-show` hid the field (`display: none`) for the roll, so
+      // `__inner` collapsed to its padding and the whole inline-flex root
+      // narrowed, then snapped back when the roll landed. The field must stay
+      // laid out; only its paint is blanked.
+      const field = w.find('.sn-input-number__field');
+      expect(field.exists()).toBe(true);
+      expect(field.element.getAttribute('style') ?? '').not.toContain('display: none');
+      expect(field.classes()).toContain('sn-input-number__field--rolling');
     });
 
     it('restarts the roll on a mid-roll change instead of stacking timers', async () => {
@@ -765,6 +792,19 @@ describe('sn-input-number', () => {
         // declared as the shorthand too — not per-corner longhands.
         expect(rule).toContain('border-radius:');
       }
+    });
+
+    it('drops the facing borders in the outline theme so the box stays continuous', () => {
+      // The actions carry the full outer border; leaving their facing sides on
+      // draws two internal vertical hairlines through the field (visible on
+      // MP / App where the action borders are separate boxes).
+      const source = readFileSync(resolve(import.meta.dirname, 'sn-input-number.vue'), 'utf8');
+      expect(source).toContain(
+        '.sn-input-number--outline .sn-input-number__minus {\n  border-right: none;\n}',
+      );
+      expect(source).toContain(
+        '.sn-input-number--outline .sn-input-number__plus {\n  border-left: none;\n}',
+      );
     });
   });
 });

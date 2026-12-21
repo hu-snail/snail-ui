@@ -52,7 +52,7 @@ function step(delta: number): void {
   justify-content: center;
   width: 120rpx;
   padding: 14rpx 0;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-action-primary);
 }
 

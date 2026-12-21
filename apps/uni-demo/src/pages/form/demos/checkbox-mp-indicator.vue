@@ -5,9 +5,11 @@ import SnCheckbox from '@snui/uni-src/components/sn-checkbox/sn-checkbox.vue';
 import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-group.vue';
 
 const topRight = ref<Array<string | number | boolean>>(['a']);
+const topLeft = ref<Array<string | number | boolean>>(['a']);
 const bottomRight = ref<Array<string | number | boolean>>(['a']);
 const none = ref<Array<string | number | boolean>>(['a']);
 const borderOnly = ref<Array<string | number | boolean>>(['a']);
+const roundedTick = ref<Array<string | number | boolean>>(['a']);
 </script>
 
 <template>
@@ -18,8 +20,20 @@ const borderOnly = ref<Array<string | number | boolean>>(['a']);
       <SnCheckbox name="b">选项 B</SnCheckbox>
     </SnCheckboxGroup>
 
+    <text class="sn-demo__title">indicatorPlacement="top-left"</text>
+    <SnCheckboxGroup v-model="topLeft" variant="card" indicator-placement="top-left">
+      <SnCheckbox name="a">选项 A</SnCheckbox>
+      <SnCheckbox name="b">选项 B</SnCheckbox>
+    </SnCheckboxGroup>
+
     <text class="sn-demo__title">indicatorPlacement="bottom-right"</text>
     <SnCheckboxGroup v-model="bottomRight" variant="card" indicator-placement="bottom-right">
+      <SnCheckbox name="a">选项 A</SnCheckbox>
+      <SnCheckbox name="b">选项 B</SnCheckbox>
+    </SnCheckboxGroup>
+
+    <text class="sn-demo__title">tickStyle="rounded"（圆角折角）</text>
+    <SnCheckboxGroup v-model="roundedTick" variant="card" tick-style="rounded">
       <SnCheckbox name="a">选项 A</SnCheckbox>
       <SnCheckbox name="b">选项 B</SnCheckbox>
     </SnCheckboxGroup>

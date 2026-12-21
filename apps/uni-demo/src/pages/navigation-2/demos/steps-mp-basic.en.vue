@@ -37,7 +37,7 @@ const active = ref(1);
   margin-right: 8px;
   padding: 6px 12px;
   border: 1px solid var(--sn-mp-color-border-default);
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
   font-size: 24rpx;
   color: var(--sn-mp-color-text-primary);
 }

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/typing-mp-basic.en.vue sha256:5750f6aed09c0fdc —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/typing-mp-basic.en.vue sha256:d7086c498e72a724 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-typing (uni-end) — Basic usage: default text and the chat-bubble
@@ -30,7 +30,7 @@ import SnTyping from '@snui/uni-x/components/sn-typing/sn-typing.uvue';
 
 .chat__bubble--peer {
   align-self: flex-start;
-  border-radius: 20rpx 20rpx 20rpx 4rpx;
+  border-radius: var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-xs);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

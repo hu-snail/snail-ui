@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/picker-view-mp-slots.en.vue sha256:a3bee8f1bced9041 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/picker-view-mp-slots.en.vue sha256:9d8c748e1a15adc5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-picker-view — `#option` slot draws dashed time-slot boxes per row: solid theme border on the active row, distance fade. */
 import SnPickerView from '@snui/uni-x/components/sn-picker-view/sn-picker-view.uvue';
@@ -34,7 +34,7 @@ const value = ref<Array<string | number>>(['1:30pm']);
   width: 75%;
   height: 100rpx;
   border: 2rpx dashed var(--sn-mp-color-border-default);
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   flex-direction: row;
 }
 

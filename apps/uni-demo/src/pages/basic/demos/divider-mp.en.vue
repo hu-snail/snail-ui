@@ -56,7 +56,7 @@ function toggle(): void {
 .sn-demo__btn {
   padding: 4px 12px;
   border: 1px solid #d4d4d8;
-  border-radius: 4px;
+  border-radius: var(--sn-mp-radius-sm);
   background: #fff;
   cursor: pointer;
   align-self: flex-start;

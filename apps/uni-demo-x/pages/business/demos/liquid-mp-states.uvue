@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/liquid-mp-states.vue sha256:ee5f9253180bb739 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/liquid-mp-states.vue sha256:2b575854cf5aed3d —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-liquid (uni-end) — 状态与边界：0 / 100 / 超界夹取 / duration=0
@@ -96,7 +96,7 @@ function jumpTo(next: number): void {
   justify-content: center;
   width: 100rpx;
   padding: 14rpx 0;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

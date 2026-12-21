@@ -4,11 +4,11 @@
 
 | 项 | 数量 |
 | --- | --- |
-| .uvue 产出 | 1498 |
+| .uvue 产出 | 1468 |
 | .ts 产出 | 12 |
-| 组件/协同导入 → @snui/uni-x 显式路径 | 2116 |
+| 组件/协同导入 → @snui/uni-x 显式路径 | 2084 |
 | 类型导入 → <comp>-types 实体 | 38 |
-| 模板组件导入映射 | 8 |
+| 模板组件导入映射 | 0 |
 | docs 预览钉住规则剥离（.sn-demo-contained 主体） | 123 |
 
 ## App.uvue 专属改写
@@ -464,6 +464,8 @@
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-basic.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-card.en.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-card.vue: ref
+- ../../uni-demo/src/pages/form/demos/checkbox-mp-cell.en.vue: ref
+- ../../uni-demo/src/pages/form/demos/checkbox-mp-cell.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-colors.en.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-colors.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-custom-style.en.vue: ref
@@ -472,6 +474,8 @@
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-group-limits.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-group-state.en.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-group-state.vue: ref
+- ../../uni-demo/src/pages/form/demos/checkbox-mp-icon.en.vue: ref
+- ../../uni-demo/src/pages/form/demos/checkbox-mp-icon.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-indicator.en.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-indicator.vue: ref
 - ../../uni-demo/src/pages/form/demos/checkbox-mp-placement.en.vue: ref
@@ -709,6 +713,8 @@
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-long-press.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-round.en.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-round.vue: ref
+- ../../uni-demo/src/pages/form-2/demos/input-number-mp-size.en.vue: ref
+- ../../uni-demo/src/pages/form-2/demos/input-number-mp-size.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-step-strictly.en.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-step-strictly.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/input-number-mp-theme-state.en.vue: ref
@@ -789,6 +795,8 @@
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-basic.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-card.en.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-card.vue: ref
+- ../../uni-demo/src/pages/form-2/demos/radio-mp-cell.en.vue: ref
+- ../../uni-demo/src/pages/form-2/demos/radio-mp-cell.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-colors.en.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-colors.vue: ref
 - ../../uni-demo/src/pages/form-2/demos/radio-mp-custom-style.en.vue: ref
@@ -988,42 +996,6 @@
 - ../../uni-demo/src/pages/index/index.vue: computed
 - ../../uni-demo/src/pages/index/index.vue: ref
 - ../../uni-demo/src/pages/index/index.vue: watch
-- ../../uni-demo/src/pages/more/demos/paging-mp-app.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-app.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-basic.en.vue: computed
-- ../../uni-demo/src/pages/more/demos/paging-mp-basic.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-basic.vue: computed
-- ../../uni-demo/src/pages/more/demos/paging-mp-basic.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-popup.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-popup.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-scroll.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-scroll.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-second-floor.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-second-floor.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-states.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/paging-mp-states.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-basic.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-basic.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-knob-icon.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-knob-icon.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-basic.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-basic.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-color.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-color.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-column.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-column.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-range.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-look-range.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-range.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-range.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-shape.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-shape.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-size.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-size.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-theme.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-theme.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-variant.en.vue: ref
-- ../../uni-demo/src/pages/more/demos/slider-bar-mp-variant.vue: ref
 - ../../uni-demo/src/pages/navigation/demos/backtop-mp-basic.en.vue: nextTick
 - ../../uni-demo/src/pages/navigation/demos/backtop-mp-basic.en.vue: ref
 - ../../uni-demo/src/pages/navigation/demos/backtop-mp-basic.vue: nextTick
@@ -2195,7 +2167,7 @@
 - pages/form/calendar.vue: [import-rewrite] 16 relative .vue import(s) rewritten to .uvue
 - pages/form/captcha.vue: [import-rewrite] 8 relative .vue import(s) rewritten to .uvue
 - pages/form/cascader.vue: [import-rewrite] 11 relative .vue import(s) rewritten to .uvue
-- pages/form/checkbox.vue: [import-rewrite] 13 relative .vue import(s) rewritten to .uvue
+- pages/form/checkbox.vue: [import-rewrite] 15 relative .vue import(s) rewritten to .uvue
 - pages/form/code-input.vue: [import-rewrite] 10 relative .vue import(s) rewritten to .uvue
 - pages/form/date-strip.vue: [import-rewrite] 8 relative .vue import(s) rewritten to .uvue
 - pages/form/datetime-picker-view.vue: [import-rewrite] 12 relative .vue import(s) rewritten to .uvue
@@ -2238,6 +2210,8 @@
 - pages/form/demos/captcha-mp-verify.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
 - pages/form/demos/checkbox-mp-basic.en.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-basic.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-cell.en.vue: [template-attr] 2 @tap binding(s) renamed to @click
+- pages/form/demos/checkbox-mp-cell.vue: [template-attr] 2 @tap binding(s) renamed to @click
 - pages/form/demos/checkbox-mp-colors.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-colors.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-custom-style.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
@@ -2248,8 +2222,10 @@
 - pages/form/demos/checkbox-mp-group-limits.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-group-state.en.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-group-state.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
-- pages/form/demos/checkbox-mp-indicator.en.vue: [template-bare-text] 7 bare text node(s) wrapped in <text>
-- pages/form/demos/checkbox-mp-indicator.vue: [template-bare-text] 7 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-icon.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-icon.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-indicator.en.vue: [template-bare-text] 11 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-indicator.vue: [template-bare-text] 11 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-placement.en.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-placement.en.vue: [pseudo-class] pseudo-class in ".sn-demo :deep(.sn-demo__label)"
 - pages/form/demos/checkbox-mp-placement.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
@@ -2262,8 +2238,8 @@
 - pages/form/demos/checkbox-mp-toggle-all.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form/demos/checkbox-mp-toggle-all.vue: [template-attr] 2 @tap binding(s) renamed to @click
 - pages/form/demos/checkbox-mp-toggle-all.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/form/demos/checkbox-mp-type.en.vue: [template-bare-text] 8 bare text node(s) wrapped in <text>
-- pages/form/demos/checkbox-mp-type.vue: [template-bare-text] 8 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-type.en.vue: [template-bare-text] 12 bare text node(s) wrapped in <text>
+- pages/form/demos/checkbox-mp-type.vue: [template-bare-text] 12 bare text node(s) wrapped in <text>
 - pages/form/demos/code-input-mp-basic.en.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form/demos/code-input-mp-basic.en.vue: [template-attr] 2 @tap binding(s) renamed to @click
 - pages/form/demos/code-input-mp-basic.en.vue: [flex-direction-row] 2 flex container(s) given explicit flex-direction: row (uni-app x column default)
@@ -2309,6 +2285,36 @@
 - pages/form-2/demos/input-mp-prefix-suffix.vue: [pseudo-class] pseudo-class in ":deep(.my-icon-glossary)"
 - pages/form-2/demos/input-mp-slots.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
 - pages/form-2/demos/input-mp-slots.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
+- pages/form-2/demos/input-number-mp-allow-null.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-allow-null.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-animation.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-animation.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-basic.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-basic.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-before-change.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-before-change.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-commit-hooks.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-commit-hooks.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-commit-timing.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-commit-timing.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-controls.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-controls.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-custom-class.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-custom-class.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-disabled.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-disabled.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-long-press.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-long-press.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-round.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-round.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-size.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-size.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-step-strictly.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-step-strictly.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-theme-state.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-theme-state.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-theme.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
+- pages/form-2/demos/input-number-mp-theme.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
 - pages/form-2/demos/keyboard-mp-basic.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
 - pages/form-2/demos/keyboard-mp-basic.en.vue: [template-attr] 1 @tap binding(s) renamed to @click
 - pages/form-2/demos/keyboard-mp-basic.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
@@ -2413,6 +2419,8 @@
 - pages/form-2/demos/picker-view-mp-icons.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
 - pages/form-2/demos/radio-mp-basic.en.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-basic.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
+- pages/form-2/demos/radio-mp-cell.en.vue: [template-attr] 2 @tap binding(s) renamed to @click
+- pages/form-2/demos/radio-mp-cell.vue: [template-attr] 2 @tap binding(s) renamed to @click
 - pages/form-2/demos/radio-mp-colors.en.vue: [template-bare-text] 4 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-colors.vue: [template-bare-text] 4 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-custom-style.en.vue: [template-bare-text] 4 bare text node(s) wrapped in <text>
@@ -2423,12 +2431,12 @@
 - pages/form-2/demos/radio-mp-custom-style.vue: [pseudo-class] pseudo-class in ".sn-demo :deep(.sn-demo__label)"
 - pages/form-2/demos/radio-mp-disabled-readonly.en.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-disabled-readonly.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
-- pages/form-2/demos/radio-mp-indicator.en.vue: [template-bare-text] 10 bare text node(s) wrapped in <text>
-- pages/form-2/demos/radio-mp-indicator.vue: [template-bare-text] 10 bare text node(s) wrapped in <text>
+- pages/form-2/demos/radio-mp-indicator.en.vue: [template-bare-text] 14 bare text node(s) wrapped in <text>
+- pages/form-2/demos/radio-mp-indicator.vue: [template-bare-text] 14 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-placement.en.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-placement.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
-- pages/form-2/demos/radio-mp-type.en.vue: [template-bare-text] 8 bare text node(s) wrapped in <text>
-- pages/form-2/demos/radio-mp-type.vue: [template-bare-text] 8 bare text node(s) wrapped in <text>
+- pages/form-2/demos/radio-mp-type.en.vue: [template-bare-text] 12 bare text node(s) wrapped in <text>
+- pages/form-2/demos/radio-mp-type.vue: [template-bare-text] 12 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-uncheck.en.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form-2/demos/radio-mp-uncheck.vue: [template-bare-text] 2 bare text node(s) wrapped in <text>
 - pages/form-2/demos/rate-mp-css-icon.en.vue: [pseudo-class] pseudo-class in ".sn-demo :deep(.demo-star)"
@@ -2449,14 +2457,14 @@
 - pages/form-2/demos/search-mp-placeholder-style.en.vue: [pseudo-element] pseudo-element in ".sn-demo :deep(input)::placeholder"
 - pages/form-2/demos/search-mp-placeholder-style.vue: [pseudo-element] pseudo-element in ".sn-demo :deep(.sn-demo__placeholder)::placeholder"
 - pages/form-2/demos/search-mp-placeholder-style.vue: [pseudo-element] pseudo-element in ".sn-demo :deep(input)::placeholder"
-- pages/form-2/input-number.vue: [import-rewrite] 16 relative .vue import(s) rewritten to .uvue
+- pages/form-2/input-number.vue: [import-rewrite] 17 relative .vue import(s) rewritten to .uvue
 - pages/form-2/input.vue: [import-rewrite] 30 relative .vue import(s) rewritten to .uvue
 - pages/form-2/keyboard-panel.vue: [import-rewrite] 3 relative .vue import(s) rewritten to .uvue
 - pages/form-2/keyboard.vue: [import-rewrite] 11 relative .vue import(s) rewritten to .uvue
 - pages/form-2/picker-view.vue: [import-rewrite] 17 relative .vue import(s) rewritten to .uvue
 - pages/form-2/picker.vue: [import-rewrite] 10 relative .vue import(s) rewritten to .uvue
 - pages/form-2/plate-input.vue: [import-rewrite] 5 relative .vue import(s) rewritten to .uvue
-- pages/form-2/radio.vue: [import-rewrite] 12 relative .vue import(s) rewritten to .uvue
+- pages/form-2/radio.vue: [import-rewrite] 13 relative .vue import(s) rewritten to .uvue
 - pages/form-2/rate.vue: [import-rewrite] 12 relative .vue import(s) rewritten to .uvue
 - pages/form-2/search.vue: [import-rewrite] 12 relative .vue import(s) rewritten to .uvue
 - pages/form-3/demos/select-picker-mp-basic.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
@@ -2578,26 +2586,6 @@
 - pages/index/index.vue: [pseudo-class] pseudo-class in ".home__card:active"
 - pages/more/ai-chat.vue: [import-rewrite] 3 relative .vue import(s) rewritten to .uvue
 - pages/more/ai-message-list.vue: [import-rewrite] 3 relative .vue import(s) rewritten to .uvue
-- pages/more/demos/paging-mp-app.en.vue: [template-attr] 6 @tap binding(s) renamed to @click
-- pages/more/demos/paging-mp-app.en.vue: [pseudo-class] pseudo-class in ".pgc__expand:active"
-- pages/more/demos/paging-mp-app.en.vue: [pseudo-class] pseudo-class in ".pgd__op:active"
-- pages/more/demos/paging-mp-app.en.vue: [flex-direction-row] 2 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/paging-mp-app.vue: [template-attr] 6 @tap binding(s) renamed to @click
-- pages/more/demos/paging-mp-app.vue: [pseudo-class] pseudo-class in ".pgc__expand:active"
-- pages/more/demos/paging-mp-app.vue: [pseudo-class] pseudo-class in ".pgd__op:active"
-- pages/more/demos/paging-mp-app.vue: [flex-direction-row] 2 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/paging-mp-popup.en.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
-- pages/more/demos/paging-mp-popup.vue: [template-bare-text] 1 bare text node(s) wrapped in <text>
-- pages/more/demos/paging-mp-second-floor.en.vue: [flex-direction-row] 2 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/paging-mp-second-floor.vue: [flex-direction-row] 2 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/paging-mp-states.en.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
-- pages/more/demos/paging-mp-states.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/paging-mp-states.vue: [template-bare-text] 3 bare text node(s) wrapped in <text>
-- pages/more/demos/paging-mp-states.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/slider-bar-mp-look-column.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/slider-bar-mp-look-column.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/slider-bar-mp-variant.en.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
-- pages/more/demos/slider-bar-mp-variant.vue: [flex-direction-row] 1 flex container(s) given explicit flex-direction: row (uni-app x column default)
 - pages/more/paging.vue: [import-rewrite] 8 relative .vue import(s) rewritten to .uvue
 - pages/more/slider-bar.vue: [import-rewrite] 13 relative .vue import(s) rewritten to .uvue
 - pages/navigation/backtop.vue: [import-rewrite] 7 relative .vue import(s) rewritten to .uvue

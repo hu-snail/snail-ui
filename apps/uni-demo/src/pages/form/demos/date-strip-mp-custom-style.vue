@@ -23,6 +23,6 @@ const date = ref<number | number[] | null>(new Date(2024, 5, 28).getTime());
 /* 自定义条底色（ yellow 高亮演示 custom-class 覆盖能力）。 */
 .sn-demo__strip {
   background-color: #f6ff00;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
 }
 </style>

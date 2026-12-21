@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/image-preview-mp-selector.vue sha256:02b83ae19475d0d8 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/image-preview-mp-selector.vue sha256:914aa8f16800159b —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-image-preview (uni-end) — selector 命中区。
@@ -69,7 +69,7 @@ const lastEvent = ref('—');
 }
 .sn-demo__thumb {
   overflow: hidden;
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
 }
 .sn-demo__row {
   display: flex;

@@ -19,11 +19,16 @@
  * Not responsible for:
  *   - 搜索结果列表 — 用 sn-list / sn-card
  *   - 输入校验 — 用 sn-form-item
+ *
+ * Additive (registered in AGENTS.md §112.3a): `variant="card"` floating search
+ * card — white rounded surface with a soft shadow, left-aligned input, optional
+ * camera shortcut (`showCamera`) and a divider + action button (`searchBtnText`
+ * / `hideSearchBtn`). wd-search has no card shape, so it stays an opt-in variant.
  */
 
 import { computed, markRaw, ref, useSlots } from 'vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
-import { Search as SearchIcon, X as XIcon } from '../sn-icon/sn-icon-set';
+import { Camera as CameraIcon, Search as SearchIcon, X as XIcon } from '../sn-icon/sn-icon-set';
 
 defineOptions({ name: 'SnSearch' });
 
@@ -39,8 +44,8 @@ const props = withDefaults(
     placeholder?: string;
     /** Text of the right-hand cancel button. */
     cancelTxt?: string;
-    /** Visual variant: `plain` (bordered), `filled` (tinted) or `light`. */
-    variant?: 'plain' | 'filled' | 'light';
+    /** Visual variant. `card` is an additive floating white card with shadow. */
+    variant?: 'plain' | 'filled' | 'light' | 'card';
     /** Hide the right-hand cancel text entirely. */
     hideCancel?: boolean;
     /** Disables interaction; a tap on the root still emits `click`. */
@@ -61,6 +66,14 @@ const props = withDefaults(
     customClass?: string;
     /** Inline style on the root wrapper. */
     customStyle?: string;
+
+    /* ── additive: `variant="card"` floating search card ───────────────── */
+    /** Show the camera shortcut inside the card (left of the divider). */
+    showCamera?: boolean;
+    /** Label of the card's trailing search button. */
+    searchBtnText?: string;
+    /** Hide the card's trailing search button entirely. */
+    hideSearchBtn?: boolean;
   }>(),
   {
     modelValue: '',
@@ -78,6 +91,9 @@ const props = withDefaults(
     placeholderClass: '',
     customClass: '',
     customStyle: '',
+    showCamera: false,
+    searchBtnText: '搜索',
+    hideSearchBtn: false,
   },
 );
 
@@ -98,6 +114,8 @@ const emit = defineEmits<{
   (e: 'blur', event: Event): void;
   /** Root tapped while `disabled` — the only way to observe the blocked state. */
   (e: 'click', event: Event): void;
+  /** Camera shortcut tapped (additive `card` variant only). */
+  (e: 'camera'): void;
 }>();
 
 const slots = useSlots();
@@ -105,12 +123,17 @@ const slots = useSlots();
 const nativeValue = computed<string>(() => props.modelValue ?? '');
 const isFocused = ref(false);
 const isInteractive = computed(() => !props.disabled);
+/** `card` is the additive floating-card mode (no leading magnifier / cancel). */
+const isCard = computed(() => props.variant === 'card');
 
 /** The × button only exists while there is something to clear. */
 const clearVisible = computed(() => isInteractive.value && nativeValue.value.length > 0);
 
-/** Cancel text visibility — `hideCancel` wins, and it hides while disabled. */
-const cancelVisible = computed(() => !props.hideCancel && isInteractive.value);
+/**
+ * Cancel text visibility — `hideCancel` wins, it hides while disabled, and
+ * card mode replaces it with the trailing search button.
+ */
+const cancelVisible = computed(() => !props.hideCancel && isInteractive.value && !isCard.value);
 
 /**
  * Left search glyph / clear glyph — frozen `IconData` records from the
@@ -118,6 +141,13 @@ const cancelVisible = computed(() => !props.hideCancel && isInteractive.value);
  */
 const searchIcon = markRaw(SearchIcon);
 const clearIcon = markRaw(XIcon);
+const cameraIcon = markRaw(CameraIcon);
+
+/** Camera shortcut and trailing action are card-only. */
+const cameraVisible = computed(() => isCard.value && props.showCamera && isInteractive.value);
+const searchBtnVisible = computed(
+  () => isCard.value && !props.hideSearchBtn && isInteractive.value,
+);
 
 function onInput(event: Event): void {
   if (!isInteractive.value) return;
@@ -157,6 +187,11 @@ function onCancel(): void {
   emit('cancel', nativeValue.value);
 }
 
+function onCamera(): void {
+  if (!isInteractive.value) return;
+  emit('camera');
+}
+
 function onClickRoot(event: Event): void {
   if (!props.disabled) return;
   emit('click', event);
@@ -171,6 +206,8 @@ const classList = computed(() => [
     'sn-search--placeholder-left': props.placeholderLeft,
     'sn-search--hide-cancel': props.hideCancel,
     'sn-search--with-clear': clearVisible.value,
+    'sn-search--with-camera': cameraVisible.value,
+    'sn-search--with-search-btn': searchBtnVisible.value,
   },
   props.customClass,
 ]);
@@ -197,8 +234,9 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
     </view>
 
     <view class="sn-search__field">
-      <view class="sn-search__icon" aria-hidden="true">
-        <SnIcon :icon="searchIcon" :size="32" />
+      <!-- Card mode is text-first (参考图): no leading magnifier. -->
+      <view v-if="!isCard" class="sn-search__icon" aria-hidden="true">
+        <SnIcon :icon="searchIcon" size="32rpx" />
       </view>
 
       <input
@@ -232,8 +270,26 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
           :tabindex="isInteractive ? 0 : -1"
           @tap.stop="onClear"
         >
-          <SnIcon :icon="clearIcon" :size="32" />
+          <SnIcon :icon="clearIcon" size="24rpx" />
         </view>
+      </view>
+
+      <!-- Additive card actions: camera shortcut + divider + search button. -->
+      <view
+        v-if="cameraVisible"
+        class="sn-search__camera"
+        aria-label="拍照搜索"
+        @tap.stop="onCamera"
+      >
+        <SnIcon :icon="cameraIcon" size="40rpx" />
+      </view>
+      <view
+        v-if="isCard && (cameraVisible || searchBtnVisible)"
+        class="sn-search__divider"
+        aria-hidden="true"
+      />
+      <view v-if="searchBtnVisible" class="sn-search__search-btn" @tap.stop="onSearch">
+        <text class="sn-search__search-btn-text">{{ searchBtnText }}</text>
       </view>
     </view>
 
@@ -274,6 +330,13 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
   background-color: var(--sn-mp-color-background-subtle);
 }
 
+/* Additive `card`: a self-contained floating white card — the input surface
+ * itself carries the radius / shadow / padding (参考图: 悬浮卡片搜索框). */
+.sn-search--card {
+  padding: 0;
+  background-color: transparent;
+}
+
 /* Field — the pill-shaped input container. */
 .sn-search__field {
   display: flex;
@@ -301,11 +364,31 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
   border-color: var(--sn-mp-color-input-border-focus);
 }
 
+/* Card field: taller pill, no border, surface + soft shadow. All geometry in
+ * rpx; the --snx-* context injection keeps this portable to uni-app x App. */
+.sn-search--card .sn-search__field {
+  height: 88rpx;
+  padding: 0 var(--sn-mp-spacing-4);
+  border-width: 0;
+  border-color: transparent;
+  border-radius: 28rpx;
+  background-color: var(--sn-mp-color-background-surface);
+  box-shadow: var(--sn-mp-shadow-md);
+  gap: 16rpx;
+}
+.sn-search--card.sn-search--focused .sn-search__field {
+  border-width: 0;
+  border-color: transparent;
+}
+
 .sn-search__icon {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
   color: var(--sn-mp-color-text-secondary);
+  width: 32rpx;
+  height: 32rpx;
 }
 
 .sn-search__native {
@@ -322,9 +405,14 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
   text-align: center;
 }
 
-/* wd-search centers the placeholder by default; `placeholderLeft` opts out. */
-.sn-search--placeholder-left .sn-search__native {
+/* wd-search centers the placeholder by default; `placeholderLeft` opts out.
+ * Card mode is text-first (参考图) so it left-aligns unconditionally. */
+.sn-search--placeholder-left .sn-search__native,
+.sn-search--card .sn-search__native {
   text-align: left;
+}
+.sn-search--card .sn-search__native {
+  font-size: var(--sn-mp-font-size-lg);
 }
 
 /* Placeholder styling rides `placeholder-style` (native attribute): App has no
@@ -356,6 +444,41 @@ const placeholderStyleAttr = computed(() => props.placeholderStyle || DEFAULT_PL
   color: var(--sn-mp-color-text-secondary);
   line-height: 1;
   cursor: pointer;
+}
+
+/* ── Additive card actions ─────────────────────────────────────────────── */
+
+.sn-search__camera {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40rpx;
+  height: 40rpx;
+  color: var(--sn-mp-color-text-secondary);
+}
+
+.sn-search__divider {
+  flex: 0 0 auto;
+  width: 2rpx;
+  height: 32rpx;
+  background-color: var(--sn-mp-color-border-default);
+}
+
+.sn-search__search-btn {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 4rpx;
+  cursor: pointer;
+}
+
+.sn-search__search-btn-text {
+  font-size: var(--sn-mp-font-size-lg);
+  font-weight: 600;
+  line-height: var(--sn-mp-font-line-height-normal);
+  color: var(--sn-mp-color-text-primary);
+  white-space: nowrap;
 }
 
 /* Cancel text on the right. */

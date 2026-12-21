@@ -349,10 +349,76 @@ describe('sn-radio', () => {
     expect(mount(SnRadio).attributes('tabindex')).toBe('0');
   });
 
-  it('renders the check glyph inside the button-shape dot while checked', () => {
+  it('carries the button shape state on the chip paint, not an inner dot', () => {
     const wrapper = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
     const radio = wrapper.findComponent(SnRadio);
-    expect(radio.find('.sn-radio__dot .sn-icon').exists()).toBe(true);
+    expect(radio.find('.sn-radio__marker').exists()).toBe(false);
+    expect(radio.classes()).toContain('sn-radio--checked');
+  });
+
+  it('shows the corner fold on the button chip while checked', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(true);
+  });
+
+  it('renders no chip fold while unchecked', () => {
+    const wrapper = mountGroup({ modelValue: 'b', type: 'button' }, [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ]);
+    const unchecked = wrapper.findAllComponents(SnRadio)[0]!;
+    expect(unchecked.find('.sn-radio__tick').exists()).toBe(false);
+  });
+
+  it('moves the chip fold to the top-left for tickStyle="rounded"', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button', tickStyle: 'rounded' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(false);
+  });
+
+  it('tickStyle="none" renders the checked chip without any fold', () => {
+    const wrapper = mountGroup({ modelValue: 'a', type: 'button', tickStyle: 'none' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick').exists()).toBe(false);
+    expect(wrapper.find('.sn-radio').classes()).toContain('sn-radio--checked');
+  });
+
+  it('tickStyle="none" renders the checked card without any fold', () => {
+    const wrapper = mountGroup({ modelValue: 'a', variant: 'card', tickStyle: 'none' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(wrapper.find('.sn-radio__tick').exists()).toBe(false);
+  });
+
+  it('card copy reserves room for the corner fold on the base state', () => {
+    for (const modelValue of [undefined, 'a'] as const) {
+      const wrapper = mountGroup({ modelValue, variant: 'card' }, [{ value: 'a', label: 'A' }]);
+      expect(wrapper.find('.sn-radio__card--clear-right').exists()).toBe(true);
+    }
+  });
+
+  it('card fold clearance follows the placement, and none drops it', () => {
+    const topLeft = mountGroup({ variant: 'card', indicatorPlacement: 'top-left' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    expect(topLeft.find('.sn-radio__card--clear-left').exists()).toBe(true);
+    const plain = mountGroup({ variant: 'card', tickStyle: 'none' }, [{ value: 'a', label: 'A' }]);
+    expect(plain.find('[class*="sn-radio__card--clear"]').exists()).toBe(false);
+  });
+
+  it('keeps the chip width stable between checked and unchecked', () => {
+    // The fold-clearing padding must live on the base chip, not on the
+    // checked modifier, or the chip grows when selected.
+    const unchecked = mountGroup({ modelValue: undefined, type: 'button' }, [
+      { value: 'a', label: 'A' },
+    ]);
+    const checked = mountGroup({ modelValue: 'a', type: 'button' }, [{ value: 'a', label: 'A' }]);
+    const uncheckedPad = getComputedStyle(unchecked.find('.sn-radio--button').element).padding;
+    const checkedPad = getComputedStyle(checked.find('.sn-radio--button').element).padding;
+    expect(checkedPad).toBe(uncheckedPad);
   });
 
   it('applies the group uncheckedColor to an unselected child marker', () => {
@@ -475,6 +541,34 @@ describe('sn-radio additive variants', () => {
     expect(wrapper.find('.sn-radio__tick--bottom-right').exists()).toBe(true);
   });
 
+  it('indicatorPlacement="top-left" places the fold in the top-left corner', () => {
+    const wrapper = mountInGroup({ indicatorPlacement: 'top-left' }, { variant: 'card' });
+    expect(wrapper.find('.sn-radio__tick--top-left').exists()).toBe(true);
+    expect(wrapper.find('.sn-radio__tick--top-right').exists()).toBe(false);
+  });
+
+  it('every corner fold keeps the check glyph inside the fold (no clipping)', () => {
+    for (const placement of ['top-left', 'top-right', 'bottom-right'] as const) {
+      const wrapper = mountInGroup({ variant: 'card', indicatorPlacement: placement }, {});
+      const tick = wrapper.find('.sn-radio__tick');
+      expect(tick.classes()).toContain(`sn-radio__tick--${placement}`);
+      expect(tick.find('.sn-icon').exists()).toBe(true);
+    }
+  });
+
+  it('tickStyle defaults to the sharp fold, and "rounded" replaces it', () => {
+    const sharp = mountInGroup({ variant: 'card' }, {});
+    expect(sharp.find('.sn-radio').classes()).toContain('sn-radio--tick-sharp');
+    const rounded = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, {});
+    expect(rounded.find('.sn-radio').classes()).toContain('sn-radio--tick-rounded');
+    expect(rounded.find('.sn-radio').classes()).not.toContain('sn-radio--tick-sharp');
+  });
+
+  it('a child tickStyle overrides the group tickStyle', () => {
+    const wrapper = mountInGroup({ variant: 'card', tickStyle: 'rounded' }, { tickStyle: 'sharp' });
+    expect(wrapper.find('.sn-radio').classes()).toContain('sn-radio--tick-sharp');
+  });
+
   it('indicatorPlacement="none" renders no marker and no tick', () => {
     const wrapper = mountInGroup({ indicatorPlacement: 'none' }, { variant: 'card' });
     expect(wrapper.find('.sn-radio__marker').exists()).toBe(false);
@@ -527,5 +621,34 @@ describe('sn-radio basic variant check marker', () => {
       { markerShape: 'inverted' },
     );
     expect(wrapper.find('.sn-radio__dot--check').exists()).toBe(false);
+  });
+});
+
+/** AUI additive — the `#icon` slot replaces the built-in ring/dot indicator. */
+describe('sn-radio icon slot', () => {
+  function mountWithIconSlot() {
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(SnRadioGroup, { modelValue: 'a' }, () => [
+            h(SnRadio, { value: 'a' }, {
+              default: () => 'A',
+              icon: () => h('view', { 'data-testid': 'icon-slot' }, '★'),
+            }),
+          ]);
+      },
+    });
+    return mount(Host);
+  }
+
+  it('icon slot replaces the built-in marker instead of appending to it', () => {
+    const wrapper = mountWithIconSlot();
+    expect(wrapper.find('.sn-radio__marker').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="icon-slot"]').exists()).toBe(true);
+  });
+
+  it('keeps the built-in marker when no icon slot is given', () => {
+    const wrapper = mountGroup({ modelValue: 'a' }, [{ value: 'a', label: 'A' }]);
+    expect(wrapper.find('.sn-radio__marker').exists()).toBe(true);
   });
 });

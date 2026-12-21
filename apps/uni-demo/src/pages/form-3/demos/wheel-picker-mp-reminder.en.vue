@@ -78,7 +78,7 @@ const saveReminder = (): void => {
   justify-content: center;
   width: 56rpx;
   height: 56rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 
@@ -93,7 +93,7 @@ const saveReminder = (): void => {
   justify-content: center;
   height: 96rpx;
   margin-top: 24rpx;
-  border-radius: 48rpx;
+  border-radius: var(--sn-mp-radius-full);
   background-color: var(--sn-mp-color-action-primary);
 }
 

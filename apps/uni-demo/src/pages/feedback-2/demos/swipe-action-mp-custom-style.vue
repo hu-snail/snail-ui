@@ -20,7 +20,7 @@ const enabled = ref<'left' | 'close' | 'right'>('close');
     <SnSwipeAction
       v-model="enabled"
       custom-class="sw-root"
-      custom-style="background-color: var(--sn-mp-color-background-elevated); border-radius: 32rpx;"
+      custom-style="background-color: var(--sn-mp-color-background-elevated); border-radius: var(--sn-mp-radius-xl);"
     >
       <view class="sw-row">
         <text class="sw-row__title">custom-class / custom-style 落在根节点</text>
@@ -82,7 +82,7 @@ const enabled = ref<'left' | 'close' | 'right'>('close');
   justify-content: center;
   width: 136rpx;
   height: 132rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
   color: var(--sn-mp-color-text-on-primary);
 }
 

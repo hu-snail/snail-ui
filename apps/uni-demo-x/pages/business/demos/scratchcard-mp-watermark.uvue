@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/scratchcard-mp-watermark.vue sha256:27ade4b1bfabf1ad —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/scratchcard-mp-watermark.vue sha256:5d89f1091448f85e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-scratchcard (uni-end) — 水印：watermark-text / watermark-size /
@@ -61,7 +61,7 @@ function resetAll(): void {
   align-items: center;
   justify-content: center;
   padding: 14rpx 48rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

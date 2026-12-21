@@ -98,7 +98,7 @@ function record(name: string): void {
 }
 .sn-popup-demo__log {
   padding: 16rpx;
-  border-radius: 12rpx;
+  border-radius: var(--sn-mp-radius-md);
   background: var(--vp-c-bg-soft);
   font-size: 24rpx;
   color: var(--vp-c-text-2);

@@ -7,6 +7,8 @@ import SnCheckboxGroup from '@snui/uni-src/components/sn-checkbox/sn-checkbox-gr
 const circle = ref<Array<string | number | boolean>>(['a']);
 const square = ref<Array<string | number | boolean>>(['a']);
 const button = ref<Array<string | number | boolean>>(['a']);
+const buttonRounded = ref<Array<string | number | boolean>>(['a']);
+const buttonPlain = ref<Array<string | number | boolean>>(['a']);
 const dot = ref<Array<string | number | boolean>>(['a']);
 </script>
 
@@ -26,6 +28,18 @@ const dot = ref<Array<string | number | boolean>>(['a']);
 
     <text class="sn-demo__title">type="button"</text>
     <SnCheckboxGroup v-model="button" type="button" direction="horizontal">
+      <SnCheckbox name="a">选项 A</SnCheckbox>
+      <SnCheckbox name="b">选项 B</SnCheckbox>
+    </SnCheckboxGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="rounded"（圆角折角）</text>
+    <SnCheckboxGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnCheckbox name="a">选项 A</SnCheckbox>
+      <SnCheckbox name="b">选项 B</SnCheckbox>
+    </SnCheckboxGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none"（无折角，仅描边 + 浅底）</text>
+    <SnCheckboxGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnCheckbox name="a">选项 A</SnCheckbox>
       <SnCheckbox name="b">选项 B</SnCheckbox>
     </SnCheckboxGroup>

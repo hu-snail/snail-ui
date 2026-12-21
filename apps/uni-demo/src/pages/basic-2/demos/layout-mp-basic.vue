@@ -30,7 +30,7 @@ import SnCol from '@snui/uni-src/components/sn-layout/sn-col.vue';
 }
 .sn-demo__block {
   padding: 10px;
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
   background-color: var(--sn-mp-color-action-primary-soft);
   font-size: 24rpx;
   color: var(--sn-mp-color-action-primary);

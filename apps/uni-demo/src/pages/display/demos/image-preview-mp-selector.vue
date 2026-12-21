@@ -71,7 +71,7 @@ const lastEvent = ref('—');
 }
 .sn-demo__thumb {
   overflow: hidden;
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
 }
 .sn-demo__row {
   display: flex;

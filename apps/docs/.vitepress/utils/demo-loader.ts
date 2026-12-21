@@ -45,6 +45,15 @@ const demoModules = {
   ...import.meta.glob('../demo-en/*.vue'),
 };
 
+/**
+ * Demo names that resolve to a loadable component (zh corpus ∪ en shadows).
+ * Keyed by bare filename (`button-web-basic`), used by the overview grid to
+ * pick a real demo for each component tile without firing a doomed import.
+ */
+export const demoNames = new Set(
+  Object.keys(demoModules).map((key) => key.split('/').pop()?.replace(/\.vue$/, '') ?? ''),
+);
+
 /** `-mp` is the uni demo marker: `button-mp-basic` (mid) / `card-mp` (suffix). */
 export function isMpDemoName(name: string): boolean {
   return /(^|-)mp(-|$)/.test(name);

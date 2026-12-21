@@ -114,7 +114,7 @@ function resetCard(id: 'A' | 'B'): void {
 .scratch-case__btn {
   align-self: flex-start;
   padding: 10rpx 32rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

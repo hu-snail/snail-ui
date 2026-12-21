@@ -26,7 +26,7 @@ import SnGap from '@snui/uni-src/components/sn-gap/sn-gap.vue';
   align-items: center;
   height: 44px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
   color: var(--sn-mp-color-text-primary);
   font-size: 13px;

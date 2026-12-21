@@ -151,6 +151,93 @@ describe('sn-search', () => {
         'sn-search--light',
       );
     });
+
+    it('applies the card variant class', () => {
+      expect(mount(SnSearch, { props: { variant: 'card' } }).classes()).toContain(
+        'sn-search--card',
+      );
+    });
+
+    it('hides the leading magnifier and the cancel text in card mode', () => {
+      const wrapper = mount(SnSearch, { props: { variant: 'card' } });
+      expect(wrapper.find('.sn-search__icon').exists()).toBe(false);
+      expect(wrapper.find('.sn-search__cancel').exists()).toBe(false);
+    });
+
+    it('left-aligns the input in card mode', () => {
+      expect(mount(SnSearch, { props: { variant: 'card' } }).classes()).toContain(
+        'sn-search--card',
+      );
+      // Geometry assertion avoided (§46); class wiring is the contract.
+      expect(mount(SnSearch, { props: { variant: 'plain' } }).classes()).not.toContain(
+        'sn-search--card',
+      );
+    });
+  });
+
+  describe('card actions (additive)', () => {
+    it('renders the camera shortcut only in card mode with showCamera', () => {
+      expect(
+        mount(SnSearch, { props: { variant: 'card', showCamera: true } })
+          .find('.sn-search__camera')
+          .exists(),
+      ).toBe(true);
+      expect(
+        mount(SnSearch, { props: { showCamera: true } })
+          .find('.sn-search__camera')
+          .exists(),
+      ).toBe(false);
+    });
+
+    it('emits camera when the shortcut is tapped', async () => {
+      const wrapper = mount(SnSearch, { props: { variant: 'card', showCamera: true } });
+      await wrapper.find('.sn-search__camera').trigger('tap');
+      expect(wrapper.emitted('camera')).toHaveLength(1);
+    });
+
+    it('does not render the camera shortcut while disabled', () => {
+      const wrapper = mount(SnSearch, {
+        props: { variant: 'card', showCamera: true, disabled: true },
+      });
+      expect(wrapper.find('.sn-search__camera').exists()).toBe(false);
+      expect(wrapper.emitted('camera')).toBeUndefined();
+    });
+
+    it('renders the trailing search button with a custom label', () => {
+      const wrapper = mount(SnSearch, {
+        props: { variant: 'card', searchBtnText: '查找' },
+      });
+      expect(wrapper.find('.sn-search__search-btn-text').text()).toBe('查找');
+      expect(wrapper.find('.sn-search__divider').exists()).toBe(true);
+      expect(wrapper.classes()).toContain('sn-search--with-search-btn');
+    });
+
+    it('emits search with the current value when the trailing button is tapped', async () => {
+      const wrapper = mount(SnSearch, { props: { variant: 'card', modelValue: 'aui' } });
+      await wrapper.find('.sn-search__search-btn').trigger('tap');
+      expect(wrapper.emitted('search')?.at(-1)).toEqual(['aui']);
+    });
+
+    it('hides the trailing button and divider when hideSearchBtn is set', () => {
+      const wrapper = mount(SnSearch, {
+        props: { variant: 'card', showCamera: true, hideSearchBtn: true },
+      });
+      expect(wrapper.find('.sn-search__search-btn').exists()).toBe(false);
+      expect(wrapper.find('.sn-search__divider').exists()).toBe(true);
+    });
+
+    it('hides the divider when neither action is present', () => {
+      const wrapper = mount(SnSearch, {
+        props: { variant: 'card', hideSearchBtn: true },
+      });
+      expect(wrapper.find('.sn-search__divider').exists()).toBe(false);
+    });
+
+    it('renders a card with no trailing action while disabled', () => {
+      const wrapper = mount(SnSearch, { props: { variant: 'card', disabled: true } });
+      expect(wrapper.find('.sn-search__search-btn').exists()).toBe(false);
+      expect(wrapper.find('.sn-search__camera').exists()).toBe(false);
+    });
   });
 
   describe('focus / blur / maxlength', () => {

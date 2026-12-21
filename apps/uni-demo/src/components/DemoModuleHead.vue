@@ -59,6 +59,6 @@ withDefaults(
   color: var(--demo-text-3);
   background: var(--demo-chip-bg);
   border: 1px solid var(--demo-chip-border);
-  border-radius: 4rpx;
+  border-radius: var(--sn-mp-radius-xs);
 }
 </style>

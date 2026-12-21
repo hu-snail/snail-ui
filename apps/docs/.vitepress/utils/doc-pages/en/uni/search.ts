@@ -64,6 +64,12 @@ import { Search } from '@snui/uni';
   demos: [
     { name: 'search-mp-basic', title: 'Basic usage', blurb: 'v-model binding + the search event.' },
     {
+      name: 'search-mp-card',
+      title: 'Floating search card (`variant="card"`)',
+      blurb:
+        'Rounded white card with soft shadow: left-aligned input + optional camera shortcut + divider + search button.',
+    },
+    {
       name: 'search-mp-variant',
       title: 'Variants (`variant`: `plain` / `filled` / `light`)',
       blurb: 'Three variants: plain / filled / light.',
@@ -129,9 +135,9 @@ import { Search } from '@snui/uni';
       },
       {
         name: 'variant',
-        type: "'plain' | 'filled' | 'light'",
+        type: "'plain' | 'filled' | 'light' | 'card'",
         default: "'plain'",
-        desc: 'Visual variant: `plain` (bordered), `filled` (tinted) or `light`.',
+        desc: '`card` is an AUI-additive floating white surface (shadow + left-aligned input + camera + search action).',
       },
       {
         name: 'hideCancel',
@@ -182,6 +188,24 @@ import { Search } from '@snui/uni';
         type: 'string',
         default: "''",
         desc: 'Inline style on the root wrapper.',
+      },
+      {
+        name: 'showCamera',
+        type: 'boolean',
+        default: 'false',
+        desc: 'Show the camera shortcut in card mode; tapping emits `camera`.',
+      },
+      {
+        name: 'searchBtnText',
+        type: 'string',
+        default: "'搜索'",
+        desc: 'Label of the trailing card search button; tapping emits `search`.',
+      },
+      {
+        name: 'hideSearchBtn',
+        type: 'boolean',
+        default: 'false',
+        desc: 'Hide the trailing card search button and the divider.',
       },
     ],
   },

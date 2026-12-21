@@ -20,7 +20,7 @@ import SnWatermark from '@snui/uni-src/components/sn-watermark/sn-watermark.vue'
         :z-index="5"
         :opacity="0.4"
         custom-class="sn-watermark-demo__custom"
-        custom-style="border-radius: 8rpx"
+        custom-style="border-radius: var(--sn-mp-radius-sm)"
       />
       <view class="sn-watermark-demo__card">
         <text class="sn-watermark-demo__title">Font control on a text watermark</text>
@@ -54,7 +54,7 @@ import SnWatermark from '@snui/uni-src/components/sn-watermark/sn-watermark.vue'
   width: 100%;
   height: 280rpx;
   overflow: hidden;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-watermark-demo__card {

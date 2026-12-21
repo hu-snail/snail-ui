@@ -25,7 +25,7 @@
  *   - 校验信息展示 — 用 sn-form-item
  */
 
-import { computed, inject, markRaw } from 'vue';
+import { computed, inject, markRaw, useSlots } from 'vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import { Check as CheckIcon } from '../sn-icon/sn-icon-set';
 import {
@@ -34,6 +34,7 @@ import {
   type SnChoiceIndicatorPlacement,
   type SnChoiceLabelPlacement,
   type SnChoiceMarkerShape,
+  type SnChoiceTickStyle,
   type SnChoiceVariant,
   type SnRadioDirection,
   type SnRadioGroupContext,
@@ -73,9 +74,9 @@ const props = withDefaults(
      */
     variant?: SnChoiceVariant | undefined;
     /**
-     * Where the marker sits. `leading` / `trailing` inline, `top-right` /
-     * `bottom-right` corner tick, `none` hides it. Falls back to the legacy
-     * `placement` prop, then to a variant-derived default.
+     * Where the marker sits. `leading` / `trailing` inline, `top-left` /
+     * `top-right` / `bottom-right` corner tick, `none` hides it. Falls back to
+     * the legacy `placement` prop, then to a variant-derived default.
      */
     indicatorPlacement?: SnChoiceIndicatorPlacement | undefined;
     /** Which checked paint to apply: themed border, soft fill, or both. */
@@ -84,6 +85,12 @@ const props = withDefaults(
     labelPlacement?: SnChoiceLabelPlacement | undefined;
     /** Inline marker shape (AUI additive): ring vs inverted fill. */
     markerShape?: SnChoiceMarkerShape | undefined;
+    /**
+     * Corner fold shape (AUI additive): `sharp` keeps the straight-edged
+     * triangle, `rounded` rounds the fold's inner corner like a turned page.
+     * Inherits from the group when not set.
+     */
+    tickStyle?: SnChoiceTickStyle | undefined;
     /** Class on the label text node. */
     customLabelClass?: string;
     /** Class on the root node. */
@@ -105,6 +112,7 @@ const props = withDefaults(
     checkedStyle: undefined,
     labelPlacement: undefined,
     markerShape: undefined,
+    tickStyle: undefined,
     customLabelClass: '',
     customClass: '',
     customStyle: '',
@@ -117,6 +125,8 @@ const emit = defineEmits<{
 }>();
 
 const group = inject<SnRadioGroupContext | null>(SN_RADIO_GROUP_KEY, null);
+
+const slots = useSlots();
 
 /** Whether this option is the group's current selection. */
 const isChecked = computed<boolean>(() => group?.isChecked(props.value) ?? false);
@@ -180,6 +190,7 @@ const effectiveCheckedStyle = computed<SnChoiceCheckedStyle>(() => {
 /** Corner tick (absolute) vs inline marker. */
 const isCornerIndicator = computed(
   () =>
+    effectiveIndicatorPlacement.value === 'top-left' ||
     effectiveIndicatorPlacement.value === 'top-right' ||
     effectiveIndicatorPlacement.value === 'bottom-right',
 );
@@ -194,11 +205,38 @@ const effectiveMarkerShape = computed<SnChoiceMarkerShape>(() =>
   resolve(props.markerShape, group?.groupMarkerShape.value, 'base'),
 );
 
-/** Whether the inline marker renders at all. */
+/** Effective corner fold shape — own prop wins, then the group, then sharp. */
+const effectiveTickStyle = computed<SnChoiceTickStyle>(() =>
+  resolve(props.tickStyle, group?.groupTickStyle.value, 'sharp'),
+);
+
+/** Whether the corner fold renders — checked, a corner/chip fold, and not `none`. */
+const showFold = computed(
+  () =>
+    isChecked.value &&
+    effectiveTickStyle.value !== 'none' &&
+    (isCornerIndicator.value || isChipShape.value),
+);
+
+/** Card copy reserves the fold's corner on the BASE state (checked or not),
+ * so the label never re-wraps when the fold appears on check. */
+const cardFoldClearClass = computed<string | undefined>(() => {
+  if (!isCornerIndicator.value || effectiveTickStyle.value === 'none') return undefined;
+  return effectiveIndicatorPlacement.value === 'top-left'
+    ? 'sn-radio__card--clear-left'
+    : 'sn-radio__card--clear-right';
+});
+
+/** Whether the whole-row chip shape hides the inline marker entirely. */
+const isChipShape = computed(() => effectiveType.value === 'button');
+
+/** Whether the inline marker renders at all — chip hides it, `#icon` slot replaces it. */
 const showInlineMarker = computed(
   () =>
-    effectiveIndicatorPlacement.value === 'leading' ||
-    effectiveIndicatorPlacement.value === 'trailing',
+    !slots.icon &&
+    !isChipShape.value &&
+    (effectiveIndicatorPlacement.value === 'leading' ||
+      effectiveIndicatorPlacement.value === 'trailing'),
 );
 
 /** Check-glyph marker: explicit `check`, or card + trailing (right-centred check). */
@@ -212,6 +250,15 @@ const isCheckMarker = computed(
 
 /** Tick glyph for the `button` / check marker shapes (never emoji, §113). */
 const checkIcon = markRaw(CheckIcon);
+
+/** Check-glyph stroke — the bold tick reads better inside a small plate. */
+const CHECK_STROKE_WIDTH = 2.5;
+
+/** Plate glyph size in rpx (SnIcon resolves unitless strings via rpx design width). */
+const CHECK_GLYPH_SIZE = '20rpx';
+
+/** Corner-fold glyph size — CSS centres it on the fold's visible-area centroid. */
+const TICK_GLYPH_SIZE = '20rpx';
 
 /**
  * Colour overrides arrive as user-supplied CSS colors (like wot-ui's
@@ -240,6 +287,7 @@ const classList = computed(() => [
   `sn-radio--indicator-${effectiveIndicatorPlacement.value}`,
   `sn-radio--label-${effectiveLabelPlacement.value}`,
   `sn-radio--marker-${effectiveMarkerShape.value}`,
+  `sn-radio--tick-${effectiveTickStyle.value}`,
   {
     'sn-radio--checked': isChecked.value,
     'sn-radio--disabled': isDisabled.value,
@@ -290,17 +338,25 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
           class="sn-radio__dot"
           :class="{ 'sn-radio__dot--check': isCheckMarker }"
         >
-          <SnIcon v-if="effectiveType === 'button' || isCheckMarker" :icon="checkIcon" :size="20" />
+          <SnIcon
+            v-if="effectiveType === 'button' || isCheckMarker"
+            :icon="checkIcon"
+            :size="CHECK_GLYPH_SIZE"
+            :stroke-width="CHECK_STROKE_WIDTH"
+          />
         </view>
       </view>
 
       <!-- Card body: custom content wins; otherwise the historical label row. -->
-      <view v-if="effectiveVariant === 'card'" class="sn-radio__card">
+      <view v-if="effectiveVariant === 'card'" class="sn-radio__card" :class="cardFoldClearClass">
         <slot name="card" :checked="isChecked" :disabled="isDisabled">
           <text :class="['sn-radio__label', customLabelClass]"><slot /></text>
         </slot>
       </view>
-      <text v-else :class="['sn-radio__label', customLabelClass]"><slot /></text>
+      <view v-else class="sn-radio__label-wrap">
+        <text :class="['sn-radio__label', customLabelClass]"><slot /></text>
+        <slot name="icon" :is-checked="isChecked" />
+      </view>
 
       <view
         v-if="showInlineMarker && effectiveIndicatorPlacement === 'trailing'"
@@ -314,18 +370,46 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
           class="sn-radio__dot"
           :class="{ 'sn-radio__dot--check': isCheckMarker }"
         >
-          <SnIcon v-if="effectiveType === 'button' || isCheckMarker" :icon="checkIcon" :size="20" />
+          <SnIcon
+            v-if="effectiveType === 'button' || isCheckMarker"
+            :icon="checkIcon"
+            :size="CHECK_GLYPH_SIZE"
+            :stroke-width="CHECK_STROKE_WIDTH"
+          />
         </view>
       </view>
 
-      <!-- Corner tick: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: card corners and the checked chip. The chip fold sits
+       * top-right for `sharp`, top-left with a full arc for `rounded`; `none`
+       * skips the fold entirely (plain themed selection).
+       * Stays inside `__main`: uni-app x gives every view position: relative
+       * + overflow: hidden by default, so the fold anchors to (and is clipped
+       * by) the main box — which sits inside the chip/card padding. The
+       * padding-cancelling offsets in the CSS (chip: top/right, card: margin)
+       * bring the fold back onto the corner on both runtimes; `__main`
+       * declares overflow: visible so the offset overshoot is never clipped
+       * away — the ROOT (overflow: hidden) is the only clipper. -->
       <view
-        v-if="isCornerIndicator && isChecked"
+        v-if="showFold"
         class="sn-radio__tick"
-        :class="`sn-radio__tick--${effectiveIndicatorPlacement}`"
+        :class="[
+          isCornerIndicator
+            ? `sn-radio__tick--${effectiveIndicatorPlacement}`
+            : isChipShape && effectiveTickStyle === 'rounded'
+              ? 'sn-radio__tick--top-left'
+              : 'sn-radio__tick--top-right',
+          {
+            'sn-radio__tick--chip': isChipShape,
+            'sn-radio__tick--rounded': effectiveTickStyle === 'rounded',
+          },
+        ]"
         aria-hidden="true"
       >
-        <SnIcon :icon="checkIcon" :size="16" />
+        <SnIcon
+          :icon="checkIcon"
+          :size="TICK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
     </view>
   </view>
@@ -347,12 +431,17 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   box-sizing: border-box;
 }
 
+/* `__main` is the fold's containing block on uni-app x (every view defaults
+ * to position: relative there) and its default clip would eat the fold's
+ * padding-cancelling offsets (see the chip/card fold rules below). Declare
+ * it visible — the chip/card root stays the single clipper on both runtimes. */
 .sn-radio__main {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--sn-mp-spacing-2);
   min-width: 0;
+  overflow: visible;
 }
 
 /* Marker ring — shared box for every `type`. */
@@ -365,14 +454,14 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   height: 40rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: 50%;
-  background-color: transparent;
+  background-color: var(--sn-mp-color-background-surface);
   box-sizing: border-box;
   transition:
     border-color 0.18s ease-out,
     background-color 0.18s ease-out;
 }
 
-/* Inner dot — the "filled" half of a checked circle. */
+/* Inner dot — the "filled" half of a checked circle; pops in on check. */
 .sn-radio__dot {
   display: inline-flex;
   align-items: center;
@@ -383,6 +472,16 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   background-color: var(--sn-mp-color-control-knob);
   color: var(--sn-mp-color-action-primary);
   line-height: 1;
+  animation: sn-radio-dot-pop 0.2s ease-out;
+}
+
+@keyframes sn-radio-dot-pop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* Checked plate — lives on the marker's own modifier class so the doodle
@@ -409,26 +508,41 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 .sn-radio--square .sn-radio__dot {
   border-radius: var(--sn-mp-radius-xs);
 }
-/* `button` — the whole row becomes a chip and the tick is a real check glyph. */
+/* `button` — the whole row becomes a chip; no inner marker, the paint carries
+ * the state (label turns themed while checked, mirroring wd-radio). The
+ * checked chip clips the corner fold, so overflow stays hidden. */
 .sn-radio--button {
-  padding: var(--sn-mp-spacing-1) var(--sn-mp-spacing-4);
+  position: relative;
+  padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
-  background-color: var(--sn-mp-color-background-soft);
+  background-color: var(--sn-mp-color-background-surface);
+  overflow: hidden;
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
 }
-.sn-radio--button .sn-radio__marker {
-  width: 32rpx;
-  height: 32rpx;
-}
-.sn-radio--button .sn-radio__dot {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background-color: transparent;
-}
+/* Button chip when checked — themed border + label text on the white fill
+ * (wd-radio checked chip parity: white surface, themed border/text). */
 .sn-radio--button.sn-radio--checked {
   border-color: var(--sn-mp-color-action-primary);
-  background-color: var(--sn-mp-color-action-primary-soft);
+  background-color: var(--sn-mp-color-background-surface);
+}
+.sn-radio--button.sn-radio--checked .sn-radio__label {
+  color: var(--sn-mp-color-action-primary);
+}
+/* The rounded fold sits top-left and eats into the chip, so rounded chips
+ * reserve room for it on the BASE state — padding on the checked modifier
+ * alone would make the chip grow when selected. */
+.sn-radio--tick-rounded.sn-radio--button {
+  padding-left: 56rpx;
+}
+
+.sn-radio__label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sn-mp-spacing-1);
+  min-width: 0;
 }
 
 .sn-radio__label {
@@ -489,6 +603,15 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   word-break: break-word;
 }
 
+/* Reserve the fold's corner for the copy (bound on the base state, so the
+ * text never re-wraps when the fold appears on check). */
+.sn-radio__card--clear-right {
+  padding-right: 48rpx;
+}
+.sn-radio__card--clear-left {
+  padding-left: 48rpx;
+}
+
 .sn-radio--variant-card .sn-radio__label {
   display: block;
   min-width: 0;
@@ -504,25 +627,131 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
   background-color: var(--sn-mp-color-action-primary-soft);
 }
 
-/* Corner tick — a triangular fold flush with the card corner. */
+/* Corner fold. Two shapes, both aligned per corner:
+ *   - `sharp`   — the straight-edged clip-path triangle (historical, default)
+ *   - `rounded` — a flag whose INWARD corner carries a radius (turned page)
+ * No clip-path on `rounded`, so its glyph is never cut. The glyph is CENTRED
+ * on the fold's visible-area centroid (the reference look): per-corner rules
+ * only pin the box; the shape rules below carry the centring paddings. */
 .sn-radio__tick {
   position: absolute;
-  width: 48rpx;
-  height: 48rpx;
+  display: flex;
+  width: 40rpx;
+  height: 40rpx;
   background-color: var(--sn-mp-color-action-primary);
+  color: var(--sn-mp-color-text-on-primary);
   pointer-events: none;
 }
 
+/* Per-corner anchoring — the box pins to its corner, flex flows toward the
+ * outer tip so the shape paddings land the glyph on the centroid. */
 .sn-radio__tick--top-right {
   top: 0;
   right: 0;
-  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.sn-radio__tick--top-left {
+  top: 0;
+  left: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 .sn-radio__tick--bottom-right {
   right: 0;
   bottom: 0;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* `sharp` — the straight-edged triangle (historical look, default). The 20rpx
+ * glyph centres on the triangle centroid (40/3 ≈ 13rpx from each straight
+ * edge → 3rpx padding); the check ink keeps ~4rpx of air from the diagonal. */
+.sn-radio--tick-sharp .sn-radio__tick--top-right {
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  padding: 3rpx 3rpx 0 0;
+}
+.sn-radio--tick-sharp .sn-radio__tick--top-left {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  padding: 3rpx 0 0 3rpx;
+}
+.sn-radio--tick-sharp .sn-radio__tick--bottom-right {
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
+  padding: 0 3rpx 3rpx 0;
+}
+
+/* `rounded` — a quarter-DISC flag: the inward radius equals the box size, so
+ * the arc sweeps across the whole fold like a turned page (no clip-path, and
+ * the inward curve pulls the straight edges away from the label). Sized
+ * between the historical 40rpx triangle and the first shrink pass (36rpx
+ * disc, reference proportions): the 20rpx glyph centres on the disc centroid
+ * (4r/3π ≈ 15.3rpx from each straight edge → 5rpx padding). */
+.sn-radio__tick--rounded {
+  width: 36rpx;
+  height: 36rpx;
+}
+.sn-radio--tick-rounded .sn-radio__tick--top-right {
+  border-bottom-left-radius: 36rpx;
+  padding: 5rpx 5rpx 0 0;
+}
+.sn-radio--tick-rounded .sn-radio__tick--top-left {
+  border-bottom-right-radius: 36rpx;
+  padding: 5rpx 0 0 5rpx;
+}
+.sn-radio--tick-rounded .sn-radio__tick--bottom-right {
+  border-top-left-radius: 36rpx;
+  padding: 0 5rpx 5rpx 0;
+}
+
+/* Chip fold — the checked `button` chip carries the same corner check. The
+ * chip's own corner radius would clip the triangle's tip (overflow hidden),
+ * so while a sharp fold is shown the checked chip squares that corner off —
+ * the fold then fills the true right angle and the shared shape padding
+ * centres the check. `rounded` keeps the chip's rounding on the fold's outer
+ * corner via the top-left radius below.
+ *
+ * Corner offsets: on uni-app x the fold anchors to `__main` (every view
+ * defaults to position: relative), i.e. inside the chip's padding; on web
+ * it anchors to the chip's padding box. One set of offsets cancels
+ * padding + border for both: on web the overshoot is clipped back by the
+ * chip's overflow: hidden (padding-box clip) so the visible fold is
+ * unchanged; on uvue the fold lands on the border-box corner. */
+.sn-radio--tick-sharp.sn-radio--button.sn-radio--checked {
+  border-top-right-radius: 0;
+}
+.sn-radio__tick--chip.sn-radio__tick--top-right {
+  top: -12rpx;
+  right: -32rpx;
+}
+.sn-radio__tick--chip.sn-radio__tick--top-left {
+  /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
+   * 40 box) would get scaled down by the browser and the disc would shrink
+   * into a rounded square. */
+  border-top-right-radius: 0;
+  border-top-left-radius: var(--sn-mp-radius-md);
+  top: -12rpx;
+  left: -58rpx;
+}
+
+/* Card corner folds — same compensation for the card padding (16rpx
+ * top/bottom, 24rpx left/right, + 2rpx border). Negative MARGINS rather
+ * than top/right overrides: the uni-x transform var-injects
+ * descendant-selector rules into the shared per-corner class, where a
+ * literal `top`/`right` already exists — margin has no literal to clash
+ * with, so the rule survives the conversion. */
+.sn-radio--variant-card .sn-radio__tick--top-right {
+  margin-top: -18rpx;
+  margin-right: -26rpx;
+}
+.sn-radio--variant-card .sn-radio__tick--top-left {
+  margin-top: -18rpx;
+  margin-left: -26rpx;
+}
+.sn-radio--variant-card .sn-radio__tick--bottom-right {
+  margin-bottom: -18rpx;
+  margin-right: -26rpx;
 }
 
 .sn-radio--disabled.sn-radio--variant-card,
@@ -530,8 +759,16 @@ const wrapperStyle = computed(() => props.customStyle || undefined);
 .sn-radio--readonly {
   cursor: not-allowed;
 }
-.sn-radio--disabled {
-  opacity: 0.6;
+.sn-radio--disabled .sn-radio__label {
+  color: var(--sn-mp-color-text-disabled);
+}
+.sn-radio--disabled .sn-radio__marker {
+  border-color: var(--sn-mp-color-text-disabled);
+  background-color: var(--sn-mp-color-background-subtle);
+}
+.sn-radio--disabled.sn-radio--checked .sn-radio__marker {
+  background-color: var(--sn-mp-color-text-disabled);
+  border-color: var(--sn-mp-color-text-disabled);
 }
 
 /* Doodle skin — hand-drawn ring. */

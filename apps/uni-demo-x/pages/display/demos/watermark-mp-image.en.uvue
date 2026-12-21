@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-image.en.vue sha256:0a0947d957c91525 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/watermark-mp-image.en.vue sha256:fb7a28c5207babe5 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-watermark (uni-end) — image watermark (`image` / `imageWidth` / `imageHeight`).
@@ -36,7 +36,7 @@ const logo = 'https://cdn.uviewui.com/uview/album/4.jpg';
   width: 100%;
   height: 280rpx;
   overflow: hidden;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-surface);
 }
 .sn-watermark-demo__card {

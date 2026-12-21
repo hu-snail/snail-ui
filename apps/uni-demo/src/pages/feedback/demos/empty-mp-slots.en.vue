@@ -48,7 +48,7 @@ function retry(): void {
   width: 160rpx;
   height: 160rpx;
   border: 4rpx dashed var(--sn-mp-color-border-default);
-  border-radius: 80rpx;
+  border-radius: var(--sn-mp-radius-full);
 }
 .sn-empty-demo__glyph-text {
   font-size: 56rpx;

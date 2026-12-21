@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/business/demos/typing-mp-basic.vue sha256:f8bd6e3997db7838 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/business/demos/typing-mp-basic.vue sha256:a52766d97b688268 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-typing (uni-end) — 基础用法：默认文案 + 聊天气泡占位场景。
@@ -28,7 +28,7 @@ import SnTyping from '@snui/uni-x/components/sn-typing/sn-typing.uvue';
 
 .chat__bubble--peer {
   align-self: flex-start;
-  border-radius: 20rpx 20rpx 20rpx 4rpx;
+  border-radius: var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-lg) var(--sn-mp-radius-xs);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

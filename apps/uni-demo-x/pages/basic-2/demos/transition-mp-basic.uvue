@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/transition-mp-basic.vue sha256:a3337fc335054590 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/transition-mp-basic.vue sha256:4b4f383c097e1d9e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-transition (uni-end) — built-in animation names.
@@ -50,7 +50,7 @@ const name = ref<(typeof names)[number]>('fade');
   align-items: center;
   justify-content: center;
   height: 160rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-soft);
   flex-direction: row;
 }

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/popup-mp-config.en.vue sha256:a6c4b200e7190264 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/popup-mp-config.en.vue sha256:2e42e360a51bef90 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-popup (uni-end) — modal / closeOnClickModal / transition + duration.
@@ -92,7 +92,7 @@ function record(name: string): void {
 }
 .sn-popup-demo__log {
   padding: 16rpx;
-  border-radius: 12rpx;
+  border-radius: var(--sn-mp-radius-md);
   background: var(--vp-c-bg-soft);
   font-size: 24rpx;
   color: var(--vp-c-text-2);

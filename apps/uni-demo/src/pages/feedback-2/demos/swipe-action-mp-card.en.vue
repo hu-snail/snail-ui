@@ -136,7 +136,7 @@ function archive(key: 'a' | 'b' | 'c'): void {
   gap: 24rpx;
   margin: 20rpx 24rpx;
   padding: 28rpx 32rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-elevated);
   box-shadow: 0 8rpx 24rpx rgba(15, 23, 42, 0.08);
 }
@@ -144,7 +144,7 @@ function archive(key: 'a' | 'b' | 'c'): void {
 .sw-card__avatar {
   width: 88rpx;
   height: 88rpx;
-  border-radius: 44rpx;
+  border-radius: var(--sn-mp-radius-full);
 }
 
 .sw-card__avatar--a {
@@ -192,7 +192,7 @@ function archive(key: 'a' | 'b' | 'c'): void {
 
 .sw-card__badge {
   padding: 2rpx 16rpx;
-  border-radius: 999rpx;
+  border-radius: var(--sn-mp-radius-full);
   background-color: var(--sn-mp-color-action-primary);
 }
 
@@ -217,7 +217,7 @@ function archive(key: 'a' | 'b' | 'c'): void {
   justify-content: center;
   width: 136rpx;
   height: 132rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
   color: var(--sn-mp-color-text-on-primary);
 }
 

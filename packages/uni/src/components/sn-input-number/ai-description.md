@@ -48,6 +48,7 @@ import SnInputNumber from '@snui/uni-src/components/sn-input-number/sn-input-num
 | `updateOnInit`                                  | `boolean`                                                | `true`                    | Emit a corrected value on mount.                |
 | `inputType`                                     | `'number' \| 'digit'`                                    | `'digit'`                 | Native keyboard type.                           |
 | `theme`                                         | `'default' \| 'outline' \| 'outline-split' \| 'primary' \| 'circle'` | `'default'`               | Visual theme (`circle` = AUI-additive gray pill with circular buttons). |
+| `size` (AUI additive)                           | `'mini' \| 'tiny' \| 'small' \| 'medium' \| 'large'`     | `'medium'`                | Visual size preset — scales action buttons, field, font, glyph and divider. `medium` keeps the original 56 / 72 / 56rpx geometry. |
 | `round`                                         | `boolean`                                                | `false`                   | Fully rounded action buttons.                   |
 | `customClass` / `customStyle`                   | `string`                                                 | `''`                      | Root forwarding.                                |
 | `buttonColor` (AUI additive)                    | `string`                                                 | `undefined`               | Action-button fill (CSS color / `var(--sn-mp-color-*)`); overrides every theme fill, glyph flips to on-primary. |
@@ -60,9 +61,14 @@ import SnInputNumber from '@snui/uni-src/components/sn-input-number/sn-input-num
   element after the finger leaves it, so without this the repeat counts on
   while the user drags elsewhere. A paused press restarts with a new touch.
 - `animation` swaps the field for a two-slot roll viewport for ~320ms per
-  committed change (input hidden via `v-show`, restored when the roll lands).
+  committed change. The field stays in flow (paint blanked via `opacity: 0`,
+  not `display: none`) so the stepper keeps its width during the roll and the
+  buttons do not jump; the roll layer unmounts when it lands.
   A mid-roll change restarts the roll with the latest from/to pair; timers are
   cleared on unmount (AGENTS.md §41).
+- `size` drives the control through root custom properties
+  (`--sn-input-number-*`). The roll step is percentage-based (`-50%` of the
+  two-slot track), so it stays exactly one slot tall at every preset.
 
 ## Events
 

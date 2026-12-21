@@ -63,22 +63,29 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-theme',
       title: '主题（theme）',
-      blurb: 'default / primary / outline-split / outline + circle 圆形按钮胶囊（buttonColor 支持主题色圆钮）。',
+      blurb:
+        'default / primary / outline-split / outline + circle 圆形按钮胶囊（buttonColor 支持主题色圆钮）。',
     },
     {
       name: 'input-number-mp-round',
       title: '圆角（round）',
-      blurb: 'round 圆角胶囊。',
+      blurb: 'default / outline / primary 三种主题的圆角胶囊。',
+    },
+    {
+      name: 'input-number-mp-size',
+      title: '尺寸（size）',
+      blurb: 'mini / tiny / small / medium / large 五档，动作按钮、字段、字号与图标同步缩放。',
     },
     {
       name: 'input-number-mp-long-press',
       title: '长按连加（longPress）',
-      blurb: 'longPress 按住连续加减。',
+      blurb: 'longPress 按住连续加减；step 决定每次进位大小。',
     },
     {
       name: 'input-number-mp-animation',
       title: '数字滚动动画（animation）',
-      blurb: 'animation 开启后每次提交值变化，字段数字向上/向下翻动。',
+      blurb:
+        'animation 开启后每次提交值变化，字段数字向上/向下翻动；default / primary / circle / outline 四种主题共用同一套滚动层。',
     },
     {
       name: 'input-number-mp-disabled',
@@ -94,17 +101,17 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-step-strictly',
       title: '步进吸附（stepStrictly）',
-      blurb: 'stepStrictly 值吸附到步进网格。',
+      blurb: 'stepStrictly 值吸附到步进网格；整数与小数步长、带边界修正。',
     },
     {
       name: 'input-number-mp-allow-null',
       title: '可空输入（allowNull）',
-      blurb: 'allowNull + placeholder：输入框可留空。',
+      blurb: 'allowNull + placeholder：输入框可留空；可叠加 inputWidth 加宽字段。',
     },
     {
       name: 'input-number-mp-before-change',
       title: '提交拦截（beforeChange）',
-      blurb: 'beforeChange 拦截。',
+      blurb: 'beforeChange 同步拦截（只接受偶数）与 600ms 异步 Promise 校验。',
     },
     {
       name: 'input-number-mp-commit-timing',
@@ -114,7 +121,7 @@ import { InputNumber } from '@snui/uni';
     {
       name: 'input-number-mp-custom-class',
       title: '自定义样式（`customClass` / `customStyle`）',
-      blurb: 'customClass 与 customStyle 两个挂载点。',
+      blurb: 'customClass 与 customStyle 两个挂载点，可单独或叠加使用。',
     },
   ],
   props: {
@@ -159,7 +166,18 @@ import { InputNumber } from '@snui/uni';
         default: "'digit'",
         desc: 'Native keyboard type for the field.',
       },
-      { name: 'theme', type: 'InputNumberTheme', default: "'default'", desc: 'Visual theme. `circle` 为 AUI 追加：灰色胶囊轨道 + 两端圆形按钮。' },
+      {
+        name: 'theme',
+        type: 'InputNumberTheme',
+        default: "'default'",
+        desc: 'Visual theme. `circle` 为 AUI 追加：灰色胶囊轨道 + 两端圆形按钮。',
+      },
+      {
+        name: 'size',
+        type: "'mini' | 'tiny' | 'small' | 'medium' | 'large'",
+        default: "'medium'",
+        desc: 'AUI 追加：尺寸预设，缩放动作按钮 / 字段 / 字号 / 图标 / 分隔线。',
+      },
       { name: 'round', type: 'boolean', default: 'false', desc: '圆角样式' },
       {
         name: 'buttonColor',

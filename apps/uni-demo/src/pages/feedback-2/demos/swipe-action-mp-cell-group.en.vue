@@ -170,20 +170,15 @@ function dismiss(kind: 'mute' | 'del', key: 'a' | 'b' | 'c' | 'd'): void {
   padding: 20rpx var(--sn-mp-spacing-4) 0;
 }
 
-/* #ifdef MP-WEIXIN */
-/* mp 自定义组件外壳节点按内容收缩：组卡宿主转 block 铺满列宽，行与
- * 操作钮才贴得住屏幕右缘（同 sn-step virtualHost / 生成页 demo-host）。 */
-.demo-host {
-  display: block;
-  width: 100%;
-}
-/* #endif */
+/* 组卡宿主铺宽规则由 App.vue 全局 .demo-host 承担（mp 宿主收缩修复，
+ * 0c8cfc9d）；页面 scoped 版本特异性 0,3,0 会压过组件根的 scoped flex，
+ * 容器 flex gap 失效（设备实测回归，守卫见 check-x 6b）。 */
 
 /* Row avatars: gradient dots (prefix slot, replacing the default icon). */
 .sw-avatar {
   width: 80rpx;
   height: 80rpx;
-  border-radius: 40rpx;
+  border-radius: var(--sn-mp-radius-full);
 }
 
 .sw-avatar--a {
@@ -210,7 +205,7 @@ function dismiss(kind: 'mute' | 'del', key: 'a' | 'b' | 'c' | 'd'): void {
 .sw-badge {
   margin-left: 16rpx;
   padding: 2rpx 16rpx;
-  border-radius: 999rpx;
+  border-radius: var(--sn-mp-radius-full);
   background-color: var(--sn-mp-color-action-primary);
 }
 
@@ -236,7 +231,7 @@ function dismiss(kind: 'mute' | 'del', key: 'a' | 'b' | 'c' | 'd'): void {
   align-self: stretch;
   margin: 10rpx 0;
   width: 120rpx;
-  border-radius: 24rpx;
+  border-radius: var(--sn-mp-radius-xl);
   color: var(--sn-mp-color-text-on-primary);
 }
 

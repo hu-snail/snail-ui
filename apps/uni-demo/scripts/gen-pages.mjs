@@ -202,6 +202,8 @@ const SCENARIO_LABEL_OVERRIDES = {
   'checkbox-toggle-all': '全选 / 全不选（toggleAll）',
   'checkbox-standalone': '独立用法与自定义取值',
   'checkbox-colors': '选中颜色（checkedColor）',
+  'checkbox-icon': '自定义图标（#icon 插槽）',
+  'checkbox-cell': '结合 Cell 使用',
   'checkbox-placement': '布局与标签（placement / maxWidth）',
   'checkbox-custom-style': '自定义样式',
   'code-input-mask': '明文显示（mask）',
@@ -259,6 +261,11 @@ const SCENARIO_LABEL_OVERRIDES = {
   'input-number-long-press': '长按连加（longPress）',
   'input-number-animation': '数字滚动动画（animation）',
   'input-number-disabled': '禁用（disabled）',
+  'input-number-controls': '按钮与输入开关',
+  'input-number-size': '尺寸（size）',
+  'input-number-custom-class': '自定义类名',
+  'input-number-commit-hooks': '取值规则综合',
+  'input-number-theme-state': '主题与状态综合',
   'keyboard-labels': '键位文案（deleteText / closeText）',
   'keyboard-delete-key': '删除键开关（showDeleteKey）',
   'keyboard-random-order': '随机键序（randomKeyOrder）',
@@ -278,6 +285,7 @@ const SCENARIO_LABEL_OVERRIDES = {
   'plate-input-new-energy': '新能源车牌（`maxlength=8`）',
   'plate-input-disabled': '禁用态（`disabled`）',
   'radio-colors': '选中色（`checkedColor` / `uncheckedColor`）',
+  'radio-cell': '结合 Cell 使用',
   'radio-custom-style': '自定义类名与样式',
   'radio-uncheck': '可反选（`allowUncheck`）',
   'radio-disabled-readonly': '禁用与只读（`disabled` / `readonly`）',
@@ -584,6 +592,17 @@ const MODULE_BARE_PAGES = new Set([
 ]);
 
 /**
+ * 单场景去底覆盖：列出「<comp-key>:<demo-name>」的场景模块转透明，同
+ * MODULE_BARE_PAGES 的整页去底但粒度到单个 demo——多场景混排的组件页里，
+ * 只有自带背景的场景（如 checkbox / radio 的 cell demo 内嵌 SnCellGroup）
+ * 需要去掉白卡底避免双重叠加，其余场景保留浮起分区卡。
+ */
+const MODULE_BARE_DEMOS = new Set([
+  'checkbox:checkbox-mp-cell',
+  'radio:radio-mp-cell',
+]);
+
+/**
  * 组件页通栏覆盖：列出的组件页去掉页面左右 padding，场景模块也不再留
  * 左右内边距——cell 入口行按真实列表铺满整行（左右由 cell 自己的
  * spacing 承担）。卡片形态的场景（`*-mp-card`）仍由 demo 内的 card 样式
@@ -701,6 +720,23 @@ const DEMO_ORDER = {
   'input-mp-native-attrs': 15,
   'input-mp-runtime': 16,
   'input-mp-custom-class': 17,
+  /* input-number：基础 → 交互 → 外观 → 提交 → 综合（字母序会把「综合」
+   * 示例夹在基础属性之间，页面读起来没有类目感）。 */
+  'input-number-mp-basic': 1,
+  'input-number-mp-allow-null': 2,
+  'input-number-mp-step-strictly': 3,
+  'input-number-mp-size': 4,
+  'input-number-mp-long-press': 5,
+  'input-number-mp-controls': 6,
+  'input-number-mp-disabled': 7,
+  'input-number-mp-theme': 8,
+  'input-number-mp-round': 9,
+  'input-number-mp-custom-class': 10,
+  'input-number-mp-animation': 11,
+  'input-number-mp-before-change': 12,
+  'input-number-mp-commit-timing': 13,
+  'input-number-mp-commit-hooks': 14,
+  'input-number-mp-theme-state': 15,
   'code-input-mp-basic': 1,
   'code-input-mp-shape': 2,
   'code-input-mp-background': 3,
@@ -901,6 +937,8 @@ const SCENARIO_LABEL_OVERRIDES_EN = {
   'checkbox-toggle-all': 'Select all / clear all (toggleAll)',
   'checkbox-standalone': 'Standalone usage & custom values',
   'checkbox-colors': 'Checked colors (checkedColor)',
+  'checkbox-icon': 'Custom icon (#icon slot)',
+  'checkbox-cell': 'Use inside Cell',
   'checkbox-placement': 'Layout & label (placement / maxWidth)',
   'checkbox-custom-style': 'Custom style',
   'code-input-mask': 'Plain display (mask)',
@@ -958,6 +996,11 @@ const SCENARIO_LABEL_OVERRIDES_EN = {
   'input-number-long-press': 'Long-press repeat (longPress)',
   'input-number-animation': 'Rolling number animation (animation)',
   'input-number-disabled': 'Disabled',
+  'input-number-controls': 'Buttons & input switches',
+  'input-number-size': 'Size (size)',
+  'input-number-custom-class': 'Custom class',
+  'input-number-commit-hooks': 'Value rules (combined)',
+  'input-number-theme-state': 'Theme & state (combined)',
   'keyboard-labels': 'Key labels (deleteText / closeText)',
   'keyboard-delete-key': 'Delete key toggle (showDeleteKey)',
   'keyboard-random-order': 'Shuffled keys (randomKeyOrder)',
@@ -977,6 +1020,7 @@ const SCENARIO_LABEL_OVERRIDES_EN = {
   'plate-input-new-energy': 'New-energy plates (`maxlength=8`)',
   'plate-input-disabled': 'Disabled (`disabled`)',
   'radio-colors': 'Checked colors (`checkedColor` / `uncheckedColor`)',
+  'radio-cell': 'Use inside Cell',
   'radio-custom-style': 'Custom class names & styles',
   'radio-uncheck': 'Uncheck on re-tap (`allowUncheck`)',
   'radio-disabled-readonly': 'Disabled & readonly (`disabled` / `readonly`)',
@@ -1396,6 +1440,9 @@ for (const sub of subpackages) {
           return `      <Demo${i} class="demo-host" />`;
         }
         const badge = demo.scenario === '' ? '' : ` badge="${demo.scenario}"`;
+        // 单场景去底（MODULE_BARE_DEMOS）：命中的 demo 模块转透明——自带
+        // 背景的场景与白卡底双重叠加，去底后按组件真实形态直接浮在画布上。
+        const isBareDemo = MODULE_BARE_DEMOS.has(`${comp.key}:${demo.name}`);
         // 通栏页把模块左右内边距归零了（让 cell 入口行铺满整行），标题行
         // 因此要自己补回留白 —— 通过 `inset` 交给 DemoModuleHead 自己的样式。
         // 不能写成页面里的后代选择器：mp-weixin 的 WXSS 只支持 class 选择器，
@@ -1411,7 +1458,7 @@ for (const sub of subpackages) {
           ${head}
         </view>`
           : `        ${head}`;
-        return `      <view class="module">
+        return `      <view class="module${isBareDemo ? ' module--bare' : ''}">
 ${headRow}
         <view class="module__body">
           <Demo${i} class="demo-host" />
@@ -1421,11 +1468,26 @@ ${headRow}
       .join('\n');
     // 组件级 CSS 追加段（透明变体 / 通栏标题行）合并成一个插值，避免给
     // 其它组件页的生成物多塞空行（产物按字节比对需保持稳定）。
+    const bareDemoNames = comp.demos
+      .filter((demo) => MODULE_BARE_DEMOS.has(`${comp.key}:${demo.name}`))
+      .map((demo) => demo.name);
     const extraModuleCss = [
       !isHeadless && MODULE_BARE_PAGES.has(comp.key)
         ? `
 /* ${comp.key}：场景模块透明变体——${MODULE_BARE_COMMENTS[comp.key] ?? MODULE_BARE_COMMENTS.default}。 */
 .module {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+`
+        : '',
+      bareDemoNames.length > 0
+        ? `
+/* ${comp.key}：${bareDemoNames.join(' / ')} 场景模块透明变体——场景自带
+ * surface 背景（SnCellGroup 分组），即组件的真实形态；白卡底会与组件背景
+ * 双重叠加。仅这些场景去底与描边，其余场景保留浮起分区卡。 */
+.module--bare {
   background: transparent;
   border: none;
   box-shadow: none;
@@ -1490,7 +1552,7 @@ ${
 .module {
   margin-bottom: 24rpx;
   padding: ${isFlat ? '0' : '32rpx'};
-  border-radius: ${isFlat ? '0' : '24rpx'};
+  border-radius: ${isFlat ? '0' : 'var(--sn-mp-radius-xl)'};
   background: ${isFlat ? 'transparent' : 'var(--demo-card-bg)'};
   border: ${isFlat ? 'none' : '1px solid var(--demo-card-border)'};
   box-shadow: ${isFlat ? 'none' : 'var(--demo-card-shadow)'};
@@ -1500,16 +1562,13 @@ ${extraModuleCss}
   padding: 0;
 }
 
-/* #ifdef MP-WEIXIN */
-/* mp 自定义组件外壳节点按内容收缩（inline 语义）：宿主转 block 铺满列宽，
- * 否则 demo 列宽 = 各宿主 max-content —— 右锚定元素（swipe 操作钮等）不贴
- * 屏幕右缘、模块徽标行停在内容宽度处（设备实测回归，同 sn-step 的
- * virtualHost 修复；H5 上不能加 display，会盖掉 demo 根的 flex）。 */
-.demo-host {
-  display: block;
-  width: 100%;
-}
-/* #endif */
+/* mp 宿主铺宽规则已上移 App.vue 全局（#ifdef MP-WEIXIN .demo-host）：
+ * 页面 scoped 规则会编译成 .demo-host[class].data-v-page（特异性 0,3,0），
+ * 而 uni-app x 把外部类连同页面作用域类合并进 demo 组件根节点后，这条规则
+ * 会压过 demo 根自己的 scoped flex（0,2,0）——display:flex 被改成 block，
+ * 容器 flex gap 全线失效，所有纵向堆叠 demo 的行距塌成 0（设备实测回归）。
+ * 全局低特异性（0,1,0）既压得住宿主节点的 inline 默认值，又压不过任何
+ * scoped 声明，两个世界（类合并 / 真实宿主节点）都成立。 */
 </style>
 `;
     writeFileSync(`${pagesDir}${sub.root}/${comp.key}.vue`, vue);

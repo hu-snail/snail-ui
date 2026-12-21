@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/fit-swiper-mp-basic.en.vue sha256:066f0ed06a122065 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/fit-swiper-mp-basic.en.vue sha256:7a37705fde1e7e2e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-fit-swiper (uni-end) — English shadow of fit-swiper-mp-basic.
@@ -95,7 +95,7 @@ const activeTitle = computed(() => {
   display: flex;
   flex-wrap: wrap;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   padding: 24rpx 8rpx 8rpx;
   flex-direction: row;
 }
@@ -116,7 +116,7 @@ const activeTitle = computed(() => {
   justify-content: center;
   width: 88rpx;
   height: 88rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
   flex-direction: row;
 }
 

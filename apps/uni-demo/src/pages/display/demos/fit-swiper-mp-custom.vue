@@ -74,7 +74,7 @@ function itemsOf(page: unknown): KongItem[] {
   display: flex;
   flex-wrap: wrap;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   padding: 24rpx 8rpx 8rpx;
 }
 
@@ -94,7 +94,7 @@ function itemsOf(page: unknown): KongItem[] {
   justify-content: center;
   width: 88rpx;
   height: 88rpx;
-  border-radius: 28rpx;
+  border-radius: var(--sn-mp-radius-xl);
 }
 
 .kong__tile--1 {
@@ -133,7 +133,7 @@ function itemsOf(page: unknown): KongItem[] {
   align-items: center;
   justify-content: center;
   padding: 8rpx 24rpx;
-  border-radius: 999rpx;
+  border-radius: var(--sn-mp-radius-full);
   background-color: var(--sn-mp-color-action-primary);
 }
 

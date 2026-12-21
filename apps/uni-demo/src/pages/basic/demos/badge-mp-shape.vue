@@ -30,7 +30,7 @@ import SnBadge from '@snui/uni-src/components/sn-badge/sn-badge.vue';
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
   background-color: var(--sn-mp-color-background-subtle);
   color: var(--sn-mp-color-text-secondary);
   font-size: 12px;

@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/basic/demos/button-mp-color-override.en.vue sha256:f8f763cab23fb029 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/basic/demos/button-mp-color-override.en.vue sha256:bcd2184b590f935a —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-button — `bgColor` / `color` inline colour overrides.
@@ -29,7 +29,7 @@ const rowGap = { margin: '0 16rpx 16rpx 0' };
     <view class="sn-mp-btn-row">
       <SnButton :custom-style="rowGap" custom-class="my-mp-cta" type="primary"><text>Custom class</text></SnButton>
       <SnButton
-        :custom-style="{ ...rowGap, 'border-radius': '999rpx', padding: '0 40rpx' }"
+        :custom-style="{ ...rowGap, 'border-radius': 'var(--sn-mp-radius-full)', padding: '0 40rpx' }"
         type="warning"
       ><text>
         Custom style

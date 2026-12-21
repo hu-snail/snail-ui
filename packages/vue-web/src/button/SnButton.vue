@@ -325,12 +325,15 @@ function onClick(event: MouseEvent): void {
   color: var(--sn-web-color-text-on-primary);
   border-color: var(--sn-web-color-feedback-warning);
 }
-.sn-button--danger {
+/* type="error" emits `.sn-button--error` — naive-ui n-button parity. The
+ * base rules used to target `.sn-button--danger`, a class this component
+ * never emits, so the error button rendered as bare text. */
+.sn-button--error {
   background-color: var(--sn-web-color-feedback-danger);
   color: var(--sn-web-color-text-on-primary);
   border-color: var(--sn-web-color-feedback-danger);
 }
-.sn-button--danger:hover:not(.sn-button--disabled):not(.sn-button--loading) {
+.sn-button--error:hover:not(.sn-button--disabled):not(.sn-button--loading) {
   background-color: var(--sn-web-color-feedback-danger-hover);
 }
 .sn-button--info {

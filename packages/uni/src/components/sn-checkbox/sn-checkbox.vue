@@ -26,7 +26,7 @@
  *   - 校验信息展示 — 用 sn-form-item
  */
 
-import { computed, inject, markRaw, onBeforeUnmount, onMounted } from 'vue';
+import { computed, inject, markRaw, onBeforeUnmount, onMounted, useSlots } from 'vue';
 import SnIcon from '../sn-icon/sn-icon.vue';
 import { Check as CheckIcon, Minus as MinusIcon } from '../sn-icon/sn-icon-set';
 import {
@@ -41,6 +41,7 @@ import {
   type SnChoiceIndicatorPlacement,
   type SnChoiceLabelPlacement,
   type SnChoiceMarkerShape,
+  type SnChoiceTickStyle,
   type SnChoiceVariant,
 } from './sn-checkbox-types';
 
@@ -87,9 +88,9 @@ const props = withDefaults(
      */
     variant?: SnChoiceVariant | undefined;
     /**
-     * Where the marker sits. `leading` / `trailing` inline, `top-right` /
-     * `bottom-right` corner tick, `none` hides it. Falls back to the legacy
-     * `placement` prop, then to a variant-derived default.
+     * Where the marker sits. `leading` / `trailing` inline, `top-left` /
+     * `top-right` / `bottom-right` corner tick, `none` hides it. Falls back to
+     * the legacy `placement` prop, then to a variant-derived default.
      */
     indicatorPlacement?: SnChoiceIndicatorPlacement | undefined;
     /** Which checked paint to apply: themed border, soft fill, or both. */
@@ -98,6 +99,12 @@ const props = withDefaults(
     labelPlacement?: SnChoiceLabelPlacement | undefined;
     /** Inline marker shape (AUI additive): ring vs inverted fill. */
     markerShape?: SnChoiceMarkerShape | undefined;
+    /**
+     * Corner fold shape (AUI additive): `sharp` keeps the straight-edged
+     * triangle, `rounded` rounds the fold's inner corner like a turned page.
+     * Inherits from the group when not set.
+     */
+    tickStyle?: SnChoiceTickStyle | undefined;
     /** Class on the label text node. */
     customLabelClass?: string;
     /** Class on the root node. */
@@ -125,6 +132,7 @@ const props = withDefaults(
     checkedStyle: undefined,
     labelPlacement: undefined,
     markerShape: undefined,
+    tickStyle: undefined,
     customLabelClass: '',
     customClass: '',
     customStyle: '',
@@ -139,6 +147,8 @@ const emit = defineEmits<{
 }>();
 
 const group = inject<SnCheckboxGroupContext | null>(SN_CHECKBOX_GROUP_KEY, null);
+
+const slots = useSlots();
 
 /** Inside a group the group owns the selection; standalone compares v-model. */
 const isChecked = computed<boolean>(() => {
@@ -252,9 +262,22 @@ const effectiveCheckedStyle = computed<SnChoiceCheckedStyle>(() => {
 /** Corner tick (absolute) vs inline marker. */
 const isCornerIndicator = computed(
   () =>
+    effectiveIndicatorPlacement.value === 'top-left' ||
     effectiveIndicatorPlacement.value === 'top-right' ||
     effectiveIndicatorPlacement.value === 'bottom-right',
 );
+
+/** Whether the whole-row chip shape hides the inline marker entirely. */
+const isChipShape = computed(() => effectiveType.value === 'button');
+
+/** Check-glyph stroke — the bold tick reads better inside a small plate. */
+const CHECK_STROKE_WIDTH = 2.5;
+
+/** Plate tick size in rpx (SnIcon resolves unitless strings via rpx design width). */
+const CHECK_GLYPH_SIZE = '22rpx';
+
+/** Corner-fold glyph size — CSS centres it on the fold's visible-area centroid. */
+const TICK_GLYPH_SIZE = '20rpx';
 
 /** Effective label side — label-first pushes the marker to the far end. */
 const effectiveLabelPlacement = computed<SnChoiceLabelPlacement>(() =>
@@ -266,11 +289,35 @@ const effectiveMarkerShape = computed<SnChoiceMarkerShape>(() =>
   resolve(props.markerShape, group?.groupMarkerShape.value, 'base'),
 );
 
-/** Whether the inline marker renders at all. */
+/** Effective corner fold shape — own prop wins, then the group, then sharp. */
+const effectiveTickStyle = computed<SnChoiceTickStyle>(() =>
+  resolve(props.tickStyle, group?.groupTickStyle.value, 'sharp'),
+);
+
+/** Whether the corner fold renders — checked, a corner/chip fold, and not `none`. */
+const showFold = computed(
+  () =>
+    isChecked.value &&
+    effectiveTickStyle.value !== 'none' &&
+    (isCornerIndicator.value || isChipShape.value),
+);
+
+/** Card copy reserves the fold's corner on the BASE state (checked or not),
+ * so the label never re-wraps when the fold appears on check. */
+const cardFoldClearClass = computed<string | undefined>(() => {
+  if (!isCornerIndicator.value || effectiveTickStyle.value === 'none') return undefined;
+  return effectiveIndicatorPlacement.value === 'top-left'
+    ? 'sn-checkbox__card--clear-left'
+    : 'sn-checkbox__card--clear-right';
+});
+
+/** Whether the inline marker renders at all — chip hides it, `#icon` slot replaces it. */
 const showInlineMarker = computed(
   () =>
-    effectiveIndicatorPlacement.value === 'leading' ||
-    effectiveIndicatorPlacement.value === 'trailing',
+    !slots.icon &&
+    !isChipShape.value &&
+    (effectiveIndicatorPlacement.value === 'leading' ||
+      effectiveIndicatorPlacement.value === 'trailing'),
 );
 
 const classList = computed(() => [
@@ -281,6 +328,7 @@ const classList = computed(() => [
   `sn-checkbox--indicator-${effectiveIndicatorPlacement.value}`,
   `sn-checkbox--label-${effectiveLabelPlacement.value}`,
   `sn-checkbox--marker-${effectiveMarkerShape.value}`,
+  `sn-checkbox--tick-${effectiveTickStyle.value}`,
   {
     'sn-checkbox--checked': isChecked.value,
     'sn-checkbox--indeterminate': props.indeterminate,
@@ -329,12 +377,26 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
         :style="iconStyle"
         aria-hidden="true"
       >
-        <SnIcon v-if="indeterminate" :icon="indeterminateIcon" :size="24" />
-        <SnIcon v-else-if="isChecked" :icon="checkIcon" :size="24" />
+        <SnIcon
+          v-if="indeterminate"
+          :icon="indeterminateIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
+        <SnIcon
+          v-else-if="isChecked"
+          :icon="checkIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
 
       <!-- Card body: custom content wins; icon tile renders the glyph only. -->
-      <view v-if="effectiveVariant === 'card'" class="sn-checkbox__card">
+      <view
+        v-if="effectiveVariant === 'card'"
+        class="sn-checkbox__card"
+        :class="cardFoldClearClass"
+      >
         <slot name="card" :checked="isChecked" :disabled="isDisabled">
           <view class="sn-checkbox__label-wrap">
             <text :class="['sn-checkbox__label', customLabelClass]" :style="labelStyle">
@@ -358,18 +420,51 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
         :style="iconStyle"
         aria-hidden="true"
       >
-        <SnIcon v-if="indeterminate" :icon="indeterminateIcon" :size="24" />
-        <SnIcon v-else-if="isChecked" :icon="checkIcon" :size="24" />
+        <SnIcon
+          v-if="indeterminate"
+          :icon="indeterminateIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
+        <SnIcon
+          v-else-if="isChecked"
+          :icon="checkIcon"
+          :size="CHECK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
 
-      <!-- Corner tick: top-right / bottom-right, only while checked. -->
+      <!-- Corner fold: card corners and the checked chip. The chip fold sits
+       * top-right for `sharp`, top-left with a full arc for `rounded`; `none`
+       * skips the fold entirely (plain themed selection).
+       * Stays inside `__main`: uni-app x gives every view position: relative
+       * + overflow: hidden by default, so the fold anchors to (and is clipped
+       * by) the main box — which sits inside the chip/card padding. The
+       * padding-cancelling offsets in the CSS (chip: top/right, card: margin)
+       * bring the fold back onto the corner on both runtimes; `__main`
+       * declares overflow: visible so the offset overshoot is never clipped
+       * away — the ROOT (overflow: hidden) is the only clipper. -->
       <view
-        v-if="isCornerIndicator && isChecked"
+        v-if="showFold"
         class="sn-checkbox__tick"
-        :class="`sn-checkbox__tick--${effectiveIndicatorPlacement}`"
+        :class="[
+          isCornerIndicator
+            ? `sn-checkbox__tick--${effectiveIndicatorPlacement}`
+            : isChipShape && effectiveTickStyle === 'rounded'
+              ? 'sn-checkbox__tick--top-left'
+              : 'sn-checkbox__tick--top-right',
+          {
+            'sn-checkbox__tick--chip': isChipShape,
+            'sn-checkbox__tick--rounded': effectiveTickStyle === 'rounded',
+          },
+        ]"
         aria-hidden="true"
       >
-        <SnIcon :icon="checkIcon" :size="16" />
+        <SnIcon
+          :icon="checkIcon"
+          :size="TICK_GLYPH_SIZE"
+          :stroke-width="CHECK_STROKE_WIDTH"
+        />
       </view>
     </view>
   </view>
@@ -391,12 +486,17 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   box-sizing: border-box;
 }
 
+/* `__main` is the fold's containing block on uni-app x (every view defaults
+ * to position: relative there) and its default clip would eat the fold's
+ * padding-cancelling offsets (see the chip/card fold rules below). Declare
+ * it visible — the chip/card root stays the single clipper on both runtimes. */
 .sn-checkbox__main {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: var(--sn-mp-spacing-2);
   min-width: 0;
+  overflow: visible;
 }
 
 /* Tick plate — shared box for every `type`. */
@@ -409,7 +509,7 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   height: 40rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   color: var(--sn-mp-color-text-on-primary);
-  background-color: transparent;
+  background-color: var(--sn-mp-color-background-surface);
   box-sizing: border-box;
   transition:
     background-color 0.18s ease-out,
@@ -429,37 +529,60 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 .sn-checkbox--square .sn-checkbox__icon {
   border-radius: var(--sn-mp-radius-sm);
 }
-/* `dot` — smaller plate; the label carries the meaning. */
+/* `dot` — a compact square plate; checked it reads as a filled rounded chip
+ * with the white check (reference demo "多选 4" parity). */
 .sn-checkbox--dot .sn-checkbox__icon {
-  border-radius: 50%;
+  border-radius: var(--sn-mp-radius-sm);
   width: 32rpx;
   height: 32rpx;
 }
-/* `button` — the whole row becomes a chip. */
+/* `button` — the whole row becomes a chip; no inner marker, the paint carries
+ * the state (label turns themed while checked, mirroring wd-checkbox). The
+ * checked chip clips the corner fold, so overflow stays hidden. */
 .sn-checkbox--button {
-  padding: var(--sn-mp-spacing-1) var(--sn-mp-spacing-4);
+  position: relative;
+  padding: 10rpx 30rpx;
   border: 2rpx solid var(--sn-mp-color-control-unchecked);
   border-radius: var(--sn-mp-radius-md);
-  background-color: var(--sn-mp-color-background-soft);
+  background-color: var(--sn-mp-color-background-surface);
+  overflow: hidden;
+  transition:
+    background-color 0.18s ease-out,
+    border-color 0.18s ease-out;
 }
-.sn-checkbox--button .sn-checkbox__icon {
-  width: 32rpx;
-  height: 32rpx;
-  border-radius: 50%;
-}
-
 /* Checked / indeterminate plate. The filled-plate styling lives on the
  * icon's own modifier class so the doodle skin override below stays a
- * 2-level rule (§116.2 — App cannot express a 3-level descendant selector). */
+ * 2-level rule (§116.2 — App cannot express a 3-level descendant selector).
+ * The tick pops in with a quick scale so the state change reads at a glance. */
 .sn-checkbox__icon--checked {
   background-color: var(--sn-mp-color-action-primary);
   border-color: var(--sn-mp-color-action-primary);
+  animation: sn-checkbox-tick-pop 0.2s ease-out;
 }
 
-/* Button chip when checked. */
+@keyframes sn-checkbox-tick-pop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Button chip when checked — themed border + label text on the white fill
+ * (wd-checkbox checked chip parity: white surface, themed border/text). */
 .sn-checkbox--button.sn-checkbox--checked {
   border-color: var(--sn-mp-color-action-primary);
-  background-color: var(--sn-mp-color-action-primary-soft);
+  background-color: var(--sn-mp-color-background-surface);
+}
+.sn-checkbox--button.sn-checkbox--checked .sn-checkbox__label {
+  color: var(--sn-mp-color-action-primary);
+}
+/* The rounded fold sits top-left and eats into the chip, so rounded chips
+ * reserve room for it on the BASE state — padding on the checked modifier
+ * alone would make the chip grow when selected. */
+.sn-checkbox--tick-rounded.sn-checkbox--button {
+  padding-left: 56rpx;
 }
 
 .sn-checkbox__label-wrap {
@@ -484,8 +607,17 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
 .sn-checkbox--readonly {
   cursor: not-allowed;
 }
-.sn-checkbox--disabled {
-  opacity: 0.6;
+.sn-checkbox--disabled .sn-checkbox__label {
+  color: var(--sn-mp-color-text-disabled);
+}
+.sn-checkbox--disabled .sn-checkbox__icon {
+  border-color: var(--sn-mp-color-text-disabled);
+  background-color: var(--sn-mp-color-background-subtle);
+}
+.sn-checkbox--disabled.sn-checkbox--checked .sn-checkbox__icon,
+.sn-checkbox--disabled.sn-checkbox--indeterminate .sn-checkbox__icon {
+  background-color: var(--sn-mp-color-text-disabled);
+  border-color: var(--sn-mp-color-text-disabled);
 }
 
 /* Doodle skin — hand-drawn box + offset shadow. */
@@ -554,6 +686,15 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   word-break: break-word;
 }
 
+/* Reserve the fold's corner for the copy (bound on the base state, so the
+ * text never re-wraps when the fold appears on check). */
+.sn-checkbox__card--clear-right {
+  padding-right: 48rpx;
+}
+.sn-checkbox__card--clear-left {
+  padding-left: 48rpx;
+}
+
 .sn-checkbox--variant-card .sn-checkbox__label {
   display: block;
   min-width: 0;
@@ -569,25 +710,131 @@ const labelStyle = computed(() => (props.maxWidth ? { maxWidth: props.maxWidth }
   background-color: var(--sn-mp-color-action-primary-soft);
 }
 
-/* Corner tick — a triangular fold flush with the card corner. */
+/* Corner fold. Two shapes, both aligned per corner:
+ *   - `sharp`   — the straight-edged clip-path triangle (historical, default)
+ *   - `rounded` — a flag whose INWARD corner carries a radius (turned page)
+ * No clip-path on `rounded`, so its glyph is never cut. The glyph is CENTRED
+ * on the fold's visible-area centroid (the reference look): per-corner rules
+ * only pin the box; the shape rules below carry the centring paddings. */
 .sn-checkbox__tick {
   position: absolute;
-  width: 48rpx;
-  height: 48rpx;
+  display: flex;
+  width: 40rpx;
+  height: 40rpx;
   background-color: var(--sn-mp-color-action-primary);
+  color: var(--sn-mp-color-text-on-primary);
   pointer-events: none;
 }
 
+/* Per-corner anchoring — the box pins to its corner, flex flows toward the
+ * outer tip so the shape paddings land the glyph on the centroid. */
 .sn-checkbox__tick--top-right {
   top: 0;
   right: 0;
-  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.sn-checkbox__tick--top-left {
+  top: 0;
+  left: 0;
+  align-items: flex-start;
+  justify-content: flex-start;
 }
 
 .sn-checkbox__tick--bottom-right {
   right: 0;
   bottom: 0;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* `sharp` — the straight-edged triangle (historical look, default). The 20rpx
+ * glyph centres on the triangle centroid (40/3 ≈ 13rpx from each straight
+ * edge → 3rpx padding); the check ink keeps ~4rpx of air from the diagonal. */
+.sn-checkbox--tick-sharp .sn-checkbox__tick--top-right {
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+  padding: 3rpx 3rpx 0 0;
+}
+.sn-checkbox--tick-sharp .sn-checkbox__tick--top-left {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  padding: 3rpx 0 0 3rpx;
+}
+.sn-checkbox--tick-sharp .sn-checkbox__tick--bottom-right {
   clip-path: polygon(100% 100%, 100% 0, 0 100%);
+  padding: 0 3rpx 3rpx 0;
+}
+
+/* `rounded` — a quarter-DISC flag: the inward radius equals the box size, so
+ * the arc sweeps across the whole fold like a turned page (no clip-path, and
+ * the inward curve pulls the straight edges away from the label). Sized
+ * between the historical 40rpx triangle and the first shrink pass (36rpx
+ * disc, reference proportions): the 20rpx glyph centres on the disc centroid
+ * (4r/3π ≈ 15.3rpx from each straight edge → 5rpx padding). */
+.sn-checkbox__tick--rounded {
+  width: 36rpx;
+  height: 36rpx;
+}
+.sn-checkbox--tick-rounded .sn-checkbox__tick--top-right {
+  border-bottom-left-radius: 36rpx;
+  padding: 5rpx 5rpx 0 0;
+}
+.sn-checkbox--tick-rounded .sn-checkbox__tick--top-left {
+  border-bottom-right-radius: 36rpx;
+  padding: 5rpx 0 0 5rpx;
+}
+.sn-checkbox--tick-rounded .sn-checkbox__tick--bottom-right {
+  border-top-left-radius: 36rpx;
+  padding: 0 5rpx 5rpx 0;
+}
+
+/* Chip fold — the checked `button` chip carries the same corner check. The
+ * chip's own corner radius would clip the triangle's tip (overflow hidden),
+ * so while a sharp fold is shown the checked chip squares that corner off —
+ * the fold then fills the true right angle and the shared shape padding
+ * centres the check. `rounded` keeps the chip's rounding on the fold's outer
+ * corner via the top-left radius below.
+ *
+ * Corner offsets: on uni-app x the fold anchors to `__main` (every view
+ * defaults to position: relative), i.e. inside the chip's padding; on web
+ * it anchors to the chip's padding box. One set of offsets cancels
+ * padding + border for both: on web the overshoot is clipped back by the
+ * chip's overflow: hidden (padding-box clip) so the visible fold is
+ * unchanged; on uvue the fold lands on the border-box corner. */
+.sn-checkbox--tick-sharp.sn-checkbox--button.sn-checkbox--checked {
+  border-top-right-radius: 0;
+}
+.sn-checkbox__tick--chip.sn-checkbox__tick--top-right {
+  top: -12rpx;
+  right: -32rpx;
+}
+.sn-checkbox__tick--chip.sn-checkbox__tick--top-left {
+  /* Zero the top-right radius: adjacent radii on the right edge (12 + 40 >
+   * 40 box) would get scaled down by the browser and the disc would shrink
+   * into a rounded square. */
+  border-top-right-radius: 0;
+  border-top-left-radius: var(--sn-mp-radius-md);
+  top: -12rpx;
+  left: -58rpx;
+}
+
+/* Card corner folds — same compensation for the card padding (16rpx
+ * top/bottom, 24rpx left/right, + 2rpx border). Negative MARGINS rather
+ * than top/right overrides: the uni-x transform var-injects
+ * descendant-selector rules into the shared per-corner class, where a
+ * literal `top`/`right` already exists — margin has no literal to clash
+ * with, so the rule survives the conversion. */
+.sn-checkbox--variant-card .sn-checkbox__tick--top-right {
+  margin-top: -18rpx;
+  margin-right: -26rpx;
+}
+.sn-checkbox--variant-card .sn-checkbox__tick--top-left {
+  margin-top: -18rpx;
+  margin-left: -26rpx;
+}
+.sn-checkbox--variant-card .sn-checkbox__tick--bottom-right {
+  margin-bottom: -18rpx;
+  margin-right: -26rpx;
 }
 
 .sn-checkbox--disabled.sn-checkbox--variant-card,

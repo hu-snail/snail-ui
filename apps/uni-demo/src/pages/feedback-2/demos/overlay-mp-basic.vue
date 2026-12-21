@@ -36,7 +36,7 @@ function onScrimTap(): void {
 }
 .sn-overlay-demo__card {
   padding: 32rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background: var(--sn-mp-color-background-elevated);
   color: var(--sn-mp-color-text-primary);
 }

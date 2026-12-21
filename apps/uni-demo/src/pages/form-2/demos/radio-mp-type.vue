@@ -8,6 +8,8 @@ const circle = ref<string | number | boolean | undefined>('a');
 const dot = ref<string | number | boolean | undefined>('a');
 const square = ref<string | number | boolean | undefined>('a');
 const button = ref<string | number | boolean | undefined>('a');
+const buttonRounded = ref<string | number | boolean | undefined>('a');
+const buttonPlain = ref<string | number | boolean | undefined>('a');
 </script>
 
 <template>
@@ -32,6 +34,18 @@ const button = ref<string | number | boolean | undefined>('a');
 
     <text class="sn-demo__title">type="button" + direction="horizontal"</text>
     <SnRadioGroup v-model="button" type="button" direction="horizontal">
+      <SnRadio value="a">选项 A</SnRadio>
+      <SnRadio value="b">选项 B</SnRadio>
+    </SnRadioGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="rounded"（圆角折角）</text>
+    <SnRadioGroup v-model="buttonRounded" type="button" tick-style="rounded" direction="horizontal">
+      <SnRadio value="a">选项 A</SnRadio>
+      <SnRadio value="b">选项 B</SnRadio>
+    </SnRadioGroup>
+
+    <text class="sn-demo__title">type="button" + tickStyle="none"（无折角，仅描边 + 浅底）</text>
+    <SnRadioGroup v-model="buttonPlain" type="button" tick-style="none" direction="horizontal">
       <SnRadio value="a">选项 A</SnRadio>
       <SnRadio value="b">选项 B</SnRadio>
     </SnRadioGroup>

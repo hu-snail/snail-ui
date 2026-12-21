@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/layout-mp-gutter.vue sha256:3f2c2a529dc3b2e2 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/basic-2/demos/layout-mp-gutter.vue sha256:fa080ba023cb450a —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /** Demo: sn-layout — 间距与偏移。 */
 import SnLayout from '@snui/uni-x/components/sn-layout/sn-layout.uvue';
@@ -26,7 +26,7 @@ import SnCol from '@snui/uni-x/components/sn-layout/sn-col.uvue';
 }
 .sn-demo__block {
   padding: 10px;
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
   background-color: var(--sn-mp-color-action-primary-soft);
   font-size: 24rpx;
   color: var(--sn-mp-color-action-primary);

@@ -62,7 +62,7 @@ function handleOk(): void {
   gap: 12px;
   padding: 12px;
   background: #f8f8f8;
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
 }
 .body {
   margin-top: 6px;

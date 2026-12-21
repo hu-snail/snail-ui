@@ -38,7 +38,7 @@ function clearContent(): void {
 
 .sn-demo__button {
   padding: 8px 12px;
-  border-radius: 6px;
+  border-radius: var(--sn-mp-radius-md);
   background-color: var(--sn-mp-color-action-primary);
 }
 

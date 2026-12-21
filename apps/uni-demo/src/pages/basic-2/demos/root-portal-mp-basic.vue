@@ -38,7 +38,7 @@ const visible = ref(true);
   padding: 10px;
   overflow: hidden;
   border: 1px dashed var(--sn-mp-color-border-default);
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
   background: var(--sn-mp-color-background-subtle);
 }
 
@@ -53,7 +53,7 @@ const visible = ref(true);
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--sn-mp-radius-full);
   background: var(--sn-mp-color-action-primary);
   color: var(--sn-mp-color-text-on-primary);
   font-size: 12px;

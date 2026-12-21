@@ -38,7 +38,7 @@ function onResize(rect: { width: number; height: number }): void {
 .sn-resize-demo__box {
   padding: 8px;
   border: 1px dashed var(--sn-mp-color-border-default);
-  border-radius: 8px;
+  border-radius: var(--sn-mp-radius-lg);
 }
 
 .sn-resize-demo__content {
@@ -49,7 +49,7 @@ function onResize(rect: { width: number; height: number }): void {
 
 .sn-resize-demo__row {
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--sn-mp-radius-md);
   background: var(--sn-mp-color-background-subtle);
   font-size: 13px;
   color: var(--sn-mp-color-text-primary);

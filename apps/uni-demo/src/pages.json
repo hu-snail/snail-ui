@@ -743,39 +743,6 @@
           }
         }
       ]
-    },
-    {
-      "root": "pages/more",
-      "pages": [
-        {
-          "path": "ai-chat",
-          "style": {
-            "navigationBarTitleText": "ai-chat",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "ai-message-list",
-          "style": {
-            "navigationBarTitleText": "ai-message-list",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "paging",
-          "style": {
-            "navigationBarTitleText": "paging",
-            "navigationStyle": "custom"
-          }
-        },
-        {
-          "path": "slider-bar",
-          "style": {
-            "navigationBarTitleText": "slider-bar",
-            "navigationStyle": "custom"
-          }
-        }
-      ]
     }
   ],
   "globalStyle": {

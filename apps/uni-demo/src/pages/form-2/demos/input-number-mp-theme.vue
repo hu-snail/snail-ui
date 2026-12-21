@@ -12,25 +12,26 @@ const f = ref(6);
 </script>
 
 <template>
-  <view class="sn-demo sn-demo--column">
-    <SnInputNumber v-model="a" theme="default" />
-    <SnInputNumber v-model="b" theme="primary" />
-    <SnInputNumber v-model="c" theme="outline-split" />
-    <SnInputNumber v-model="d" theme="outline" />
-    <SnInputNumber v-model="e" theme="circle" />
-    <SnInputNumber
-      v-model="f"
-      theme="circle"
-      button-color="var(--sn-mp-color-action-primary)"
-    />
+  <view class="sn-demo">
+    <view class="sn-demo__grid">
+      <SnInputNumber v-model="a" theme="default" />
+      <SnInputNumber v-model="b" theme="primary" />
+      <SnInputNumber v-model="c" theme="outline-split" />
+      <SnInputNumber v-model="d" theme="outline" />
+      <SnInputNumber v-model="e" theme="circle" />
+      <SnInputNumber v-model="f" theme="circle" button-color="var(--sn-mp-color-action-primary)" />
+    </view>
   </view>
 </template>
 
 <style scoped>
-.sn-demo--column {
+/* MP-WEIXIN 页面级 `.demo-host[class]` 规则会把场景根拍平成块流 —— 网格落在
+ * 内层 view 上：行向 justify-content 居中不受计数器根节点 `align-self` 影响，
+ * 窄屏自动换行且每一行整体居中。 */
+.sn-demo__grid {
   display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-  align-items: stretch;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20rpx 32rpx;
 }
 </style>

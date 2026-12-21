@@ -52,7 +52,7 @@ const unlocked = ref(false);
 <style scoped>
 .sn-overlay-demo__hint {
   padding: 24rpx 32rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background: var(--sn-mp-color-background-elevated);
   color: var(--sn-mp-color-text-primary);
   font-size: 28rpx;

@@ -105,6 +105,10 @@ const sidebar = withCollapsibleGroups({
   // Currently shipped: Button + Divider (Basic) + ConfigProvider (Other).
   '/components/web/': [
     {
+      text: 'Overview 总览',
+      items: [{ text: '组件总览'.trim(), link: '/components/web/overview' }],
+    },
+    {
       text: 'Basic 基础组件',
       items: [
         { text: 'Button 按钮', link: '/components/web/button' },
@@ -490,6 +494,10 @@ const enSidebar = withCollapsibleGroups({
   // Mirror of zh sidebar (per AUI-DOCS-002 + AUI-DOCS-013). Categories
   // hidden when empty.
   '/en/components/web/': [
+    {
+      text: 'Overview',
+      items: [{ text: 'Overview'.trim(), link: '/en/components/web/overview' }],
+    },
     {
       text: 'Basic',
       items: [

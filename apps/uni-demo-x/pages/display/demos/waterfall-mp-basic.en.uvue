@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/display/demos/waterfall-mp-basic.en.vue sha256:82cab4d1b9234f5d —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/display/demos/waterfall-mp-basic.en.vue sha256:6a25f09528607dcb —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-waterfall (uni-end) — English shadow of waterfall-mp-basic.
@@ -56,7 +56,7 @@ const photos: Photo[] = [
   display: flex;
   flex-direction: column;
   background-color: var(--sn-mp-color-background-elevated);
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   overflow: hidden;
 }
 .wall-card__title {

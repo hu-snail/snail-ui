@@ -428,6 +428,23 @@ function borderLonghandFallback(prop: string): string | null {
   return null;
 }
 
+/**
+ * Fallback chain for a border side longhand. The side var (skin context) wins
+ * when defined; otherwise the full-border shorthand var (theme context) is
+ * consulted before the base/initial value. Without that middle link the side
+ * longhand — appended after the full shorthand on the base rule — resolves to
+ * its `0` fallback whenever the skin is inactive, erasing that side (primary
+ * stepper minus lost its left border to the doodle skin's `border-left` slot;
+ * outline actions lost their top/bottom borders to the skin's side slots).
+ */
+function borderSideFallback(targetClass: string, prop: string, fallback: string): string {
+  const m: RegExpMatchArray | null = /^border-(top|right|bottom|left)-(width|style|color)$/.exec(
+    prop,
+  );
+  if (m === null) return fallback;
+  return `var(--snx-${targetClass}-border-${m[2]}, ${fallback})`;
+}
+
 function transformComponent(root: postcss.Root, file: string, issues: TransformIssue[]): void {
   // Pass 0 — collect base declarations per single-class selector (last wins).
   const baseEntries = new Map<string, BaseEntry>();
@@ -473,7 +490,10 @@ function transformComponent(root: postcss.Root, file: string, issues: TransformI
       const borderFallback: string | null = borderLonghandFallback(prop);
       rule.append({
         prop,
-        value: borderFallback === null ? `var(${varName})` : `var(${varName}, ${borderFallback})`,
+        value:
+          borderFallback === null
+            ? `var(${varName})`
+            : `var(${varName}, ${borderSideFallback(targetClass, prop, borderFallback)})`,
       });
       return;
     }
@@ -482,7 +502,11 @@ function transformComponent(root: postcss.Root, file: string, issues: TransformI
       // Keep the original value as the var() fallback: outside the container
       // context the declaration resolves to the original base value.
       const original: string = baseDecl.value;
-      const injected: string = `var(${varName}, ${original})`;
+      const injected: string = `var(${varName}, ${borderSideFallback(
+        targetClass,
+        prop,
+        original,
+      )})`;
       if (baseDecl.parent === undefined) {
         // Shorthand-derived synthetic entry (expandBorderShorthand): there is
         // no real node to rewrite, so append the longhand with its fallback
@@ -515,7 +539,9 @@ function transformComponent(root: postcss.Root, file: string, issues: TransformI
     // not to "no border".
     const borderFallback: string | null = borderLonghandFallback(prop);
     const fallbackLess: string =
-      borderFallback === null ? `var(${varName})` : `var(${varName}, ${borderFallback})`;
+      borderFallback === null
+        ? `var(${varName})`
+        : `var(${varName}, ${borderSideFallback(targetClass, prop, borderFallback)})`;
     entry.decls.set(prop, postcss.decl({ prop, value: fallbackLess }));
     root.walkRules((r) => {
       if (insideKeyframes(r)) return;

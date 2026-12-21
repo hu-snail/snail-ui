@@ -39,7 +39,7 @@ const steps = [
   align-self: flex-start;
   padding: 6px 12px;
   border: 1px solid var(--sn-mp-color-action-primary);
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
   font-size: 24rpx;
   color: var(--sn-mp-color-action-primary);
 }

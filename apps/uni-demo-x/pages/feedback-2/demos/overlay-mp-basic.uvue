@@ -1,4 +1,4 @@
-<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/overlay-mp-basic.vue sha256:7bbf650ed7574421 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/feedback-2/demos/overlay-mp-basic.vue sha256:c19c2a56daa35f2e —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
 /**
  * Demo: sn-overlay (uni-end) — basic scrim with a toggle.
@@ -33,7 +33,7 @@ function onScrimTap(): void {
 }
 .sn-overlay-demo__card {
   padding: 32rpx;
-  border-radius: 16rpx;
+  border-radius: var(--sn-mp-radius-lg);
   background: var(--sn-mp-color-background-elevated);
   color: var(--sn-mp-color-text-primary);
 }

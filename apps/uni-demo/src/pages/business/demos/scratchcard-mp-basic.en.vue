@@ -76,7 +76,7 @@ function reset(): void {
   align-items: center;
   justify-content: center;
   padding: 14rpx 48rpx;
-  border-radius: 32rpx;
+  border-radius: var(--sn-mp-radius-xl);
   background-color: var(--sn-mp-color-background-subtle);
 }
 

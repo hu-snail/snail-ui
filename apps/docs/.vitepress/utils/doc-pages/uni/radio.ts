@@ -103,7 +103,12 @@ import { Radio } from '@snui/uni';
     {
       name: 'radio-mp-card',
       title: '卡片模式（variant="card"）',
-      blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角标。',
+      blurb: '整块可点选卡片，card 插槽自定义内容，选中为主题色描边 + 浅底 + 右上角精致折角。',
+    },
+    {
+      name: 'radio-mp-cell',
+      title: '结合 Cell 使用',
+      blurb: 'CellGroup 行内单选：左侧标题右侧圆环，整行可点，点环不重复触发；circle / square 两种选择类型。',
     },
     {
       name: 'radio-mp-icon',
@@ -151,6 +156,42 @@ import { Radio } from '@snui/uni';
         type: 'SnRadioDirection | undefined',
         default: 'undefined',
         desc: "继承父级（`'vertical'`）",
+      },
+      {
+        name: 'variant',
+        type: `'default' | 'card' | 'icon'`,
+        default: "inherits group (`'default'`)",
+        desc: '**AUI additive.** 布局形态：默认内联指示器、card 可点选卡片（`card` 插槽自定义内容）、icon 图标块。',
+      },
+      {
+        name: 'indicatorPlacement',
+        type: `'leading' | 'trailing' | 'top-left' | 'top-right' | 'bottom-right' | 'none'`,
+        default: 'derived from `placement` / variant',
+        desc: '**AUI additive.** 指示器位置：行内 leading / trailing、卡片折角 top-left / top-right / bottom-right、none 隐藏。',
+      },
+      {
+        name: 'checkedStyle',
+        type: `'default' | 'border' | 'fill' | 'border-fill'`,
+        default: "derived from variant（card/icon 为 `'border-fill'`）",
+        desc: '**AUI additive.** 选中着色：主题描边 / 浅色填充 / 两者。',
+      },
+      {
+        name: 'labelPlacement',
+        type: `'marker-first' | 'label-first'`,
+        default: "inherits group (`'marker-first'`)",
+        desc: '**AUI additive.** 标签位置；label-first 把指示器推到另一端。',
+      },
+      {
+        name: 'markerShape',
+        type: `'base' | 'inverted' | 'check'`,
+        default: "inherits group (`'base'`)",
+        desc: '**AUI additive.** 行内指示器形态（inverted 反白盘、check 白勾盘）。',
+      },
+      {
+        name: 'tickStyle',
+        type: `'sharp' | 'rounded' | 'none'`,
+        default: "inherits group (`'sharp'`)",
+        desc: '**AUI additive.** 折角形状：sharp 直角三角（默认）、rounded 内角圆角翻页效果、none 无折角（仅描边 + 浅底的普通选中）。',
       },
       {
         name: 'customLabelClass',

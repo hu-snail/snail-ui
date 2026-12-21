@@ -28,7 +28,7 @@ const clip = {
       ref="preview"
       :z-index="1500"
       custom-class="sn-demo-contained"
-      custom-style="border-radius: 16rpx"
+      custom-style="border-radius: var(--sn-mp-radius-lg)"
     />
 
     <text class="sn-demo__meta">

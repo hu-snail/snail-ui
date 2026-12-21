@@ -207,6 +207,33 @@ for (const file of residueFiles) {
   if (vueImport) problems.push(`.vue 导入残留: ${relative(appRoot, file)}: ${vueImport[0]}`);
 }
 
+/* 6b. demo-host 特异性守卫（设备实测回归）：mp 宿主铺宽规则只允许存在于
+ *     App.uvue 全局（特异性 0,1,0）。页面 scoped 的 `.demo-host { display }`
+ *     会编译成 `.demo-host[class].data-v-page`（0,3,0），在 uni-app x 把外部
+ *     类合并进 demo 组件根节点后压过 demo 根自己的 scoped flex（0,2,0）——
+ *     display:flex 被改写为 block，容器 flex gap 全线失效，纵向堆叠 demo
+ *     （tag / avatar / pagination …）行距塌成 0。gen-pages 模板若回退到页面
+ *     级写法，这里直接失败。 */
+const appUvuePath = join(appRoot, 'App.uvue');
+if (existsSync(appUvuePath)) {
+  const appCode = readFileSync(appUvuePath, 'utf8');
+  if (!/\.demo-host\s*\{[^}]*display:\s*block/.test(appCode)) {
+    problems.push(
+      'App.uvue 缺少全局 `.demo-host { display: block; width: 100% }` —— mp 宿主铺宽规则必须留在 App 全局（低特异性），见 check-x 6b 注释',
+    );
+  }
+}
+for (const file of residueFiles) {
+  if (!relative(appRoot, file).startsWith('pages')) continue;
+  const code = readFileSync(file, 'utf8');
+  const pageHostRule = code.match(/\.demo-host\s*\{[^}]*display:/);
+  if (pageHostRule) {
+    problems.push(
+      `页面级 .demo-host display 规则回归（特异性 0,3,0 会压过 demo 根 scoped flex，gap 失效）: ${relative(appRoot, file)}`,
+    );
+  }
+}
+
 /* 7. 新鲜度契约（gen-x 源指纹）：每个生成产物头部携带
  *    `gen-x: source <repo-rel-path> sha256:<16hex>`，与当前源文件重算值
  *    必须一致 —— 源码改动后未重跑 gen-x（预览端跑旧产物、样式/token

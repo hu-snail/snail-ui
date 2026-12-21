@@ -1,6 +1,6 @@
-<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/input-number-mp-theme-state.vue sha256:8fd6891b10fa9214 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
+<!-- gen-x: source apps/uni-demo/src/pages/form-2/demos/input-number-mp-theme-state.vue sha256:ce4ef95244508c09 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen -->
 <script setup lang="ts">
-/** Demo: sn-input-number — default / primary / outline-split / outline 四种主题；round 圆角；disabled 拦掉全部交互；longPress 按住连续加减。 */
+/** Demo: sn-input-number — 主题与状态综合：default / primary / outline-split / outline 四种主题；round 圆角；disabled 拦掉全部交互；longPress 按住连续加减。 */
 import SnInputNumber from '@snui/uni-x/components/sn-input-number/sn-input-number.uvue';
 const a = ref(1);
 const b = ref(2);
@@ -10,18 +10,26 @@ const e = ref(0);
 const f = ref(5);
 </script>
 <template>
-  <view class="sn-demo sn-demo--column">
-    <SnInputNumber v-model="a" theme="default" />
-    <SnInputNumber v-model="b" theme="primary" round />
-    <SnInputNumber v-model="c" theme="outline-split" />
-    <SnInputNumber v-model="d" theme="outline" />
-    <SnInputNumber v-model="e" :min="0" :max="100" long-press />
-    <SnInputNumber v-model="f" :min="0" :max="10" disabled />
+  <view class="sn-demo">
+    <view class="sn-demo__grid">
+      <SnInputNumber v-model="a" theme="default" />
+      <SnInputNumber v-model="b" theme="primary" round />
+      <SnInputNumber v-model="c" theme="outline-split" />
+      <SnInputNumber v-model="d" theme="outline" />
+      <SnInputNumber v-model="e" :min="0" :max="100" long-press />
+      <SnInputNumber v-model="f" :min="0" :max="10" disabled />
+    </view>
   </view>
 </template>
 <style scoped>
-.sn-demo__meta {
-  font-size: 24rpx;
-  color: var(--sn-mp-color-text-tertiary);
+/* MP-WEIXIN 页面级 `.demo-host[class]` 规则会把场景根拍平成块流 —— 网格落在
+ * 内层 view 上：行向 justify-content 居中不受计数器根节点 `align-self` 影响，
+ * 窄屏自动换行且每一行整体居中。 */
+.sn-demo__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20rpx 32rpx;
+  flex-direction: row;
 }
 </style>

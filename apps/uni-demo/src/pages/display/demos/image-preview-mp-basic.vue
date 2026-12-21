@@ -65,7 +65,7 @@ function openAt(index: number) {
 }
 .sn-demo__thumb {
   overflow: hidden;
-  border-radius: 8rpx;
+  border-radius: var(--sn-mp-radius-sm);
 }
 .sn-demo__meta {
   color: var(--sn-mp-color-text-tertiary);

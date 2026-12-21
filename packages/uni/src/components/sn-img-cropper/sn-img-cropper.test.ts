@@ -9,13 +9,14 @@
  *   - the rotate control steps 90° and is absent when `disabled-rotate` is on
  *   - `confirm` reports the transform plus the covered source rectangle
  *   - `imgloaded` / `imgloaderror` forward the image element events
+ *   - (additive) circle / ratio presets, and REAL rasterized crop output
  *
  * No `rpx` numbers in assertions: happy-dom drops CSS lengths it cannot parse,
  * so geometry is asserted through the numbers `confirm` reports instead.
  */
 
-import { describe, it, expect } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { mount, flushPromises } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import SnImgCropper from './sn-img-cropper.vue';
 import SnPopup from '../sn-popup/sn-popup.vue';
@@ -292,5 +293,161 @@ describe('sn-img-cropper (gesture release and popup sync)', () => {
     preview.findComponent(SnPopup).vm.$emit('update:modelValue', false);
     await preview.vm.$nextTick();
     expect(preview.emitted('update:modelValue')?.at(-1)).toEqual([false]);
+  });
+});
+
+/* ── Additive: WeChat-style layout + real rasterization ─────────────────── */
+
+const cropUniHost = globalThis as { uni?: Record<string, unknown> };
+let savedHost: Record<string, unknown> | undefined;
+
+function installCropHost(): void {
+  savedHost = cropUniHost.uni;
+  cropUniHost.uni = {
+    getImageInfo: (o: { success: (r: unknown) => void }) =>
+      o.success({ path: '/tmp/src.png', width: 1000, height: 1000 }),
+    createCanvasContext: () => ({
+      clearRect: () => undefined,
+      fillRect: () => undefined,
+      save: () => undefined,
+      restore: () => undefined,
+      translate: () => undefined,
+      rotate: () => undefined,
+      scale: () => undefined,
+      drawImage: () => undefined,
+      draw: () => undefined,
+    }),
+    canvasToTempFilePath: (o: { success: (r: unknown) => void }) =>
+      o.success({ tempFilePath: '/tmp/cropped.png' }),
+    getFileSystemManager: () => ({
+      readFile: (o: { success: (r: unknown) => void }) => o.success({ data: 'QUJD' }),
+    }),
+    getSystemInfoSync: () => ({ uniPlatform: 'mp-weixin' }),
+  };
+}
+
+afterEach(() => {
+  if (savedHost === undefined) delete cropUniHost.uni;
+  else cropUniHost.uni = savedHost;
+  savedHost = undefined;
+  vi.restoreAllMocks();
+});
+
+/** Tap the footer confirm button and wait for the async rasterization. */
+async function confirmAsync(preview: ReturnType<typeof mountCropper>['preview']) {
+  await preview.findAll('.sn-button')[1]?.trigger('tap');
+  await flushPromises();
+  return preview.emitted('confirm')?.[0]?.[0] as SnImgCropperResult;
+}
+
+describe('sn-img-cropper (additive: shape + ratio presets)', () => {
+  it('renders the square layout with grid and corner marks by default', () => {
+    const { preview } = mountCropper();
+    expect(preview.find('.sn-img-cropper').classes()).toContain('sn-img-cropper--square');
+    expect(preview.find('.sn-img-cropper__grid').exists()).toBe(true);
+    expect(preview.findAll('.sn-img-cropper__corner')).toHaveLength(4);
+    expect(preview.find('.sn-img-cropper__circle').exists()).toBe(false);
+  });
+
+  it('renders a circular guide (avatar) and hides the grid when shape=circle', () => {
+    const { preview } = mountCropper({ shape: 'circle' });
+    expect(preview.find('.sn-img-cropper').classes()).toContain('sn-img-cropper--circle');
+    expect(preview.find('.sn-img-cropper__circle').exists()).toBe(true);
+    expect(preview.find('.sn-img-cropper__grid').exists()).toBe(false);
+    expect(preview.findAll('.sn-img-cropper__corner')).toHaveLength(0);
+  });
+
+  it('the circle guide only affects the preview — the result frame stays square', async () => {
+    installCropHost();
+    const { preview } = mountCropper({ shape: 'circle' });
+    const result = await confirmAsync(preview);
+    expect(result.shape).toBe('circle');
+    expect(result.frame.width).toBe(result.frame.height);
+  });
+
+  it('renders ratio presets and marks the active one', () => {
+    const { preview } = mountCropper({ ratioPresets: ['1:1', '3:4', '9:16'] });
+    const chips = preview.findAll('.sn-img-cropper__ratio');
+    expect(chips).toHaveLength(3);
+    expect(chips[0]?.classes()).toContain('sn-img-cropper__ratio--active');
+    expect(preview.find('[aria-label="ratio-3:4"]').exists()).toBe(true);
+  });
+
+  it('tapping a ratio chip emits ratiochange, re-fits and updates the frame', async () => {
+    const { preview } = mountCropper({ ratioPresets: ['1:1', '16:9'] });
+    await preview.find('[aria-label="ratio-16:9"]').trigger('tap');
+    await nextTick();
+    expect(preview.emitted('ratiochange')?.[0]).toEqual(['16:9']);
+    installCropHost();
+    const result = await confirmAsync(preview);
+    expect(result.ratio).toBe('16:9');
+    expect(result.frame.width).toBeGreaterThan(result.frame.height);
+  });
+
+  it('hides the ratio row when ratioPresets is empty', () => {
+    const { preview } = mountCropper({ ratioPresets: [] });
+    expect(preview.find('.sn-img-cropper__ratios').exists()).toBe(false);
+  });
+
+  it('renders the WeChat-style top bar with the configured labels', () => {
+    const { preview } = mountCropper({ cancelButtonText: '取消', confirmButtonText: '完成' });
+    expect(preview.find('[aria-label="cancel"]').exists()).toBe(true);
+    expect(preview.find('[aria-label="confirm"]').exists()).toBe(true);
+    expect(preview.find('.sn-img-cropper__title').text()).toBe('裁剪图片');
+  });
+});
+
+describe('sn-img-cropper (additive: real crop output)', () => {
+  it('confirm reports the real cropped path + base64 + bitmap size', async () => {
+    installCropHost();
+    const { preview, visible } = mountCropper();
+    const result = await confirmAsync(preview);
+    expect(result.path).toBe('/tmp/cropped.png');
+    expect(result.base64).toBe('QUJD');
+    expect(result.width).toBe(250);
+    expect(result.height).toBe(250);
+    expect(result.fileType).toBe('png');
+    // geometry fields are preserved for back-compat
+    expect(result).toMatchObject({ offsetX: 0, offsetY: 0, scale: 1, rotate: 0 });
+    expect(result.frame.width).toBe(result.frame.height);
+    expect(visible.value).toBe(false);
+    expect(preview.emitted('cropError')).toBeUndefined();
+  });
+
+  it('reports accurate source rect once the image load gives a natural size', async () => {
+    installCropHost();
+    const { preview } = mountCropper();
+    await preview.find('image').trigger('load', {
+      detail: { width: 4000, height: 2000 },
+    });
+    await nextTick();
+    const result = await confirmAsync(preview);
+    // 4000×2000 at cover 0.125 into a 250² frame → centred 2000² region
+    expect(result.source.width).toBe(2000);
+    expect(result.source.height).toBe(2000);
+    expect(result.source.x).toBe(1000);
+  });
+
+  it('emits cropError and still confirms with geometry when no canvas host exists', async () => {
+    // No getImageInfo / createCanvasContext → rasterization is unsupported.
+    const { preview, visible } = mountCropper();
+    const result = await confirmAsync(preview);
+    expect(preview.emitted('cropError')?.[0]?.[0]).toMatchObject({
+      code: 'CAPABILITY_UNSUPPORTED',
+    });
+    expect(result.path).toBe('');
+    expect(result.base64).toBe('');
+    expect(result.frame.width).toBeGreaterThan(0);
+    expect(visible.value).toBe(false);
+  });
+
+  it('honours exportScale / quality / fileType in the real export', async () => {
+    installCropHost();
+    const { preview } = mountCropper({ exportScale: 2, fileType: 'jpg', quality: 0.7 });
+    const result = await confirmAsync(preview);
+    expect(result.fileType).toBe('jpg');
+    // 500rpx frame = 250 design px × exportScale 2 = 500 bitmap px (dpr 1)
+    expect(result.width).toBe(500);
+    expect(result.height).toBe(500);
   });
 });
