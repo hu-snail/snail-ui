@@ -1,4 +1,4 @@
-// gen-x: source apps/uni-demo/src/pages/index/home-data.ts sha256:d79681d88ffae56f —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen
+// gen-x: source apps/uni-demo/src/pages/index/home-data.ts sha256:b1fcab11a26c3a45 —— 生成产物勿手改；源码改动后重跑 pnpm -F @snui/uni-demo-x gen
 // 由 scripts/gen-pages.mjs 生成，勿手改；demo 变更后重跑 `pnpm gen:pages`。
 export interface DemoHomeComp {
   key: string;
@@ -344,7 +344,7 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         title: '复选框',
         titleEn: 'Checkbox',
         desc: '多选控件',
-        count: 12,
+        count: 13,
       },
       {
         key: 'code-input',
@@ -407,7 +407,7 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         title: '计数器',
         titleEn: 'Input Number',
         desc: '步进数值输入',
-        count: 14,
+        count: 15,
       },
       {
         key: 'keyboard',
@@ -455,7 +455,7 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         title: '单选框',
         titleEn: 'Radio',
         desc: '单选控件',
-        count: 10,
+        count: 11,
       },
       {
         key: 'rate',
@@ -867,45 +867,6 @@ export const HOME_GROUPS: DemoHomeGroup[] = [
         titleEn: 'Typing',
         desc: '聊天输入中跳动圆点',
         count: 6,
-      },
-    ],
-  },
-  {
-    key: 'more',
-    label: '更多组件',
-    labelEn: 'More',
-    comps: [
-      {
-        key: 'ai-chat',
-        group: 'more',
-        title: 'ai-chat',
-        titleEn: 'Ai Chat',
-        desc: '',
-        count: 1,
-      },
-      {
-        key: 'ai-message-list',
-        group: 'more',
-        title: 'ai-message-list',
-        titleEn: 'Ai Message List',
-        desc: '',
-        count: 1,
-      },
-      {
-        key: 'paging',
-        group: 'more',
-        title: 'paging',
-        titleEn: 'Paging',
-        desc: '',
-        count: 6,
-      },
-      {
-        key: 'slider-bar',
-        group: 'more',
-        title: 'slider-bar',
-        titleEn: 'Slider Bar',
-        desc: '',
-        count: 11,
       },
     ],
   },
