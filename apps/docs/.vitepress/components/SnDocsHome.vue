@@ -4,10 +4,10 @@
  *
  * 结构（Hero → 场景 → 设计原则 → 布局 → 图表）：
  *   1. Hero —— 平铺近白底画布上的大标题（中文主行 + 英文手写体次行）+
- *      副标题 + 双 CTA + 「风格切换」胶囊（官方 Style Pack：Default / iOS /
- *      Doodle / Dark），尾部接一条 1px 分隔的 stats 数据条。
- *      视觉语言参考 dawnuix：单强调色、紧凑字距、虚线边轨、1px 线框卡。
- *   2. 场景案例 —— 端切换胶囊 + 中性预览卡瀑布流 / uni 模板。
+ *      副标题 + 双 CTA（落点固定 Web 端），尾部接一条 1px 分隔的 stats
+ *      数据条。视觉语言参考 dawnuix：单强调色、紧凑字距、虚线边轨、1px 线框卡。
+ *   2. 场景案例 —— 端切换胶囊（全站唯一入口）+ 筛选胶囊 + 中性预览卡
+ *      瀑布流 / uni 模板。
  *   3. 设计原则 —— 1px 折叠线框 cards4（Schema First / 双端同源 /
  *      Token 驱动 / AI 可编辑）。
  *   4. 中后台布局 —— admin-layout 真壳案例，**切换胶囊**（side / top /
@@ -87,7 +87,8 @@ const t = computed(() =>
         ],
       }
     : {
-        subtitle: '面向 AI-Native 的跨端 UI 组件库与设计系统基础。点开体验真实组件，需要时直接带走。',
+        subtitle:
+          '面向 AI-Native 的跨端 UI 组件库与设计系统基础。点开体验真实组件，需要时直接带走。',
         tablistLabel: '选择端',
         ctaStart: '开始使用',
         ctaComponents: '浏览组件',
@@ -134,7 +135,8 @@ const t = computed(() =>
 
 const router = useRouter();
 
-/** Hero 端切换：Web / Uni。决定双 CTA 的落点（uni 面向移动端文档）。 */
+/** 端切换（场景案例区块，全站唯一入口）：Web / Uni。
+ * Hero 双 CTA 与场景区「查看全部组件」的落点都由它驱动。 */
 type HomeEnd = 'web' | 'uni';
 const activeEnd = ref<HomeEnd>('web');
 /** 胶囊选项：内容即端名（中英文案一致）。 */
@@ -185,12 +187,10 @@ const caseFilters = computed((): { key: HomeCaseFilter; label: string }[] =>
 /** 站点语言前缀：en locale 的文档在 /en/** 下。 */
 const localePrefix = computed(() => (isEn.value ? '/en' : ''));
 
-const startHref = computed(() =>
-  activeEnd.value === 'web'
-    ? `${localePrefix.value}/guide/web/intro`
-    : `${localePrefix.value}/guide/uni/quick-start`,
-);
-/** 浏览组件 → 对应端的组件总览页（web=过滤网格 / uni=模拟器目录）。 */
+/** Hero 双 CTA 落点固定 Web 端 —— 端切换只存在于场景案例模块内。 */
+const startHref = computed(() => `${localePrefix.value}/guide/web/intro`);
+const heroComponentsHref = computed(() => `${localePrefix.value}/components/web/overview`);
+/** 场景案例「查看全部组件」→ 跟随端切换的组件总览页（web=过滤网格 / uni=模拟器目录）。 */
 const componentsHref = computed(() =>
   activeEnd.value === 'web'
     ? `${localePrefix.value}/components/web/overview`
@@ -249,11 +249,6 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
       <div class="sn-home__inner">
         <!-- ─────────── Hero ─────────── -->
         <section class="sn-home__hero">
-          <!-- 端切换胶囊置顶（dawnuix 式：库切换在标题上方） -->
-          <div class="sn-home__tabs" :aria-label="t.tablistLabel">
-            <SnSegment v-model="activeEnd" :options="endOptions" size="lg" />
-          </div>
-
           <!-- 中文主标题 + 英文手写体：Aidian 只有拉丁字形（无中文），所以中西文
                必须是两个元素、各自绑定字体，不能让一个 family 兜底。 -->
           <h1 class="sn-home__title">
@@ -264,13 +259,13 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
           <p class="sn-home__lede">{{ t.subtitle }}</p>
 
           <div class="sn-home__actions">
-            <!-- 浏览组件：实心主题色主 CTA（round 胶囊 + 流光边框） -->
+            <!-- 浏览组件：实心主题色主 CTA（round 胶囊 + 流光边框）——固定 Web 端 -->
             <SnButton
               class="sn-home__btn-primary"
               type="primary"
               size="large"
               round
-              @click="navTo(componentsHref)"
+              @click="navTo(heroComponentsHref)"
             >
               {{ t.ctaComponents }}
               <SnIcon class="sn-home__cta-icon" :icon="ArrowRight" />
@@ -329,13 +324,20 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
                 </button>
               </div>
             </div>
-            <a
-              class="sn-home__text-link"
-              :href="componentsHref"
-              @click.prevent="navTo(componentsHref)"
-            >
-              {{ t.seeAllComponents }} →
-            </a>
+            <!-- 端切换胶囊（全站唯一入口）+ 查看全部组件链接：
+                 链接落点跟随端切换，点击胶囊即换下方案例内容。 -->
+            <div class="sn-home__section-hd-actions">
+              <div class="sn-home__tabs" role="group" :aria-label="t.tablistLabel">
+                <SnSegment v-model="activeEnd" :options="endOptions" size="lg" />
+              </div>
+              <a
+                class="sn-home__text-link"
+                :href="componentsHref"
+                @click.prevent="navTo(componentsHref)"
+              >
+                {{ t.seeAllComponents }} →
+              </a>
+            </div>
           </header>
 
           <!-- Web 端：中性预览案例卡 —— 3 列平衡瀑布流 -->
@@ -491,10 +493,17 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   padding: 120px 0 8px;
 }
 
+/* ── 场景区块头部右侧：端切换胶囊 + 查看全部组件链接 ── */
+.sn-home__section-hd-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 20px;
+}
+
 /* ── 端切换胶囊：外壳/滑块/交互由 SnSegment 承载，这里只管排版间距 ── */
 .sn-home__tabs {
   display: inline-flex;
-  margin-bottom: 36px;
 }
 
 /* Title —— 两行两副面孔：中文主行深色，英文手写体次行灰。
@@ -807,9 +816,6 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   .sn-home__hero {
     padding: 88px 0 8px;
   }
-  .sn-home__tabs {
-    margin-bottom: 24px;
-  }
   .sn-home__stats {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -843,6 +849,11 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   .sn-home__section-head {
     align-items: flex-start;
     flex-direction: column;
+  }
+  /* 窄屏下端切换胶囊 + 链接落回文案流：左对齐、可折行 */
+  .sn-home__section-hd-actions {
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 
