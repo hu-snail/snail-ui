@@ -50,7 +50,6 @@ const t = computed(() =>
         showcaseTitle: 'Real scenarios, composed from live components',
         showcaseHint:
           'AI reasoning, prompt orchestration, image generation, forms & data, media & interaction',
-        seeAllComponents: 'See all components',
         whyKicker: "How it's built",
         whyTitle: 'A foundation built for the AI era',
         principles: [
@@ -95,7 +94,6 @@ const t = computed(() =>
         showcaseKicker: '场景案例',
         showcaseTitle: '真实组件，组合出的真实场景',
         showcaseHint: 'AI 对话推理 / Prompt 编排 / 图像生成、核心表单与数据、媒体与交互',
-        seeAllComponents: '查看全部组件',
         whyKicker: '设计原则',
         whyTitle: '为 AI 时代而生的底座',
         principles: [
@@ -190,12 +188,6 @@ const localePrefix = computed(() => (isEn.value ? '/en' : ''));
 /** Hero 双 CTA 落点固定 Web 端 —— 端切换只存在于场景案例模块内。 */
 const startHref = computed(() => `${localePrefix.value}/guide/web/intro`);
 const heroComponentsHref = computed(() => `${localePrefix.value}/components/web/overview`);
-/** 场景案例「查看全部组件」→ 跟随端切换的组件总览页（web=过滤网格 / uni=模拟器目录）。 */
-const componentsHref = computed(() =>
-  activeEnd.value === 'web'
-    ? `${localePrefix.value}/components/web/overview`
-    : `${localePrefix.value}/components/uni/overview`,
-);
 
 /** CTA —— VitePress SPA 导航（SnButton 无 href prop，路由在此统一接管）。 */
 function navTo(url: string): void {
@@ -324,19 +316,9 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
                 </button>
               </div>
             </div>
-            <!-- 端切换胶囊（全站唯一入口）+ 查看全部组件链接：
-                 链接落点跟随端切换，点击胶囊即换下方案例内容。 -->
-            <div class="sn-home__section-hd-actions">
-              <div class="sn-home__tabs" role="group" :aria-label="t.tablistLabel">
-                <SnSegment v-model="activeEnd" :options="endOptions" size="lg" />
-              </div>
-              <a
-                class="sn-home__text-link"
-                :href="componentsHref"
-                @click.prevent="navTo(componentsHref)"
-              >
-                {{ t.seeAllComponents }} →
-              </a>
+            <!-- 端切换胶囊（全站唯一入口）：点击即换下方案例内容。 -->
+            <div class="sn-home__tabs" role="group" :aria-label="t.tablistLabel">
+              <SnSegment v-model="activeEnd" :options="endOptions" size="lg" />
             </div>
           </header>
 
@@ -491,14 +473,6 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
 .sn-home__hero {
   text-align: center;
   padding: 120px 0 8px;
-}
-
-/* ── 场景区块头部右侧：端切换胶囊 + 查看全部组件链接 ── */
-.sn-home__section-hd-actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 20px;
 }
 
 /* ── 端切换胶囊：外壳/滑块/交互由 SnSegment 承载，这里只管排版间距 ── */
@@ -849,11 +823,6 @@ const layoutHref = computed(() => `${localePrefix.value}/ecosystem/plugins/admin
   .sn-home__section-head {
     align-items: flex-start;
     flex-direction: column;
-  }
-  /* 窄屏下端切换胶囊 + 链接落回文案流：左对齐、可折行 */
-  .sn-home__section-hd-actions {
-    flex-wrap: wrap;
-    gap: 12px;
   }
 }
 
